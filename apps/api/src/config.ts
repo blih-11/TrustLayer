@@ -14,4 +14,6 @@ export const config = {
   setupTokenTtlMinutes: 10,
   accessTokenTtlMinutes: 15,
   refreshTokenTtlDays: 30,
+  pinMaxAttempts: 5,
+  pinLockMinutes: 15,
 };

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { startRegistration, verifyRegistration } from './identity.service.js';
 import { createPinAndSession } from './pin.service.js';
+import { loginWithPin } from './login.service.js';
 import { signSetupToken, verifySetupToken } from './tokens.js';
 
 const phoneSchema = z
@@ -37,6 +38,17 @@ const pinBody = z.object({
     label: z.string().trim().max(100).optional(),
   }),
 });
+
+const loginBody = z
+  .object({
+    phone: phoneSchema.optional(),
+    email: emailSchema.optional(),
+    deviceId: z.string().uuid(),
+    pin: z.string().regex(/^\d{6}$/),
+  })
+  .refine((v) => Boolean(v.phone) !== Boolean(v.email), {
+    message: 'Provide either phone or email, not both',
+  });
 
 export const identityRouter = Router();
 
@@ -119,6 +131,42 @@ identityRouter.post('/pin', async (req, res) => {
     });
   } catch (err) {
     console.error('PIN setup failed:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+identityRouter.post('/login', async (req, res) => {
+  const parsed = loginBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid request' });
+    return;
+  }
+
+  const { phone, email, deviceId, pin } = parsed.data;
+  try {
+    const result = phone
+      ? await loginWithPin('phone', phone, deviceId, pin)
+      : await loginWithPin('email', email as string, deviceId, pin);
+
+    if (!result.ok) {
+      if (result.reason === 'locked') {
+        res.status(423).json({
+          error: 'Too many attempts. Try again later.',
+          retryAfterSeconds: result.retryAfterSeconds,
+        });
+      } else {
+        res.status(401).json({ error: 'Invalid credentials' });
+      }
+      return;
+    }
+
+    res.json({
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      expiresIn: result.expiresIn,
+    });
+  } catch (err) {
+    console.error('Login failed:', err);
     res.status(500).json({ error: 'Something went wrong' });
   }
 });
