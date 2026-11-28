@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { startRegistration, verifyRegistration } from './identity.service.js';
 import { createPinAndSession } from './pin.service.js';
 import { loginWithPin } from './login.service.js';
+import { refreshSession, logoutSession } from './refresh.service.js';
 import { signSetupToken, verifySetupToken } from './tokens.js';
 
 const phoneSchema = z
@@ -49,6 +50,10 @@ const loginBody = z
   .refine((v) => Boolean(v.phone) !== Boolean(v.email), {
     message: 'Provide either phone or email, not both',
   });
+
+const refreshBody = z.object({
+  refreshToken: z.string().min(20).max(200),
+});
 
 export const identityRouter = Router();
 
@@ -167,6 +172,46 @@ identityRouter.post('/login', async (req, res) => {
     });
   } catch (err) {
     console.error('Login failed:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+identityRouter.post('/refresh', async (req, res) => {
+  const parsed = refreshBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid request' });
+    return;
+  }
+
+  try {
+    const result = await refreshSession(parsed.data.refreshToken);
+    if (!result.ok) {
+      res.status(401).json({ error: 'Session expired. Please sign in again.' });
+      return;
+    }
+    res.json({
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      expiresIn: result.expiresIn,
+    });
+  } catch (err) {
+    console.error('Refresh failed:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+identityRouter.post('/logout', async (req, res) => {
+  const parsed = refreshBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid request' });
+    return;
+  }
+
+  try {
+    await logoutSession(parsed.data.refreshToken);
+    res.status(204).send();
+  } catch (err) {
+    console.error('Logout failed:', err);
     res.status(500).json({ error: 'Something went wrong' });
   }
 });
