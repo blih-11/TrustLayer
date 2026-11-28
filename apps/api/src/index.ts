@@ -2,6 +2,7 @@ import express from 'express';
 import { pool } from './db.js';
 import { config } from './config.js';
 import { identityRouter } from './modules/identity/identity.routes.js';
+import { meRouter } from './modules/identity/me.routes.js';
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.get('/health/db', async (_req, res) => {
 });
 
 app.use('/auth', identityRouter);
+app.use('/me', meRouter);
 
 app.listen(config.port, () => {
   console.log(`API running on http://localhost:${config.port}`);

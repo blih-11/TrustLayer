@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { startRegistration, verifyRegistration } from './identity.service.js';
 import { createPinAndSession } from './pin.service.js';
 import { loginWithPin } from './login.service.js';
-import { refreshSession, logoutSession } from './refresh.service.js';
+import { refreshSession, logoutSession, logoutAllSessions } from './refresh.service.js';
+import { authenticate } from './auth.middleware.js';
 import { signSetupToken, verifySetupToken } from './tokens.js';
 
 const phoneSchema = z
@@ -212,6 +213,22 @@ identityRouter.post('/logout', async (req, res) => {
     res.status(204).send();
   } catch (err) {
     console.error('Logout failed:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+identityRouter.post('/logout-all', authenticate, async (req, res) => {
+  const userId = req.auth?.userId;
+  if (!userId) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+
+  try {
+    await logoutAllSessions(userId);
+    res.status(204).send();
+  } catch (err) {
+    console.error('Logout-all failed:', err);
     res.status(500).json({ error: 'Something went wrong' });
   }
 });

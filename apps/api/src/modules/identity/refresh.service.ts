@@ -88,3 +88,10 @@ export async function logoutSession(refreshToken: string): Promise<void> {
     [hashRefreshToken(refreshToken)],
   );
 }
+
+export async function logoutAllSessions(userId: string): Promise<void> {
+  await pool.query(
+    'update sessions set revoked_at = now() where user_id = $1 and revoked_at is null',
+    [userId],
+  );
+}
