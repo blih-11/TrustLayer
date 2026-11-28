@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { pool } from '../../db.js';
 import { config } from '../../config.js';
 import { notifier } from '../notifications/notifier.js';
@@ -49,4 +50,70 @@ export async function startRegistration(channel: Channel, destination: string): 
   );
 
   await notifier.sendCode(channel, destination, code);
+}
+
+export async function verifyRegistration(
+  channel: Channel,
+  destination: string,
+  code: string,
+): Promise<boolean> {
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+
+    const user = await client.query<{ id: string }>(
+      `select id from users
+       where ($2 = 'phone' and phone = $1) or ($2 = 'email' and email = $1)`,
+      [destination, channel],
+    );
+    const userId = user.rows[0]?.id;
+    if (!userId) {
+      await client.query('rollback');
+      return false;
+    }
+
+    // Lock the live code row so two guesses can't race each other.
+    const live = await client.query<{ id: string; code_hash: string; attempts: number }>(
+      `select id, code_hash, attempts from verification_codes
+       where user_id = $1 and purpose = 'register'
+         and consumed_at is null and expires_at > now()
+       order by created_at desc limit 1
+       for update`,
+      [userId],
+    );
+    const row = live.rows[0];
+    if (!row || row.attempts >= config.otpMaxAttempts) {
+      await client.query('rollback');
+      return false;
+    }
+
+    const expected = Buffer.from(hashCode(userId, code));
+    const actual = Buffer.from(row.code_hash);
+    const matches = expected.length === actual.length && timingSafeEqual(expected, actual);
+
+    if (!matches) {
+      await client.query('update verification_codes set attempts = attempts + 1 where id = $1', [
+        row.id,
+      ]);
+      await client.query('commit');
+      return false;
+    }
+
+    await client.query('update verification_codes set consumed_at = now() where id = $1', [row.id]);
+    await client.query(
+      `update users set
+         phone_verified_at = case when $2 = 'phone' then coalesce(phone_verified_at, now()) else phone_verified_at end,
+         email_verified_at = case when $2 = 'email' then coalesce(email_verified_at, now()) else email_verified_at end,
+         updated_at = now()
+       where id = $1`,
+      [userId, channel],
+    );
+    await client.query('commit');
+    return true;
+  } catch (err) {
+    await client.query('rollback');
+    throw err;
+  } finally {
+    client.release();
+  }
 }

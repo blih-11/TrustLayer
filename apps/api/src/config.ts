@@ -9,4 +9,5 @@ export const config = {
   otpSecret: required('OTP_SECRET'),
   otpTtlMinutes: 10,
   otpResendSeconds: 60,
+  otpMaxAttempts: 5,
 };
