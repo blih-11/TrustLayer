@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
 import { config } from '../../config.js';
 
@@ -20,4 +21,22 @@ export async function verifySetupToken(token: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+export async function signAccessToken(userId: string, sessionId: string): Promise<string> {
+  return new SignJWT({ purpose: 'access', sid: sessionId })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(userId)
+    .setIssuedAt()
+    .setExpirationTime(`${config.accessTokenTtlMinutes}m`)
+    .sign(key);
+}
+
+// Refresh tokens are random strings. Only a hash of each one is stored in the database.
+export function newRefreshToken(): string {
+  return randomBytes(32).toString('base64url');
+}
+
+export function hashRefreshToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
 }

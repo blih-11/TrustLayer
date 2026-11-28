@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { startRegistration, verifyRegistration } from './identity.service.js';
-import { signSetupToken } from './tokens.js';
+import { createPinAndSession } from './pin.service.js';
+import { signSetupToken, verifySetupToken } from './tokens.js';
 
 const phoneSchema = z
   .string()
@@ -27,6 +28,15 @@ const verifyBody = z
   .refine((v) => Boolean(v.phone) !== Boolean(v.email), {
     message: 'Provide either phone or email, not both',
   });
+
+const pinBody = z.object({
+  setupToken: z.string().min(1),
+  pin: z.string().regex(/^\d{6}$/),
+  device: z.object({
+    platform: z.enum(['ios', 'android']),
+    label: z.string().trim().max(100).optional(),
+  }),
+});
 
 export const identityRouter = Router();
 
@@ -72,6 +82,43 @@ identityRouter.post('/verify', async (req, res) => {
     res.json({ verified: true, setupToken: await signSetupToken(userId) });
   } catch (err) {
     console.error('Verification failed:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+identityRouter.post('/pin', async (req, res) => {
+  const parsed = pinBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid request' });
+    return;
+  }
+
+  const { setupToken, pin, device } = parsed.data;
+  try {
+    const userId = await verifySetupToken(setupToken);
+    if (!userId) {
+      res.status(401).json({ error: 'Invalid or expired setup token' });
+      return;
+    }
+
+    const result = await createPinAndSession(userId, pin, device);
+    if (!result.ok) {
+      if (result.reason === 'weak_pin') {
+        res.status(400).json({ error: 'PIN is too easy to guess' });
+      } else {
+        res.status(409).json({ error: 'Unable to set PIN for this account' });
+      }
+      return;
+    }
+
+    res.status(201).json({
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      deviceId: result.deviceId,
+      expiresIn: result.expiresIn,
+    });
+  } catch (err) {
+    console.error('PIN setup failed:', err);
     res.status(500).json({ error: 'Something went wrong' });
   }
 });
