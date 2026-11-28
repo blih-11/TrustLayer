@@ -56,7 +56,7 @@ export async function verifyRegistration(
   channel: Channel,
   destination: string,
   code: string,
-): Promise<boolean> {
+): Promise<string | null> {
   const client = await pool.connect();
   try {
     await client.query('begin');
@@ -69,7 +69,7 @@ export async function verifyRegistration(
     const userId = user.rows[0]?.id;
     if (!userId) {
       await client.query('rollback');
-      return false;
+      return null;
     }
 
     // Lock the live code row so two guesses can't race each other.
@@ -84,7 +84,7 @@ export async function verifyRegistration(
     const row = live.rows[0];
     if (!row || row.attempts >= config.otpMaxAttempts) {
       await client.query('rollback');
-      return false;
+      return null;
     }
 
     const expected = Buffer.from(hashCode(userId, code));
@@ -96,7 +96,7 @@ export async function verifyRegistration(
         row.id,
       ]);
       await client.query('commit');
-      return false;
+      return null;
     }
 
     await client.query('update verification_codes set consumed_at = now() where id = $1', [row.id]);
@@ -109,7 +109,7 @@ export async function verifyRegistration(
       [userId, channel],
     );
     await client.query('commit');
-    return true;
+    return userId;
   } catch (err) {
     await client.query('rollback');
     throw err;

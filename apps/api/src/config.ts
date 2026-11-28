@@ -10,4 +10,8 @@ export const config = {
   otpTtlMinutes: 10,
   otpResendSeconds: 60,
   otpMaxAttempts: 5,
+  jwtSecret: required('JWT_SECRET'),
+  setupTokenTtlMinutes: 10,
+  accessTokenTtlMinutes: 15,
+  refreshTokenTtlDays: 30,
 };

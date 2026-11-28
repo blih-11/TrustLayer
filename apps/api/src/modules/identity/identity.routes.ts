@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { startRegistration, verifyRegistration } from './identity.service.js';
+import { signSetupToken } from './tokens.js';
 
 const phoneSchema = z
   .string()
@@ -60,15 +61,15 @@ identityRouter.post('/verify', async (req, res) => {
 
   const { phone, email, code } = parsed.data;
   try {
-    const ok = phone
+    const userId = phone
       ? await verifyRegistration('phone', phone, code)
       : await verifyRegistration('email', email as string, code);
 
-    if (!ok) {
+    if (!userId) {
       res.status(400).json({ error: 'Invalid or expired code' });
       return;
     }
-    res.json({ verified: true });
+    res.json({ verified: true, setupToken: await signSetupToken(userId) });
   } catch (err) {
     console.error('Verification failed:', err);
     res.status(500).json({ error: 'Something went wrong' });
