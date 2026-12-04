@@ -1,0 +1,21 @@
+{
+  "name": "@trustlayer/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./css/tokens.css"
+  },
+  "files": [
+    "src",
+    "css"
+  ],
+  "scripts": {
+    "build": "node scripts/build-css.ts",
+    "typecheck": "tsc6 --noEmit -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10"
+  }
+}

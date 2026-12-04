@@ -223,7 +223,28 @@ importers:
         specifier: ^4.23.15
         version: 4.23.15
 
-  packages/types: {}
+  packages/api-client:
+    dependencies:
+      '@trustlayer/types':
+        specifier: workspace:*
+        version: link:../types
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  packages/config: {}
+
+  packages/tokens:
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.10
+        version: 26.6.10
+
+  packages/types:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
 packages:
 
