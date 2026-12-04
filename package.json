@@ -10,7 +10,15 @@
     "format:check": "prettier --check .",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "db:logs": "docker compose logs -f postgres"
+    "db:logs": "docker compose logs -f postgres",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "build": "pnpm -r --if-present --filter ./apps/web --filter ./apps/admin build",
+    "tokens": "pnpm -F @trustlayer/tokens build",
+    "dev:api": "pnpm -F @trustlayer/api dev",
+    "dev:web": "pnpm -F @trustlayer/web dev",
+    "dev:admin": "pnpm -F @trustlayer/admin dev",
+    "dev:mobile": "pnpm -F @trustlayer/mobile start"
   },
   "devDependencies": {
     "prettier": "^3.10.1",

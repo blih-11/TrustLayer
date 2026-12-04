@@ -1,0 +1,19 @@
+{
+  "name": "@trustlayer/ui-web",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "dependencies": {
+    "@trustlayer/types": "workspace:*"
+  },
+  "peerDependencies": {
+    "lucide-react": "*",
+    "react": "*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0"
+  }
+}
