@@ -23,7 +23,7 @@ export function createHttp(opts: ClientOptions) {
   const doFetch = opts.fetch ?? fetch;
 
   async function request<T>(
-    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     path: string,
     schema: z.ZodType<T> | null,
     body?: unknown,

@@ -14,7 +14,12 @@
     "expo-constants": "*",
     "lucide-react-native": "*",
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "expo-secure-store": "*",
+    "expo-local-authentication": "*",
+    "zustand": "*",
+    "@tanstack/react-query": "*",
+    "react-native-svg": "*"
   },
   "devDependencies": {
     "@types/react": "~19.3.0"

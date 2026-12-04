@@ -7,7 +7,8 @@
   },
   "dependencies": {
     "@trustlayer/mobile-core": "workspace:*",
-    "@trustlayer/ui-native": "workspace:*"
+    "@trustlayer/ui-native": "workspace:*",
+    "@trustlayer/feature-account": "workspace:*"
   },
   "peerDependencies": {
     "lucide-react-native": "*",
