@@ -1,5 +1,14 @@
 import { z } from 'zod';
 import {
+  applicationSchema,
+  healthNoticeSchema,
+  hospitalSchema,
+  payMethodSchema,
+  paymentSchema,
+  supportRequestSchema,
+  type PayMethod,
+  type Payment,
+  type SupportRequest,
   alertSchema,
   analysisRowSchema,
   analysisSchema,
@@ -143,6 +152,77 @@ export function createApiClient(opts: ClientOptions) {
     account: {
       exportData: () => request('POST', '/me/export', z.object({ message: z.string() }), {}, true),
       remove: () => request<void>('DELETE', '/me', null, undefined, true),
+    },
+    /** PROPOSED: Healthcare space */
+    health: {
+      hospitals: (q = '', near = false) =>
+        request(
+          'GET',
+          `/health/hospitals?q=${encodeURIComponent(q)}${near ? '&near=1' : ''}`,
+          z.array(hospitalSchema),
+          undefined,
+          true,
+        ),
+      hospital: (id: string) =>
+        request('GET', `/health/hospitals/${id}`, hospitalSchema, undefined, true),
+      askToJoin: (name: string, city: string) =>
+        request(
+          'POST',
+          '/health/hospital-requests',
+          z.object({ message: z.string() }),
+          { name, city },
+          true,
+        ),
+      applications: () =>
+        request('GET', '/health/applications', z.array(applicationSchema), undefined, true),
+      application: (id: string) =>
+        request('GET', `/health/applications/${id}`, applicationSchema, undefined, true),
+      start: (hospitalId: string, billReference: string, branch?: string) =>
+        request(
+          'POST',
+          '/health/applications',
+          applicationSchema,
+          { hospitalId, billReference, branch },
+          true,
+        ),
+      consent: (id: string, granted: boolean) =>
+        request('POST', `/health/applications/${id}/consent`, applicationSchema, { granted }, true),
+      connectBank: (id: string, providerId: string) =>
+        request('POST', `/health/applications/${id}/bank`, applicationSchema, { providerId }, true),
+      assess: (id: string) =>
+        request('POST', `/health/applications/${id}/assess`, applicationSchema, {}, true),
+      respondToOffer: (id: string, accept: boolean) =>
+        request('POST', `/health/applications/${id}/offer`, applicationSchema, { accept }, true),
+      acceptAgreement: (id: string) =>
+        request('POST', `/health/applications/${id}/agreement`, applicationSchema, {}, true),
+      sendInfo: (id: string, text: string) =>
+        request('POST', `/health/applications/${id}/info`, applicationSchema, { text }, true),
+      cancel: (id: string) =>
+        request('POST', `/health/applications/${id}/cancel`, applicationSchema, {}, true),
+      pay: (body: {
+        applicationId: string;
+        kind: Payment['kind'];
+        amount: number;
+        method: Payment['method'];
+      }) => request('POST', '/health/payments', paymentSchema, body, true),
+      payments: () => request('GET', '/health/payments', z.array(paymentSchema), undefined, true),
+      payment: (id: string) =>
+        request('GET', `/health/payments/${id}`, paymentSchema, undefined, true),
+      methods: () =>
+        request('GET', '/health/pay-methods', z.array(payMethodSchema), undefined, true),
+      addMethod: (body: Pick<PayMethod, 'kind' | 'label' | 'detail'>) =>
+        request('POST', '/health/pay-methods', payMethodSchema, body, true),
+      removeMethod: (id: string) =>
+        request<void>('DELETE', `/health/pay-methods/${id}`, null, undefined, true),
+      setDefaultMethod: (id: string) =>
+        request('POST', `/health/pay-methods/${id}/default`, z.array(payMethodSchema), {}, true),
+      support: () =>
+        request('GET', '/health/support', z.array(supportRequestSchema), undefined, true),
+      contactSupport: (body: { subject: string; text: string; kind?: SupportRequest['kind'] }) =>
+        request('POST', '/health/support', supportRequestSchema, body, true),
+      notices: () =>
+        request('GET', '/health/notices', z.array(healthNoticeSchema), undefined, true),
+      readNotices: () => request<void>('POST', '/health/notices/read', null, {}, true),
     },
     ask: (question: string, space: 'credit' | 'health') =>
       request('POST', '/ask', askAnswerSchema, { question, space }, true),

@@ -4,7 +4,9 @@ import { palette } from '@trustlayer/tokens';
 import { Text } from './Text';
 import { useTheme } from './theme';
 
-export type ButtonVariant = 'cta' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+/** light and lightOutline sit on the teal hero cards. */
+export type ButtonVariant =
+  'cta' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'light' | 'lightOutline';
 
 export type ButtonProps = Omit<PressableProps, 'children'> & {
   label: string;
@@ -31,6 +33,8 @@ export function Button({
     outline: { bg: t.color.surfacePrimary, fg: t.color.textPrimary, border: t.color.borderDefault },
     ghost: { bg: 'transparent', fg: t.color.brandAccent, border: 'transparent' },
     danger: { bg: t.color.statusDanger, fg: '#ffffff', border: 'transparent' },
+    light: { bg: '#ffffff', fg: palette.teal[700], border: 'transparent' },
+    lightOutline: { bg: 'transparent', fg: '#ffffff', border: 'rgba(255,255,255,0.6)' },
   }[variant];
   const isDisabled = disabled || loading;
   const disabledCta = variant === 'cta' && isDisabled && !loading;
@@ -48,7 +52,7 @@ export function Button({
           paddingLeft: variant === 'cta' ? 20 : 20,
           borderRadius: t.radius.full,
           backgroundColor: disabledCta ? t.color.surfaceDisabled : look.bg,
-          borderWidth: variant === 'outline' ? 1 : 0,
+          borderWidth: variant === 'outline' || variant === 'lightOutline' ? 1 : 0,
           borderColor: look.border,
           flexDirection: 'row',
           alignItems: 'center',
