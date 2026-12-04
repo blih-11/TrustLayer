@@ -560,15 +560,30 @@ importers:
 
   packages/feature-health:
     dependencies:
+      '@tanstack/react-query':
+        specifier: '*'
+        version: 5.108.4(@types/react@19.3.3)(react@19.3.0)
       '@trustlayer/feature-account':
         specifier: workspace:*
         version: link:../feature-account
+      '@trustlayer/feature-credit':
+        specifier: workspace:*
+        version: link:../feature-credit
       '@trustlayer/mobile-core':
         specifier: workspace:*
         version: link:../mobile-core
+      '@trustlayer/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      '@trustlayer/types':
+        specifier: workspace:*
+        version: link:../types
       '@trustlayer/ui-native':
         specifier: workspace:*
         version: link:../ui-native
+      expo-router:
+        specifier: '*'
+        version: 58.0.34(d86eebe4f4eec359344c7042d8af4ffe)
       lucide-react-native:
         specifier: '*'
         version: 1.87.0(@types/react@19.3.3)(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -578,6 +593,12 @@ importers:
       react-native:
         specifier: '*'
         version: 0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
+      react-native-safe-area-context:
+        specifier: '*'
+        version: 5.11.1(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      zustand:
+        specifier: '*'
+        version: 5.1.0(@types/react@19.3.3)(react@19.3.0)
     devDependencies:
       '@types/react':
         specifier: ~19.3.0

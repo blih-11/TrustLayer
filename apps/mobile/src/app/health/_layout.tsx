@@ -1,11 +1,11 @@
-import { healthTabs } from '@trustlayer/feature-health';
+import { Stack } from 'expo-router';
 import { SpaceGuard } from '../../components/SpaceGuard';
-import { SpaceTabs } from '../../components/SpaceTabs';
 
+/** Healthcare space: the tab bar lives in (tabs); every other screen is pushed on top without it. */
 export default function HealthLayout() {
   return (
     <SpaceGuard space="health">
-      <SpaceTabs tabs={healthTabs} />
+      <Stack screenOptions={{ headerShown: false }} />
     </SpaceGuard>
   );
 }
