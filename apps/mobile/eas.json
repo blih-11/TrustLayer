@@ -1,0 +1,12 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "credit-development": { "developmentClient": true, "distribution": "internal", "env": { "APP_VARIANT": "credit" } },
+    "credit-preview": { "distribution": "internal", "env": { "APP_VARIANT": "credit" } },
+    "credit-production": { "autoIncrement": true, "env": { "APP_VARIANT": "credit" } },
+    "health-development": { "developmentClient": true, "distribution": "internal", "env": { "APP_VARIANT": "health" } },
+    "health-preview": { "distribution": "internal", "env": { "APP_VARIANT": "health" } },
+    "health-production": { "autoIncrement": true, "env": { "APP_VARIANT": "health" } }
+  },
+  "submit": { "credit-production": {}, "health-production": {} }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@trustlayer/feature-health",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@trustlayer/mobile-core": "workspace:*",
+    "@trustlayer/ui-native": "workspace:*"
+  },
+  "peerDependencies": {
+    "lucide-react-native": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0"
+  }
+}

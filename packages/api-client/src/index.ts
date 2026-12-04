@@ -10,9 +10,9 @@ import {
   type RegisterRequest,
   type VerifyRequest,
 } from '@trustlayer/types';
-import { createHttp, type ClientOptions } from './http.js';
+import { createHttp, type ClientOptions } from './http';
 
-export { ApiRequestError, type ClientOptions } from './http.js';
+export { ApiRequestError, type ClientOptions } from './http';
 
 /** Typed client for the TrustLayer API. Every app calls these, never raw URLs. */
 export function createApiClient(opts: ClientOptions) {

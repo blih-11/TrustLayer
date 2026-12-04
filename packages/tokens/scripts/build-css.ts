@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { colors, radius, shadows, space, gradients } from '../src/index.ts';
+import { colors, radius, shadows, space, gradients } from '../src/index';
 
 const kebab = (s: string) =>
   s

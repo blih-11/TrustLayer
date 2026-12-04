@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { emailSchema, otpSchema, phoneSchema, pinSchema } from './common.js';
+import { emailSchema, otpSchema, phoneSchema, pinSchema } from './common';
 
 // Contracts for apps/api/src/modules/identity. Keep these in step with identity.routes.ts.
 

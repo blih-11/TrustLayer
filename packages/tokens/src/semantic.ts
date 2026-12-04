@@ -1,4 +1,4 @@
-import { palette as p } from './primitives.ts';
+import { palette as p } from './primitives';
 
 // Exported from Figma: Variables › "Semantic Colors" (Light and Dark modes).
 const light = {

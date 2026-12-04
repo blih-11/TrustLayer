@@ -9,3 +9,10 @@ coverage
 !.env.example
 *.log
 .DS_Store
+# Expo
+expo-env.d.ts
+apps/mobile/ios
+apps/mobile/android
+.next
+next-env.d.ts
+*.tsbuildinfo

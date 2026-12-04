@@ -12,10 +12,11 @@
     "css"
   ],
   "scripts": {
-    "build": "node scripts/build-css.ts",
+    "build": "tsx scripts/build-css.ts",
     "typecheck": "tsc6 --noEmit -p ."
   },
   "devDependencies": {
-    "@types/node": "^26.6.10"
+    "@types/node": "^26.6.10",
+    "tsx": "^4.23.15"
   }
 }
