@@ -23,3 +23,17 @@ export {
 } from './Identity';
 export { IdentityBanner, useIdentity } from './IdentityBanner';
 export { onboardingStart } from './finish';
+export {
+  ProfileScreen,
+  IdentityDetailScreen,
+  PersonalDetailsScreen,
+  ConsentScreen,
+  ConsentHistoryScreen,
+  SecurityScreen,
+  DevicesScreen,
+  ChangePinScreen,
+  NotificationSettingsScreen,
+  HelpScreen,
+  PrivacyScreen,
+} from './Profile';
+export { AskScreen } from './Ask';

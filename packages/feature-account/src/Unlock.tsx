@@ -26,6 +26,8 @@ import { PinEntry } from './PinEntry';
 /** SI4 Biometrics · SI5 Enter PIN · SI6 Wrong PIN (known device) */
 export function UnlockScreen() {
   const t = useTheme();
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const resume = () => router.replace((next && next.startsWith('/') ? next : '/') as never);
   const session = useSession();
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
   const tried = useRef(false);
@@ -43,7 +45,7 @@ export function UnlockScreen() {
         contact: session.contact!,
         deviceId: session.deviceId!,
       });
-      router.replace('/');
+      resume();
     } catch (e) {
       if (e instanceof ApiRequestError && e.status === 423) {
         router.replace({
@@ -70,7 +72,7 @@ export function UnlockScreen() {
     try {
       const tokens = await api.auth.refresh(session.refreshToken);
       await session.signIn({ tokens, contact: session.contact!, deviceId: session.deviceId! });
-      router.replace('/');
+      resume();
     } catch {
       /* fall back to PIN */
     }

@@ -43,3 +43,27 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `POST /identity/bvn/verify`  | `{ code }`      | identity status; 400 wrong code                                     |
 
 Errors use the existing shape `{ error, retryAfterSeconds? }`. The app shows `error` to the user, so keep it human.
+
+## Credit space
+
+All amounts are whole naira. Schemas live in `packages/types/src/credit.ts`.
+
+| Endpoint                                                                                       | Purpose                                                                       |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `GET /data/sources`                                                                            | Bank, mobile money and bureau rows on the Data tab, with freshness            |
+| `GET /data/providers`                                                                          | Banks and wallets to connect (Mono)                                           |
+| `POST /data/connections { providerId }`                                                        | Connect a provider; 502 with a human message when it fails                    |
+| `DELETE /data/sources/:id`                                                                     | Disconnect                                                                    |
+| `GET /documents`, `POST /documents { files }`, `PATCH /documents/:id`, `DELETE /documents/:id` | Upload, AI read, confirm or fix fields, remove                                |
+| `GET /summary?period=1M\|3M\|6M`                                                               | Credit home: net, money in and out, monthly bars, sources, spending, activity |
+| `GET /analyses`, `GET /analyses/latest` (404 when none), `GET /analyses/:id`                   | Analysis history and full breakdown                                           |
+| `POST /analyses { sourceIds, consent: true }`                                                  | Start an analysis; 403 without full identity access                           |
+| `POST /analyses/:id/unusual/:itemId { status }`                                                | Mark an unusual item expected or reported                                     |
+| `GET /reviews`, `POST /reviews { topic, description, analysisId? }`                            | Correction or review requests                                                 |
+| `GET /alerts`, `POST /alerts/:id/read`, `POST /alerts/:id/respond { response }`                | Alerts and the new-device security prompt                                     |
+| `GET /me/devices`, `DELETE /me/devices/:id`                                                    | Sign-in activity                                                              |
+| `POST /auth/pin/change { currentPin, newPin }`                                                 | Change PIN from Security                                                      |
+| `POST /me/export`, `DELETE /me`                                                                | Data export and account deletion                                              |
+| `POST /ask { question, space }`                                                                | TrustLayer Ask: `kind` = answer, out_of_scope, needs_data or handoff          |
+
+Every finding in an analysis carries `basis: verified_fact | ai_inference`, and the result is an outcome band with confidence, not a score.
