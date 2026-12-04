@@ -2,9 +2,9 @@
 
 One Expo app holding both products. It ships as two store apps from the same code:
 
-| Build | Store name | Opens first |
-| --- | --- | --- |
-| `APP_VARIANT=credit` | TrustLayer Credit | Credit space |
+| Build                | Store name            | Opens first      |
+| -------------------- | --------------------- | ---------------- |
+| `APP_VARIANT=credit` | TrustLayer Credit     | Credit space     |
 | `APP_VARIANT=health` | TrustLayer Healthcare | Healthcare space |
 
 Each space has its own tabs (Credit: Home, Assess, Data, Profile; Healthcare: Home, Apply, Payments, Profile). The switch card on each home screen opens the other space in the same app and session.

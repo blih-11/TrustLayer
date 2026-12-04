@@ -10,7 +10,14 @@ export type TextProps = RNTextProps & {
   uppercase?: boolean;
 };
 
-export function Text({ variant = 'body', color = 'textPrimary', weight, uppercase, style, ...rest }: TextProps) {
+export function Text({
+  variant = 'body',
+  color = 'textPrimary',
+  weight,
+  uppercase,
+  style,
+  ...rest
+}: TextProps) {
   const t = useTheme();
   const s = textStyles[variant];
   return (

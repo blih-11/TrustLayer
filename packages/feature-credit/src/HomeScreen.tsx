@@ -10,13 +10,19 @@ export function CreditHomeScreen({ onOpenHealth }: { onOpenHealth: () => void })
   return (
     <Screen>
       <View>
-        <Text variant="small" color="textSecondary">Good morning</Text>
+        <Text variant="small" color="textSecondary">
+          Good morning
+        </Text>
         <Text variant="heading3">Welcome to TrustLayer</Text>
       </View>
 
       <HeroCard>
-        <Text variant="small" style={{ color: 'rgba(255,255,255,0.8)' }}>Net this month</Text>
-        <Text variant="display" style={{ color: '#ffffff', marginTop: 8 }}>₦0</Text>
+        <Text variant="small" style={{ color: 'rgba(255,255,255,0.8)' }}>
+          Net this month
+        </Text>
+        <Text variant="display" style={{ color: '#ffffff', marginTop: 8 }}>
+          ₦0
+        </Text>
         <Text variant="small" style={{ color: 'rgba(255,255,255,0.8)', marginTop: 8 }}>
           Connect an account to see where your money comes in.
         </Text>

@@ -12,7 +12,9 @@ export default function CreditHome() {
       <HeroCard>
         <p className="text-xs text-white/80">Net this month</p>
         <p className="mt-2 text-4xl font-bold">₦0</p>
-        <p className="mt-2 text-xs text-white/80">Connect an account to see where your money comes in.</p>
+        <p className="mt-2 text-xs text-white/80">
+          Connect an account to see where your money comes in.
+        </p>
       </HeroCard>
       <SpaceSwitchCard to="health" href="/health" />
     </>

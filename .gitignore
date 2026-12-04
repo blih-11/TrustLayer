@@ -16,3 +16,5 @@ apps/mobile/android
 .next
 next-env.d.ts
 *.tsbuildinfo
+dist-credit
+dist-health

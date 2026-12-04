@@ -5,7 +5,13 @@ import { gradients, radius, shadows } from '@trustlayer/tokens';
 import { shadowStyle } from './theme';
 
 /** The gradient hero card at the top of both home screens. */
-export function HeroCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function HeroCard({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
   const g = gradients.hero;
   return (
     <View style={[{ borderRadius: radius.hero }, shadowStyle(shadows.hero), style]}>

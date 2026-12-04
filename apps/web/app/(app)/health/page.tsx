@@ -12,7 +12,9 @@ export default function HealthHome() {
       <HeroCard>
         <p className="text-[11px] font-medium uppercase tracking-wide text-white/80">Start here</p>
         <p className="mt-1.5 text-2xl font-semibold">Start a financing request</p>
-        <p className="mt-1.5 text-xs text-white/85">Find a participating hospital and enter your bill reference.</p>
+        <p className="mt-1.5 text-xs text-white/85">
+          Find a participating hospital and enter your bill reference.
+        </p>
       </HeroCard>
       <SpaceSwitchCard to="credit" href="/credit" />
     </>

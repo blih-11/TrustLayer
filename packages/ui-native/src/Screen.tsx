@@ -4,7 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from './theme';
 
 /** Scrolling page with safe-area padding and room for the floating tab bar. */
-export function Screen({ children, withTabBar = true }: { children: ReactNode; withTabBar?: boolean }) {
+export function Screen({
+  children,
+  withTabBar = true,
+}: {
+  children: ReactNode;
+  withTabBar?: boolean;
+}) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (

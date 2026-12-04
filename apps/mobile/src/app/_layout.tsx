@@ -35,7 +35,13 @@ export default function RootLayout() {
     <>
       <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
       {/* Switching spaces replaces one tab navigator with the other; no new app, same session. */}
-      <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.color.backgroundPrimary } }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'fade',
+          contentStyle: { backgroundColor: t.color.backgroundPrimary },
+        }}
+      />
     </>
   );
 }

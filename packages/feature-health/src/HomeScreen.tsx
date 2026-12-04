@@ -10,14 +10,23 @@ export function HealthHomeScreen({ onOpenCredit }: { onOpenCredit: () => void })
   return (
     <Screen>
       <View>
-        <Text variant="small" color="textSecondary">Good morning</Text>
+        <Text variant="small" color="textSecondary">
+          Good morning
+        </Text>
         <Text variant="heading3">Welcome to TrustLayer</Text>
       </View>
 
       <HeroCard>
-        <Text variant="caption" uppercase style={{ color: 'rgba(255,255,255,0.8)' }}>Start here</Text>
-        <Text variant="heading2" style={{ color: '#ffffff', marginTop: 6 }}>Start a financing request</Text>
-        <Text variant="small" style={{ color: 'rgba(255,255,255,0.85)', marginTop: 6, marginBottom: 16 }}>
+        <Text variant="caption" uppercase style={{ color: 'rgba(255,255,255,0.8)' }}>
+          Start here
+        </Text>
+        <Text variant="heading2" style={{ color: '#ffffff', marginTop: 6 }}>
+          Start a financing request
+        </Text>
+        <Text
+          variant="small"
+          style={{ color: 'rgba(255,255,255,0.85)', marginTop: 6, marginBottom: 16 }}
+        >
           Find a participating hospital and enter your bill reference.
         </Text>
         <Button label="Find a hospital" variant="secondary" />

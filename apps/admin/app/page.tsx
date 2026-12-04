@@ -1,4 +1,12 @@
-import { Building2, ClipboardList, Landmark, LayoutDashboard, Receipt, ShieldAlert, Users } from 'lucide-react';
+import {
+  Building2,
+  ClipboardList,
+  Landmark,
+  LayoutDashboard,
+  Receipt,
+  ShieldAlert,
+  Users,
+} from 'lucide-react';
 import { Card, PortalShell, type NavItem } from '@trustlayer/ui-web';
 
 const nav: NavItem[] = [
@@ -15,7 +23,9 @@ const nav: NavItem[] = [
 export default function AdminHome() {
   return (
     <PortalShell product="Internal operations" nav={nav} activeHref="/" title="Overview">
-      <Card>Hospital review and financing operations arrive in M3; risk and finance views follow.</Card>
+      <Card>
+        Hospital review and financing operations arrive in M3; risk and finance views follow.
+      </Card>
     </PortalShell>
   );
 }

@@ -10,8 +10,18 @@ type Variant = 'credit' | 'health';
 const variant: Variant = process.env.APP_VARIANT === 'health' ? 'health' : 'credit';
 
 const byVariant = {
-  credit: { name: 'TrustLayer Credit', slug: 'trustlayer-credit', id: 'africa.trustlayer.credit', scheme: 'trustlayer-credit' },
-  health: { name: 'TrustLayer Healthcare', slug: 'trustlayer-health', id: 'africa.trustlayer.health', scheme: 'trustlayer-health' },
+  credit: {
+    name: 'TrustLayer Credit',
+    slug: 'trustlayer-credit',
+    id: 'africa.trustlayer.credit',
+    scheme: 'trustlayer-credit',
+  },
+  health: {
+    name: 'TrustLayer Healthcare',
+    slug: 'trustlayer-health',
+    id: 'africa.trustlayer.health',
+    scheme: 'trustlayer-health',
+  },
 }[variant];
 
 export default ({ config }: ConfigContext): ExpoConfig => ({

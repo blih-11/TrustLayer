@@ -8,10 +8,21 @@ export type ButtonProps = Omit<PressableProps, 'children'> & {
   loading?: boolean;
 };
 
-export function Button({ label, variant = 'primary', loading, disabled, style, ...rest }: ButtonProps) {
+export function Button({
+  label,
+  variant = 'primary',
+  loading,
+  disabled,
+  style,
+  ...rest
+}: ButtonProps) {
   const t = useTheme();
   const bg =
-    variant === 'primary' ? t.color.brandAccent : variant === 'secondary' ? t.color.brandAccentSubtle : 'transparent';
+    variant === 'primary'
+      ? t.color.brandAccent
+      : variant === 'secondary'
+        ? t.color.brandAccentSubtle
+        : 'transparent';
   const fg = variant === 'primary' ? 'textOnAccent' : 'brandAccent';
   return (
     <Pressable
@@ -31,7 +42,13 @@ export function Button({ label, variant = 'primary', loading, disabled, style, .
         typeof style === 'function' ? style(state) : style,
       ]}
     >
-      {loading ? <ActivityIndicator color={t.color[fg]} /> : <Text variant="heading4" color={fg}>{label}</Text>}
+      {loading ? (
+        <ActivityIndicator color={t.color[fg]} />
+      ) : (
+        <Text variant="heading4" color={fg}>
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }

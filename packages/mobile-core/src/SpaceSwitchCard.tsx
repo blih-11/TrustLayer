@@ -29,7 +29,15 @@ export function SpaceSwitchCard({ to, onPress }: { to: Space; onPress: () => voi
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={c.action} onPress={onPress}>
       {({ pressed }) => (
-        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, opacity: pressed ? 0.9 : 1 }}>
+        <Card
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            padding: 16,
+            opacity: pressed ? 0.9 : 1,
+          }}
+        >
           <View
             style={{
               width: 44,
