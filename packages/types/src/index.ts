@@ -4,3 +4,4 @@ export * from './spaces';
 export * from './profile';
 export * from './consent';
 export * from './identity';
+export * from './credit';

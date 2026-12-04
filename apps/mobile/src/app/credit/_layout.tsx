@@ -1,11 +1,11 @@
-import { creditTabs } from '@trustlayer/feature-credit';
+import { Stack } from 'expo-router';
 import { SpaceGuard } from '../../components/SpaceGuard';
-import { SpaceTabs } from '../../components/SpaceTabs';
 
+/** Credit space: the tab bar lives in (tabs); every other screen is pushed on top without it. */
 export default function CreditLayout() {
   return (
     <SpaceGuard space="credit">
-      <SpaceTabs tabs={creditTabs} />
+      <Stack screenOptions={{ headerShown: false }} />
     </SpaceGuard>
   );
 }
