@@ -10,12 +10,22 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { IBMPlexMono_400Regular } from '@expo-google-fonts/ibm-plex-mono/400Regular';
 import { IBMPlexMono_500Medium } from '@expo-google-fonts/ibm-plex-mono/500Medium';
+import { Providers, useSession } from '@trustlayer/mobile-core';
 import { useTheme } from '@trustlayer/ui-native';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <Providers>
+      <Root />
+    </Providers>
+  );
+}
+
+function Root() {
   const t = useTheme();
+  const status = useSession((s) => s.status);
   const [loaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -24,24 +34,28 @@ export default function RootLayout() {
     IBMPlexMono_400Regular,
     IBMPlexMono_500Medium,
   });
+  const ready = loaded && status !== 'loading';
 
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync();
-  }, [loaded]);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!loaded) return null;
+  if (!ready) return null;
 
   return (
     <>
       <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
-      {/* Switching spaces replaces one tab navigator with the other; no new app, same session. */}
+      {/* Switching spaces replaces one tab navigator with the other: same app, same session. */}
       <Stack
         screenOptions={{
           headerShown: false,
-          animation: 'fade',
           contentStyle: { backgroundColor: t.color.backgroundPrimary },
         }}
-      />
+      >
+        <Stack.Screen name="credit" options={{ animation: 'fade' }} />
+        <Stack.Screen name="health" options={{ animation: 'fade' }} />
+        <Stack.Screen name="index" options={{ animation: 'none' }} />
+      </Stack>
     </>
   );
 }

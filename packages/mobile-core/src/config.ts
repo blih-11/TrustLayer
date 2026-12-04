@@ -8,3 +8,9 @@ export const initialSpace: Space = (() => {
 })();
 
 export const apiUrl: string = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
+
+/**
+ * Use the in-app mock API until the backend has every endpoint the screens need.
+ * Set EXPO_PUBLIC_USE_MOCKS=false to talk to a real API at EXPO_PUBLIC_API_URL.
+ */
+export const useMocks: boolean = process.env.EXPO_PUBLIC_USE_MOCKS !== 'false';

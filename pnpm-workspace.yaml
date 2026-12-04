@@ -3,3 +3,8 @@ packages:
   - 'packages/*'
 allowBuilds:
   esbuild: false
+# One React for every app and shared package. Two copies break hooks and context
+# when a shared package is used by the mobile app.
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0

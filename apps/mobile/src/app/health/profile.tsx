@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@trustlayer/mobile-core';
+import { ProfileStub } from '../../components/ProfileStub';
 
 export default function HealthProfile() {
-  return <PlaceholderScreen title="Profile" milestone="M1" />;
+  return <ProfileStub />;
 }

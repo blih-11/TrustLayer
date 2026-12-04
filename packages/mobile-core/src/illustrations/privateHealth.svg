@@ -1,0 +1,19 @@
+<svg width="342" height="280" viewBox="0 0 342 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 12C0 5.37259 5.37258 0 12 0H330C336.627 0 342 5.37258 342 12V268C342 274.627 336.627 280 330 280H12C5.37258 280 0 274.627 0 268V12Z" fill="#E9F5F3"/>
+<rect x="36" y="84" width="100" height="100" rx="20" fill="#101C35"/>
+<rect x="80" y="104" width="12" height="60" rx="4" fill="white"/>
+<rect x="56" y="128" width="60" height="12" rx="4" fill="white"/>
+<circle cx="128" cy="180" r="17" fill="#0B7A6D"/>
+<rect x="121" y="176" width="14" height="11" rx="2" fill="white"/>
+<circle cx="128" cy="174" r="4" stroke-width="2" stroke="white"/>
+<rect x="206.75" y="84.75" width="98.5" height="98.5" rx="19.25" fill="white" stroke-width="1.5" stroke="#D0D7DE"/>
+<rect x="224" y="108" width="64" height="10" rx="4" fill="#D0D7DE"/>
+<rect x="232" y="130" width="48" height="10" rx="4" fill="#D0D7DE"/>
+<rect x="240" y="152" width="32" height="10" rx="4" fill="#D0D7DE"/>
+<rect x="168" y="64" width="6" height="140" rx="3" fill="#D0D7DE"/>
+<path d="M140 134H142.5M158 134H155.5M146.5 134H151.5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0B7A6D"/>
+<path d="M184 134H186.222M200 134H197.778M189.778 134H194.222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#D0D7DE"/>
+<circle cx="171" cy="134" r="12" fill="white" stroke-width="2" stroke="#667280"/>
+<rect x="164" y="133" width="14" height="2" rx="1" fill="#667280"/>
+<text fill="#4A5663" font-family="Inter" font-size="12" font-weight="500"><tspan x="87" y="235.864">Medical details stay separate</tspan></text>
+</svg>

@@ -18,7 +18,15 @@ export const verifyRequestSchema = z
   .object({ ...contactFields, code: otpSchema })
   .refine(exactlyOne, exactlyOneMessage);
 export type VerifyRequest = z.infer<typeof verifyRequestSchema>;
-export const verifyResponseSchema = z.object({ verified: z.literal(true), setupToken: z.string() });
+export const verifyResponseSchema = z.object({
+  verified: z.literal(true),
+  setupToken: z.string(),
+  /**
+   * PROPOSED (not yet in the API): true when the account already has a PIN, so the app
+   * asks for that PIN to trust this device instead of creating a new one.
+   */
+  hasPin: z.boolean().optional(),
+});
 export type VerifyResponse = z.infer<typeof verifyResponseSchema>;
 
 export const devicePlatformSchema = z.enum(['ios', 'android']);
@@ -72,3 +80,14 @@ export const meResponseSchema = z.object({
   created_at: z.string(),
 });
 export type MeResponse = z.infer<typeof meResponseSchema>;
+
+/**
+ * PROPOSED: POST /auth/device → 201. Trust a new device for an existing account:
+ * a verified setup token plus the account's current PIN.
+ */
+export const deviceTrustRequestSchema = pinSetupRequestSchema;
+export type DeviceTrustRequest = z.infer<typeof deviceTrustRequestSchema>;
+
+/** PROPOSED: POST /auth/pin/reset → 201. Forgot PIN: a verified setup token and a new PIN. */
+export const pinResetRequestSchema = pinSetupRequestSchema;
+export type PinResetRequest = z.infer<typeof pinResetRequestSchema>;

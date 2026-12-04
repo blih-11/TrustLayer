@@ -1,0 +1,16 @@
+<svg width="342" height="112" viewBox="0 0 342 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 12C0 5.37258 5.37258 0 12 0H330C336.627 0 342 5.37258 342 12V100C342 106.627 336.627 112 330 112H12C5.37258 112 0 106.627 0 100V12Z" fill="#E9F5F3"/>
+<rect x="30" y="29" width="70" height="76" rx="10" fill="#D0D7DE"/>
+<rect x="30.75" y="24.75" width="68.5" height="74.5" rx="9.25" fill="white" stroke-width="1.5" stroke="#D0D7DE"/>
+<rect x="24" y="16" width="82" height="14" rx="4" fill="#101C35"/>
+<rect x="57" y="66" width="16" height="34" rx="4" fill="#0B7A6D"/>
+<rect x="59" y="38" width="12" height="2" rx="1" fill="#0B7A6D"/>
+<rect x="248" y="28" width="64" height="64" rx="16" fill="#101C35"/>
+<rect x="259" y="39" width="39.68" height="8.68" rx="2.48" fill="white"/>
+<rect x="263.96" y="54.5" width="29.76" height="8.68" rx="2.48" fill="white"/>
+<rect x="268.92" y="70" width="19.84" height="8.68" rx="2.48" fill="#0B7A6D"/>
+<path d="M110 62H112.222M142 62H139.778M115.778 62H120.222M123.778 62H128.222M131.778 62H136.222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0B7A6D"/>
+<path d="M200 62H202.444M244 62H241.556M206.356 62H211.244M215.156 62H220.044M223.956 62H228.844M232.756 62H237.644" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0B7A6D"/>
+<circle cx="171" cy="62" r="17" fill="white" stroke-width="2" stroke="#0B7A6D"/>
+<path d="M161.76 62.4399L168.8 69.4799L180.68 55.3999" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" stroke="#14733F"/>
+</svg>
