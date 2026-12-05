@@ -126,3 +126,37 @@ Staff sign in with a work email and password. Every `/hospital/*` route needs a 
 | POST       | `/hospital/ask`                                                   | `{ question }`                                             | `AskAnswer`, limited to status, settlements and next steps  | all except medical         |
 
 Document uploads are named files in the prototype. The real API needs a signed-upload endpoint (proposed: `POST /hospital/uploads` → `{ uploadUrl, fileId }`), and requests would then reference file IDs.
+
+## Lender dashboard (PROPOSED)
+
+Institution staff sign in with a work email and password. The API enforces role access through `lenderAccess` in `packages/types/src/lender.ts`:
+
+- Administrators can open everything.
+- Credit analysts get assessments and reports, limited to the ones they requested.
+- API administrators get API management and request logs only.
+
+Assessments run only on borrower-consented data. Reports describe affordability for one request. They are not a credit score or a decision.
+
+| Method       | Path                                                           | Body                                                       | Returns                                                                                     | Roles            |
+| ------------ | -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------- |
+| POST         | `/lender/auth/login` · `/lender/auth/logout`                   | `{ email, password }`                                      | `{ accessToken, refreshToken, expiresIn, staff, institution }` · 204                        | —                |
+| GET          | `/lender/me`                                                   | —                                                          | `{ staff, institution }`                                                                    | all              |
+| GET          | `/lender/dashboard`                                            | —                                                          | `LenderDashboard`                                                                           | admin            |
+| GET          | `/lender/assessments` · `/:id`                                 | —                                                          | `Assessment[]` · `Assessment` (with consent timeline)                                       | admin, analyst   |
+| POST         | `/lender/assessments`                                          | `NewAssessment`                                            | `Assessment` (`awaiting_consent`; sends the consent link)                                   | admin, analyst   |
+| POST         | `/lender/assessments/:id/resend` · `/request-again` · `/close` | `{}`                                                       | `{ message }` · new `Assessment` · `Assessment`                                             | admin, analyst   |
+| GET          | `/lender/assessments/:id/report`                               | —                                                          | `AssessmentReport`. 409 if not ready or declined; 410 after the lender stops using the data | admin, analyst   |
+| POST         | `/lender/assessments/:id/report/requests`                      | `{ kind: 'correction' \| 'human_review', note }`           | `AssessmentReport`                                                                          | admin, analyst   |
+| POST         | `/lender/assessments/:id/consent/revoke`                       | `{}`                                                       | `Assessment`. The lender stops using the data; the borrower is told                         | admin, analyst   |
+| GET          | `/lender/api` · `/lender/api/logs?status=`                     | —                                                          | `ApiOverview` · `ApiLog[]` (metadata only)                                                  | admin, API admin |
+| POST         | `/lender/api/keys/:env`                                        | `{}`                                                       | `{ key, secret }`. The secret is returned once                                              | admin, API admin |
+| PUT · POST   | `/lender/api/webhook` · `/lender/api/webhook/test`             | `{ url }` · `{}`                                           | webhook · `{ message }` (502 if the endpoint fails)                                         | admin, API admin |
+| GET          | `/lender/billing`                                              | —                                                          | `Billing` (plan, usage, invoices, payment-failed state)                                     | admin            |
+| POST · PUT   | `/lender/billing/invoices/:id/pay` · `/lender/billing/details` | `{}` · `{ email, cardLast4? }`                             | `Billing`                                                                                   | admin            |
+| GET · POST   | `/lender/team`                                                 | `{ name?, email, role }`                                   | `LenderStaff[]` · `LenderStaff` (invited)                                                   | admin            |
+| PATCH · POST | `/lender/team/:id` · `/lender/team/:id/resend`                 | `{ role?, status? }` · `{}`                                | `LenderStaff` · `{ message }`                                                               | admin            |
+| GET · PATCH  | `/lender/institution`                                          | `{ contactEmail?, contactPhone?, dataProtectionOfficer? }` | `Institution`                                                                               | admin            |
+| GET · POST   | `/lender/notices` · `/lender/notices/read`                     | —                                                          | `LenderNotice[]` · 204                                                                      | all              |
+| POST         | `/lender/ask`                                                  | `{ question, reference? }`                                 | `AskAnswer`. Never recommends approve or decline                                            | all              |
+
+In production, card details go to the payment provider's hosted form; the API never receives card numbers. The portal's card field exists only for the prototype.

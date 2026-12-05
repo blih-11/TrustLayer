@@ -94,6 +94,8 @@ export type Stat = {
   value: ReactNode;
   trend?: ReactNode;
   up?: boolean;
+  down?: boolean;
+  extra?: ReactNode;
   href?: string;
 };
 
@@ -113,7 +115,12 @@ export function StatGroup({ stats, size = 'lg' }: { stats: Stat[]; size?: 'lg' |
             >
               {s.value}
             </p>
-            {s.trend && <Trend up={s.up}>{s.trend}</Trend>}
+            {s.trend && (
+              <Trend up={s.up} down={s.down}>
+                {s.trend}
+              </Trend>
+            )}
+            {s.extra && <div className="w-full pt-1">{s.extra}</div>}
           </>
         );
         const cls = cn(
