@@ -204,6 +204,9 @@ importers:
       '@fontsource/ibm-plex-mono':
         specifier: ^5.3.0
         version: 5.3.0
+      '@tanstack/react-query':
+        specifier: ^5.108.4
+        version: 5.108.4(@types/react@19.3.3)(react@19.3.0)
       '@trustlayer/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
