@@ -8,3 +8,4 @@ export * from './credit';
 export * from './health';
 export * from './hospital';
 export * from './lender';
+export * from './admin';
