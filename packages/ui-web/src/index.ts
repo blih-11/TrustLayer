@@ -6,3 +6,6 @@ export { Field, Input, Select, Textarea, Checkbox } from './Form';
 export * from './Display';
 export { SpaceSwitchCard } from './SpaceSwitchCard';
 export { PortalShell, PageHeader, type NavItem, type NavGroup } from './PortalShell';
+export { createPortalAuth } from './PortalAuth';
+export { SearchBox, NotificationsButton, UserMenu, AskPanel, Restricted } from './PortalWidgets';
+export { Sparkline, AreaChart, ShareBars, Segments } from './Charts';

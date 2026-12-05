@@ -4,7 +4,6 @@ import {
   createHospitalMockFetch,
 } from '@trustlayer/api-client';
 
-const KEY = 'trustlayer.hospital.session.v1';
 const useMocks = process.env.NEXT_PUBLIC_USE_MOCKS !== 'false';
 
 const storage = {
@@ -19,9 +18,9 @@ const storage = {
   },
 };
 
-export const tokenStore = {
-  get: () => (typeof window === 'undefined' ? null : localStorage.getItem(KEY)),
-  set: (t: string | null) => (t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY)),
+const tokenStore = {
+  get: () =>
+    typeof window === 'undefined' ? null : localStorage.getItem('trustlayer.hospital.session.v1'),
 };
 
 let mockFetch: typeof fetch | null = null;

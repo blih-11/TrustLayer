@@ -238,3 +238,5 @@ export {
   type HospitalReport,
 } from './hospital';
 export { createHospitalMockFetch, mockHospitalAccounts } from './mockHospital';
+export { createLenderClient, type LenderClient } from './lender';
+export { createLenderMockFetch, mockLenderAccounts } from './mockLender';
