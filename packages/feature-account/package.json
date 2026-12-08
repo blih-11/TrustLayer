@@ -1,0 +1,27 @@
+{
+  "name": "@trustlayer/feature-account",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@trustlayer/mobile-core": "workspace:*",
+    "@trustlayer/tokens": "workspace:*",
+    "@trustlayer/types": "workspace:*",
+    "@trustlayer/ui-native": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "*",
+    "expo-notifications": "*",
+    "expo-router": "*",
+    "lucide-react-native": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-safe-area-context": "*",
+    "expo-haptics": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0"
+  }
+}

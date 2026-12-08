@@ -1,0 +1,23 @@
+{
+  "name": "@trustlayer/ui-native",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@trustlayer/tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo-linear-gradient": "*",
+    "lucide-react-native": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-svg": "*",
+    "expo-haptics": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0"
+  }
+}

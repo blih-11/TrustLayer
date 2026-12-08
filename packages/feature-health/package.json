@@ -1,0 +1,28 @@
+{
+  "name": "@trustlayer/feature-health",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@trustlayer/mobile-core": "workspace:*",
+    "@trustlayer/ui-native": "workspace:*",
+    "@trustlayer/feature-account": "workspace:*",
+    "@trustlayer/types": "workspace:*",
+    "@trustlayer/tokens": "workspace:*",
+    "@trustlayer/feature-credit": "workspace:*"
+  },
+  "peerDependencies": {
+    "lucide-react-native": "*",
+    "react": "*",
+    "react-native": "*",
+    "@tanstack/react-query": "*",
+    "expo-router": "*",
+    "react-native-safe-area-context": "*",
+    "zustand": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0"
+  }
+}

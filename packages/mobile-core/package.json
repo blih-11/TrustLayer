@@ -1,0 +1,27 @@
+{
+  "name": "@trustlayer/mobile-core",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@trustlayer/api-client": "workspace:*",
+    "@trustlayer/types": "workspace:*",
+    "@trustlayer/ui-native": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo-constants": "*",
+    "lucide-react-native": "*",
+    "react": "*",
+    "react-native": "*",
+    "expo-secure-store": "*",
+    "expo-local-authentication": "*",
+    "zustand": "*",
+    "@tanstack/react-query": "*",
+    "react-native-svg": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0"
+  }
+}

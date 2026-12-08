@@ -4,3 +4,6 @@ build
 coverage
 .expo
 pnpm-lock.yaml
+.next
+next-env.d.ts
+packages/tokens/css

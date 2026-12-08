@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Format, typecheck, lint, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable pnpm (version from package.json)
+        run: corepack enable
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm format:check
+      - name: Design tokens are up to date
+        run: pnpm tokens && git diff --exit-code packages/tokens/css
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Build web and admin
+        run: pnpm build
+      - name: Tests
+        run: pnpm -r --if-present test
+
+  mobile:
+    name: Mobile bundles (credit and health)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Bundle Credit build
+        working-directory: apps/mobile
+        run: APP_VARIANT=credit npx expo export --platform android --output-dir dist-credit
+      - name: Bundle Healthcare build
+        working-directory: apps/mobile
+        run: APP_VARIANT=health npx expo export --platform android --output-dir dist-health
