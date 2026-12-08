@@ -21,6 +21,8 @@ type Saved = {
 
 type SessionState = {
   status: SessionStatus;
+  /** Why the session is locked: the app was reopened, or the server ended the session. */
+  lockReason: 'reopen' | 'expired' | null;
   contact: Contact | null;
   deviceId: string | null;
   accessToken: string | null;
@@ -33,7 +35,7 @@ type SessionState = {
   setFirstName: (name: string | null) => Promise<void>;
   setBiometrics: (on: boolean) => Promise<void>;
   /** Keep the user on this device but require PIN (e.g. session expired, app reopened). */
-  lock: () => Promise<void>;
+  lock: (reason?: 'reopen' | 'expired') => Promise<void>;
   /** Forget the user on this device. */
   signOut: () => Promise<void>;
 };
@@ -54,6 +56,7 @@ const persist = (s: SessionState) =>
 
 export const useSession = create<SessionState>((set, get) => ({
   status: 'loading',
+  lockReason: null,
   contact: null,
   deviceId: null,
   accessToken: null,
@@ -65,7 +68,7 @@ export const useSession = create<SessionState>((set, get) => ({
     if (!raw) return set({ status: 'signedOut' });
     try {
       const saved = JSON.parse(raw) as Saved;
-      set({ ...saved, accessToken: null, status: 'locked' });
+      set({ ...saved, accessToken: null, status: 'locked', lockReason: 'reopen' });
     } catch {
       set({ status: 'signedOut' });
     }
@@ -73,6 +76,7 @@ export const useSession = create<SessionState>((set, get) => ({
   async signIn({ tokens, contact, deviceId }) {
     set({
       status: 'signedIn',
+      lockReason: null,
       contact,
       deviceId,
       accessToken: tokens.accessToken,
@@ -92,8 +96,8 @@ export const useSession = create<SessionState>((set, get) => ({
     set({ biometrics });
     await persist(get());
   },
-  async lock() {
-    set({ status: 'locked', accessToken: null });
+  async lock(reason = 'reopen') {
+    set({ status: 'locked', accessToken: null, lockReason: reason });
     await persist(get());
   },
   async signOut() {

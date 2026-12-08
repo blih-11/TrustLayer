@@ -5,7 +5,20 @@
  *
  * Test values: verification codes are always 123456. NIN or BVN ending in 1 is "not found".
  */
-import type { Consent, ConsentPurpose, IdentityStatus, Profile } from '@trustlayer/types';
+import type { Consent, ConsentPurpose, IdentityStatus, Period, Profile } from '@trustlayer/types';
+import {
+  ask,
+  buildSummary,
+  connectProvider,
+  demoCreditState,
+  newCreditState,
+  newReview,
+  providers,
+  readDocuments,
+  settle,
+  startAnalysis,
+  type CreditState,
+} from './mockCredit';
 
 type User = {
   id: string;
@@ -19,6 +32,7 @@ type User = {
   consents: Record<ConsentPurpose, boolean>;
   identity: IdentityStatus;
   pendingNin: string | null;
+  credit: CreditState;
   createdAt: string;
 };
 
@@ -59,24 +73,56 @@ function newUser(contact: { phone?: string; email?: string }): User {
     },
     identity: { access: 'basic', nin: 'not_started', bvn: 'not_started' },
     pendingNin: null,
+    credit: newCreditState(),
     createdAt: now(),
   };
 }
 
-export function createMockFetch(opts: { latencyMs?: number } = {}): typeof fetch {
+export type MockStorage = { load: () => string | null; save: (data: string) => void };
+
+export function createMockFetch(
+  opts: { latencyMs?: number; storage?: MockStorage } = {},
+): typeof fetch {
   const latency = opts.latencyMs ?? 450;
   const users: User[] = [];
   const setupTokens = new Map<string, string>(); // token → userId
   const access = new Map<string, string>(); // token → userId
   const refresh = new Map<string, string>(); // token → userId
+  const save = () =>
+    opts.storage?.save(
+      JSON.stringify({
+        users,
+        setupTokens: [...setupTokens],
+        access: [...access],
+        refresh: [...refresh],
+      }),
+    );
+  const restored = (() => {
+    try {
+      const raw = opts.storage?.load();
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      users.push(...d.users);
+      d.setupTokens.forEach(([k, v]: [string, string]) => setupTokens.set(k, v));
+      d.access.forEach(([k, v]: [string, string]) => access.set(k, v));
+      d.refresh.forEach(([k, v]: [string, string]) => refresh.set(k, v));
+      return true;
+    } catch {
+      return false;
+    }
+  })();
 
-  const demo = newUser({ phone: mockDemoAccount.phone, email: mockDemoAccount.email });
-  demo.pin = mockDemoAccount.pin;
-  demo.profile = { firstName: 'Adaeze', lastName: 'Okafor', dateOfBirth: '1992-03-12' };
-  demo.enrollments = { credit: now(), health: now() };
-  demo.consents = { ...demo.consents, bank_transactions: true, documents: true };
-  demo.identity = { access: 'full', nin: 'verified', bvn: 'verified' };
-  users.push(demo);
+  if (!restored) seedDemo();
+  function seedDemo() {
+    const demo = newUser({ phone: mockDemoAccount.phone, email: mockDemoAccount.email });
+    demo.pin = mockDemoAccount.pin;
+    demo.profile = { firstName: 'Adaeze', lastName: 'Okafor', dateOfBirth: '1992-03-12' };
+    demo.enrollments = { credit: now(), health: now() };
+    demo.consents = { ...demo.consents, bank_transactions: true, documents: true };
+    demo.identity = { access: 'full', nin: 'verified', bvn: 'verified' };
+    demo.credit = demoCreditState();
+    users.push(demo);
+  }
 
   const find = (b: { phone?: string; email?: string }) =>
     users.find((u) => (b.phone ? u.phone === b.phone : u.email === b.email));
@@ -102,6 +148,7 @@ export function createMockFetch(opts: { latencyMs?: number } = {}): typeof fetch
     body: any,
     user: User | null,
     params: Record<string, string>,
+    query: URLSearchParams,
   ) => [number, unknown] | Promise<[number, unknown]>;
 
   const routes: Array<[string, RegExp, boolean, Handler]> = [];
@@ -144,6 +191,12 @@ export function createMockFetch(opts: { latencyMs?: number } = {}): typeof fetch
   route('POST', '/auth/pin', false, pinFlow('setup'));
   route('POST', '/auth/device', false, pinFlow('trust'));
   route('POST', '/auth/pin/reset', false, pinFlow('reset'));
+  route('POST', '/auth/pin/change', true, (b, u) => {
+    if (u!.pin !== b.currentPin) return [401, { error: 'Incorrect PIN' }];
+    if (isWeak(b.newPin)) return [400, { error: 'PIN is too easy to guess' }];
+    u!.pin = b.newPin;
+    return [204, null];
+  });
   route('POST', '/auth/login', false, (b) => {
     const u = find(b);
     if (!u || !u.pin) return [401, { error: 'Invalid credentials' }];
@@ -254,6 +307,111 @@ export function createMockFetch(opts: { latencyMs?: number } = {}): typeof fetch
     return [200, u!.identity];
   });
 
+  // ---- Proposed: Credit space ----
+  route('GET', '/data/sources', true, (_b, u) => [200, u!.credit.sources]);
+  route('GET', '/data/providers', true, () => [200, providers]);
+  route('POST', '/data/connections', true, (b, u) => {
+    const p = providers.find((x) => x.id === b.providerId);
+    if (!p) return [404, { error: 'Not found' }];
+    const src = connectProvider(u!.credit, p);
+    return src ? [201, src] : [502, { error: `${p.name} did not respond. Nothing was changed.` }];
+  });
+  route('DELETE', '/data/sources/:id', true, (_b, u, p) => {
+    const src = u!.credit.sources.find((x) => x.id === p.id);
+    if (!src) return [404, { error: 'Not found' }];
+    Object.assign(src, {
+      status: 'not_connected',
+      provider: null,
+      detail: 'Not connected',
+      refreshedAt: null,
+      transactions: 0,
+    });
+    return [204, null];
+  });
+  route('GET', '/documents', true, (_b, u) => [
+    200,
+    u!.credit.documents.filter((d) => d.status === 'added'),
+  ]);
+  route('POST', '/documents', true, (b, u) => [201, readDocuments(u!.credit, b.files ?? [])]);
+  route('PATCH', '/documents/:id', true, (b, u, p) => {
+    const d = u!.credit.documents.find((x) => x.id === p.id);
+    if (!d) return [404, { error: 'Not found' }];
+    if (b.fields) d.fields = b.fields;
+    if (b.confirm) d.status = 'added';
+    return [200, d];
+  });
+  route('DELETE', '/documents/:id', true, (_b, u, p) => {
+    u!.credit.documents = u!.credit.documents.filter((x) => x.id !== p.id);
+    return [204, null];
+  });
+  route('GET', '/summary', true, (_b, u, _p, q) => [
+    200,
+    buildSummary(u!.credit, (q.get('period') ?? '1M') as Period),
+  ]);
+  route('GET', '/analyses', true, (_b, u) => [
+    200,
+    u!.credit.analyses
+      .map((a) => settle(a))
+      .map((a) => ({ id: a.id, createdAt: a.createdAt, status: a.status, headline: a.headline })),
+  ]);
+  route('GET', '/analyses/latest', true, (_b, u) => {
+    const a = u!.credit.analyses[0];
+    return a ? [200, settle(a)] : [404, { error: 'No analysis yet' }];
+  });
+  route('GET', '/analyses/:id', true, (_b, u, p) => {
+    const a = u!.credit.analyses.find((x) => x.id === p.id);
+    return a ? [200, settle(a)] : [404, { error: 'Not found' }];
+  });
+  route('POST', '/analyses', true, (b, u) => {
+    if (u!.identity.access !== 'full')
+      return [403, { error: 'Verify your NIN and BVN to run an analysis.' }];
+    if (!b.consent) return [400, { error: 'Permission is required' }];
+    const usable =
+      u!.credit.sources.some((x) => x.status !== 'not_connected') ||
+      u!.credit.documents.some((d) => d.status === 'added');
+    if (!usable) return [400, { error: 'Add an account or documents first.' }];
+    return [201, startAnalysis(u!.credit, b.sourceIds ?? [])];
+  });
+  route('POST', '/analyses/:id/unusual/:item', true, (b, u, p) => {
+    const a = u!.credit.analyses.find((x) => x.id === p.id);
+    const item = a?.unusual.items.find((x) => x.id === p.item);
+    if (!item) return [404, { error: 'Not found' }];
+    item.status = b.status;
+    return [200, a];
+  });
+  route('GET', '/reviews', true, (_b, u) => [200, u!.credit.reviews]);
+  route('POST', '/reviews', true, (b, u) => {
+    const r = newReview(b.topic, b.description);
+    u!.credit.reviews.unshift(r);
+    return [201, r];
+  });
+  route('GET', '/alerts', true, (_b, u) => [200, u!.credit.alerts]);
+  route('POST', '/alerts/:id/read', true, (_b, u, p) => {
+    const a = u!.credit.alerts.find((x) => x.id === p.id);
+    if (a) a.unread = false;
+    return [204, null];
+  });
+  route('POST', '/alerts/:id/respond', true, (_b, u, p) => {
+    const a = u!.credit.alerts.find((x) => x.id === p.id);
+    if (a) Object.assign(a, { unread: false, actionNeeded: false });
+    return [204, null];
+  });
+  route('GET', '/me/devices', true, (_b, u) => [200, u!.credit.devices]);
+  route('DELETE', '/me/devices/:id', true, (_b, u, p) => {
+    u!.credit.devices = u!.credit.devices.filter((d) => d.id !== p.id || d.current);
+    return [204, null];
+  });
+  route('POST', '/ask', true, (b, u) => [200, ask(String(b.question ?? ''), u!.credit)]);
+  route('POST', '/me/export', true, () => [
+    202,
+    { message: 'We will email your data within 48 hours.' },
+  ]);
+  route('DELETE', '/me', true, (_b, u) => {
+    const i = users.indexOf(u!);
+    if (i >= 0) users.splice(i, 1);
+    return [204, null];
+  });
+
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === 'string' ? input : input.toString());
     const method = (init?.method ?? 'GET').toUpperCase();
@@ -270,7 +428,8 @@ export function createMockFetch(opts: { latencyMs?: number } = {}): typeof fetch
         user = users.find((u) => u.id === userId) ?? null;
         if (!user) return json(401, { error: 'Unauthorized' });
       }
-      const [status, payload] = await handler(body, user, match.groups ?? {});
+      const [status, payload] = await handler(body, user, match.groups ?? {}, url.searchParams);
+      if (method !== 'GET') save();
       return json(status, payload);
     }
     return json(404, { error: 'Not found' });

@@ -1,4 +1,18 @@
+import { z } from 'zod';
 import {
+  alertSchema,
+  analysisRowSchema,
+  analysisSchema,
+  askAnswerSchema,
+  dataSourceSchema,
+  deviceSchema,
+  documentSchema,
+  providerSchema,
+  reviewSchema,
+  summarySchema,
+  type DocumentType,
+  type ExtractedField,
+  type Period,
   bvnStartResponseSchema,
   consentListSchema,
   consentSchema,
@@ -25,7 +39,7 @@ import {
 import { createHttp, type ClientOptions } from './http';
 
 export { ApiRequestError, type ClientOptions } from './http';
-export { createMockFetch, mockDemoAccount } from './mock';
+export { createMockFetch, mockDemoAccount, type MockStorage } from './mock';
 
 /** Typed client for the TrustLayer API. Every app calls these, never raw URLs. */
 export function createApiClient(opts: ClientOptions) {
@@ -49,6 +63,9 @@ export function createApiClient(opts: ClientOptions) {
       logout: (refreshToken: string) =>
         request<void>('POST', '/auth/logout', null, { refreshToken }),
       logoutAll: () => request<void>('POST', '/auth/logout-all', null, undefined, true),
+      /** PROPOSED */
+      changePin: (currentPin: string, newPin: string) =>
+        request<void>('POST', '/auth/pin/change', null, { currentPin, newPin }, true),
     },
     me: {
       get: () => request('GET', '/me', meResponseSchema, undefined, true),
@@ -80,6 +97,55 @@ export function createApiClient(opts: ClientOptions) {
       verifyBvn: (code: string) =>
         request('POST', '/identity/bvn/verify', identityStatusSchema, { code }, true),
     },
+    /** PROPOSED: Credit space */
+    data: {
+      sources: () => request('GET', '/data/sources', z.array(dataSourceSchema), undefined, true),
+      providers: () => request('GET', '/data/providers', z.array(providerSchema), undefined, true),
+      connect: (providerId: string) =>
+        request('POST', '/data/connections', dataSourceSchema, { providerId }, true),
+      disconnect: (sourceId: string) =>
+        request<void>('DELETE', `/data/sources/${sourceId}`, null, undefined, true),
+    },
+    documents: {
+      list: () => request('GET', '/documents', z.array(documentSchema), undefined, true),
+      upload: (files: Array<{ name: string; type: DocumentType; sizeKb: number }>) =>
+        request('POST', '/documents', z.array(documentSchema), { files }, true),
+      update: (id: string, body: { fields?: ExtractedField[]; confirm?: boolean }) =>
+        request('PATCH', `/documents/${id}`, documentSchema, body, true),
+      remove: (id: string) => request<void>('DELETE', `/documents/${id}`, null, undefined, true),
+    },
+    summary: (period: Period) =>
+      request('GET', `/summary?period=${period}`, summarySchema, undefined, true),
+    analyses: {
+      list: () => request('GET', '/analyses', z.array(analysisRowSchema), undefined, true),
+      latest: () => request('GET', '/analyses/latest', analysisSchema, undefined, true),
+      get: (id: string) => request('GET', `/analyses/${id}`, analysisSchema, undefined, true),
+      start: (sourceIds: string[]) =>
+        request('POST', '/analyses', analysisSchema, { sourceIds, consent: true }, true),
+      markUnusual: (id: string, itemId: string, status: 'expected' | 'reported') =>
+        request('POST', `/analyses/${id}/unusual/${itemId}`, analysisSchema, { status }, true),
+    },
+    reviews: {
+      list: () => request('GET', '/reviews', z.array(reviewSchema), undefined, true),
+      create: (body: { topic: string; description: string; analysisId?: string }) =>
+        request('POST', '/reviews', reviewSchema, body, true),
+    },
+    alerts: {
+      list: () => request('GET', '/alerts', z.array(alertSchema), undefined, true),
+      read: (id: string) => request<void>('POST', `/alerts/${id}/read`, null, {}, true),
+      respond: (id: string, response: 'it_was_me' | 'secure_account') =>
+        request<void>('POST', `/alerts/${id}/respond`, null, { response }, true),
+    },
+    devices: {
+      list: () => request('GET', '/me/devices', z.array(deviceSchema), undefined, true),
+      remove: (id: string) => request<void>('DELETE', `/me/devices/${id}`, null, undefined, true),
+    },
+    account: {
+      exportData: () => request('POST', '/me/export', z.object({ message: z.string() }), {}, true),
+      remove: () => request<void>('DELETE', '/me', null, undefined, true),
+    },
+    ask: (question: string, space: 'credit' | 'health') =>
+      request('POST', '/ask', askAnswerSchema, { question, space }, true),
   };
 }
 

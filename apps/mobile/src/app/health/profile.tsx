@@ -1,5 +1,5 @@
-import { ProfileStub } from '../../components/ProfileStub';
+import { ProfileScreen } from '@trustlayer/feature-account';
 
 export default function HealthProfile() {
-  return <ProfileStub />;
+  return <ProfileScreen space="health" />;
 }

@@ -8,12 +8,20 @@
   "dependencies": {
     "@trustlayer/mobile-core": "workspace:*",
     "@trustlayer/ui-native": "workspace:*",
-    "@trustlayer/feature-account": "workspace:*"
+    "@trustlayer/feature-account": "workspace:*",
+    "@trustlayer/types": "workspace:*",
+    "@trustlayer/tokens": "workspace:*"
   },
   "peerDependencies": {
     "lucide-react-native": "*",
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "@tanstack/react-query": "*",
+    "expo-router": "*",
+    "expo-document-picker": "*",
+    "expo-image-picker": "*",
+    "react-native-safe-area-context": "*",
+    "zustand": "*"
   },
   "devDependencies": {
     "@types/react": "~19.3.0"

@@ -3,7 +3,22 @@ import { ApiRequestError, createApiClient, createMockFetch } from '@trustlayer/a
 import { apiUrl, useMocks } from './config';
 import { useSession } from './session';
 
-const baseFetch: typeof fetch = useMocks ? createMockFetch() : fetch;
+// In the web preview the mock keeps its data in the browser, so a page reload keeps you signed in.
+const webStorage =
+  Platform.OS === 'web' && typeof globalThis.localStorage !== 'undefined'
+    ? {
+        load: () => globalThis.localStorage.getItem('trustlayer.mock.v1'),
+        save: (d: string) => {
+          try {
+            globalThis.localStorage.setItem('trustlayer.mock.v1', d);
+          } catch {
+            /* full or blocked */
+          }
+        },
+      }
+    : undefined;
+
+const baseFetch: typeof fetch = useMocks ? createMockFetch({ storage: webStorage }) : fetch;
 
 let refreshing: Promise<boolean> | null = null;
 
@@ -17,7 +32,7 @@ async function refreshOnce(): Promise<boolean> {
       await setTokens(await raw.auth.refresh(refreshToken));
       return true;
     } catch {
-      await lock();
+      await lock('expired');
       return false;
     } finally {
       refreshing = null;
