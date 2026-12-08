@@ -97,3 +97,32 @@ All amounts are whole naira. Hospitals only ever see an application's status and
 | POST       | `/health/notices/read`                      | `{}`                                      | 204                                                                               |
 
 Status flow: `awaiting_patient_consent → awaiting_assessment → approved | under_review | more_information | declined → awaiting_agreement → awaiting_deposit → settlement_processing → settled`. Only a provider-confirmed payment counts as paid; the deposit moves the application to settlement, and instalments reduce `plan.outstanding`.
+
+## Hospital portal (PROPOSED)
+
+Staff sign in with a work email and password. Every `/hospital/*` route needs a staff token, and the API enforces role access: `hospitalAccess` in `packages/types/src/hospital.ts` lists the areas each role can open. Unauthorised calls return 403. Front desk and medical staff only see requests for their own branch. Medical staff get billing fields only. Hospitals never receive assessment reasons or patient finances. Types live in `packages/types/src/hospital.ts`.
+
+| Method     | Path                                                              | Body                                                       | Returns                                                     | Roles                      |
+| ---------- | ----------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------- | -------------------------- |
+| POST       | `/hospital/auth/login`                                            | `{ email, password }`                                      | `{ accessToken, refreshToken, expiresIn, staff, hospital }` | —                          |
+| POST       | `/hospital/auth/logout`                                           | —                                                          | 204                                                         | all                        |
+| GET        | `/hospital/me`                                                    | —                                                          | `{ staff, hospital }`                                       | all                        |
+| GET        | `/hospital/dashboard`                                             | —                                                          | `HospitalDashboard`                                         | admin, finance, front desk |
+| GET        | `/hospital/requests` · `/:id`                                     | —                                                          | `HospitalRequest[]` · `HospitalRequest`                     | all                        |
+| GET        | `/hospital/patients/lookup?q=`                                    | —                                                          | `PatientLookup` (masked)                                    | admin, front desk          |
+| POST       | `/hospital/requests`                                              | `NewHospitalRequest` (`draft: true` saves without sending) | `HospitalRequest`                                           | admin, front desk          |
+| POST       | `/hospital/requests/:id/submit` · `/resend` · `/info` · `/cancel` | `{}` · `{}` · `{ note?, documents }` · `{ reason? }`       | `HospitalRequest` / `{ message }`                           | admin, front desk          |
+| GET        | `/hospital/settlements` · `/transactions` · `/disputes`           | —                                                          | lists                                                       | admin, finance             |
+| POST       | `/hospital/settlements/:id/retry`                                 | `{}`                                                       | `Settlement` (failed only)                                  | admin, finance             |
+| POST       | `/hospital/disputes`                                              | `{ settlementId, issueType, description, evidence[] }`     | `Dispute`                                                   | admin, finance             |
+| GET        | `/hospital/reports?days=`                                         | —                                                          | settlements, adjustments, reconciliation differences        | admin, finance             |
+| GET · POST | `/hospital/staff`                                                 | `{ email, role, branchId }`                                | `HospitalStaff[]` · `HospitalStaff` (invited)               | admin                      |
+| PATCH      | `/hospital/staff/:id`                                             | `{ role?, branchId?, status? }`                            | `HospitalStaff` (not yourself)                              | admin                      |
+| POST       | `/hospital/staff/:id/resend`                                      | `{}`                                                       | `{ message }`                                               | admin                      |
+| GET        | `/hospital/activity`                                              | —                                                          | audit entries                                               | admin                      |
+| GET        | `/hospital/profile` · POST `/hospital/profile/change-request`     | `{ text }`                                                 | `HospitalOrg` · `{ message }`                               | admin                      |
+| GET        | `/hospital/agreement`                                             | —                                                          | `HospitalAgreement`                                         | admin, finance             |
+| GET · POST | `/hospital/notices` · `/hospital/notices/read`                    | —                                                          | `HospitalNotice[]` · 204                                    | all                        |
+| POST       | `/hospital/ask`                                                   | `{ question }`                                             | `AskAnswer`, limited to status, settlements and next steps  | all except medical         |
+
+Document uploads are named files in the prototype. The real API needs a signed-upload endpoint (proposed: `POST /hospital/uploads` → `{ uploadUrl, fileId }`), and requests would then reference file IDs.

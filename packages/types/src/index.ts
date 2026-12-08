@@ -6,3 +6,4 @@ export * from './consent';
 export * from './identity';
 export * from './credit';
 export * from './health';
+export * from './hospital';

@@ -1,7 +1,6 @@
+'use client';
 import { BarChart3, ClipboardCheck, Code, CreditCard, LayoutDashboard } from 'lucide-react';
 import { Card, PortalShell, type NavItem } from '@trustlayer/ui-web';
-
-export const metadata = { title: 'Lender dashboard' };
 
 const nav: NavItem[] = [
   { label: 'Dashboard', href: '/lender', Icon: LayoutDashboard },
@@ -14,7 +13,13 @@ const nav: NavItem[] = [
 /** Lender dashboard shell (Figma: Desktop design › LD1–LD12). Built in M4. */
 export default function LenderDashboard() {
   return (
-    <PortalShell product="Lender dashboard" nav={nav} activeHref="/lender" title="Dashboard">
+    <PortalShell
+      product="Lender dashboard"
+      nav={[{ items: nav }]}
+      user={{ name: 'Sample Analyst', detail: 'Sample Lender' }}
+      activeHref="/lender"
+      title="Dashboard"
+    >
       <Card>Borrower assessments, reports, API keys and billing arrive in M4.</Card>
     </PortalShell>
   );

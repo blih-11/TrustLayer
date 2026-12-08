@@ -230,3 +230,11 @@ export function createApiClient(opts: ClientOptions) {
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+export {
+  createHospitalClient,
+  hospitalReportSchema,
+  type HospitalClient,
+  type HospitalReport,
+} from './hospital';
+export { createHospitalMockFetch, mockHospitalAccounts } from './mockHospital';

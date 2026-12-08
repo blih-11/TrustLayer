@@ -1,3 +1,4 @@
+'use client';
 import {
   Building2,
   ClipboardList,
@@ -22,7 +23,13 @@ const nav: NavItem[] = [
 /** Internal operations console shell (Figma: Desktop design › AD0–AD12). Deployed separately. */
 export default function AdminHome() {
   return (
-    <PortalShell product="Internal operations" nav={nav} activeHref="/" title="Overview">
+    <PortalShell
+      product="Internal operations"
+      nav={[{ items: nav }]}
+      user={{ name: 'Sample Operator', detail: 'TrustLayer operations' }}
+      activeHref="/"
+      title="Overview"
+    >
       <Card>
         Hospital review and financing operations arrive in M3; risk and finance views follow.
       </Card>
