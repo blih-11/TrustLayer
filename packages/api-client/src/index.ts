@@ -240,3 +240,5 @@ export {
 export { createHospitalMockFetch, mockHospitalAccounts } from './mockHospital';
 export { createLenderClient, type LenderClient } from './lender';
 export { createLenderMockFetch, mockLenderAccounts } from './mockLender';
+export { createAdminClient, type AdminClient } from './admin';
+export { createAdminMockFetch, mockAdminAccounts } from './mockAdmin';
