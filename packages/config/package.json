@@ -1,0 +1,12 @@
+{
+  "name": "@trustlayer/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./eslint": "./eslint.config.js",
+    "./tsconfig/library.json": "./tsconfig/library.json",
+    "./tsconfig/react-native.json": "./tsconfig/react-native.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json"
+  }
+}

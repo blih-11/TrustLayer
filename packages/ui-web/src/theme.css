@@ -1,0 +1,48 @@
+/*
+ * Tailwind v4 theme mapped onto the TrustLayer tokens (packages/tokens/css/tokens.css).
+ * Import after "tailwindcss" in each web app's globals.css.
+ */
+@theme inline {
+  --color-background-primary: var(--tl-color-background-primary);
+  --color-background-secondary: var(--tl-color-background-secondary);
+  --color-surface-primary: var(--tl-color-surface-primary);
+  --color-surface-secondary: var(--tl-color-surface-secondary);
+  --color-surface-elevated: var(--tl-color-surface-elevated);
+  --color-text-primary: var(--tl-color-text-primary);
+  --color-text-secondary: var(--tl-color-text-secondary);
+  --color-text-muted: var(--tl-color-text-muted);
+  --color-text-disabled: var(--tl-color-text-disabled);
+  --color-text-on-accent: var(--tl-color-text-on-accent);
+  --color-border-default: var(--tl-color-border-default);
+  --color-border-subtle: var(--tl-color-border-subtle);
+  --color-brand-primary: var(--tl-color-brand-primary);
+  --color-brand-accent: var(--tl-color-brand-accent);
+  --color-brand-accent-hover: var(--tl-color-brand-accent-hover);
+  --color-brand-accent-subtle: var(--tl-color-brand-accent-subtle);
+  --color-focus-ring: var(--tl-color-focus-ring);
+  --color-status-success: var(--tl-color-status-success);
+  --color-status-success-bg: var(--tl-color-status-success-bg);
+  --color-status-warning: var(--tl-color-status-warning);
+  --color-status-warning-bg: var(--tl-color-status-warning-bg);
+  --color-status-danger: var(--tl-color-status-danger);
+  --color-status-danger-bg: var(--tl-color-status-danger-bg);
+  --color-status-information: var(--tl-color-status-information);
+  --color-status-information-bg: var(--tl-color-status-information-bg);
+
+  --radius-card: var(--tl-radius-card);
+  --radius-hero: var(--tl-radius-hero);
+
+  --shadow-card: var(--tl-shadow-card);
+  --shadow-dropdown: var(--tl-shadow-dropdown);
+  --shadow-modal: var(--tl-shadow-modal);
+  --shadow-mobile-card: var(--tl-shadow-mobile-card);
+  --shadow-hero: var(--tl-shadow-hero);
+
+  --font-sans: 'Inter Variable', var(--tl-font-sans);
+  --font-mono: var(--tl-font-mono);
+}
+
+body {
+  background: var(--tl-color-background-primary);
+  color: var(--tl-color-text-primary);
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@trustlayer/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc6 --noEmit -p ."
+  },
+  "dependencies": {
+    "@trustlayer/types": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}
