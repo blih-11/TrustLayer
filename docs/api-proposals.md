@@ -67,3 +67,33 @@ All amounts are whole naira. Schemas live in `packages/types/src/credit.ts`.
 | `POST /ask { question, space }`                                                                | TrustLayer Ask: `kind` = answer, out_of_scope, needs_data or handoff          |
 
 Every finding in an analysis carries `basis: verified_fact | ai_inference`, and the result is an outcome band with confidence, not a score.
+
+## Healthcare (PROPOSED)
+
+All amounts are whole naira. Hospitals only ever see an application's status and approved amount; patient finances stay with TrustLayer and the lender. Types live in `packages/types/src/health.ts`.
+
+| Method     | Path                                        | Body                                      | Returns                                                                           |
+| ---------- | ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------- |
+| GET        | `/health/hospitals?q=&near=1`               | —                                         | `Hospital[]` (participating only)                                                 |
+| GET        | `/health/hospitals/:id`                     | —                                         | `Hospital`                                                                        |
+| POST       | `/health/hospital-requests`                 | `{ name, city }`                          | `{ message }`                                                                     |
+| GET        | `/health/applications`                      | —                                         | `Application[]`                                                                   |
+| GET        | `/health/applications/:id`                  | —                                         | `Application`                                                                     |
+| POST       | `/health/applications`                      | `{ hospitalId, billReference, branch? }`  | `Application` (amount fetched from the hospital; 404 if the reference is unknown) |
+| POST       | `/health/applications/:id/consent`          | `{ granted }`                             | `Application`                                                                     |
+| POST       | `/health/applications/:id/bank`             | `{ providerId }`                          | `Application` (502 if the provider fails)                                         |
+| POST       | `/health/applications/:id/assess`           | `{}`                                      | `Application` → `awaiting_assessment`; 403 without full identity                  |
+| POST       | `/health/applications/:id/offer`            | `{ accept }`                              | `Application` → `awaiting_agreement` or `cancelled`; 410 if expired               |
+| POST       | `/health/applications/:id/agreement`        | `{}`                                      | `Application` → `awaiting_deposit`                                                |
+| POST       | `/health/applications/:id/info`             | `{ text }`                                | `Application` → `under_review`                                                    |
+| POST       | `/health/applications/:id/cancel`           | `{}`                                      | `Application` → `cancelled`                                                       |
+| POST       | `/health/payments`                          | `{ applicationId, kind, amount, method }` | `Payment` (`processing`, or `pending` for transfer)                               |
+| GET        | `/health/payments` · `/health/payments/:id` | —                                         | `Payment[]` · `Payment`                                                           |
+| GET · POST | `/health/pay-methods`                       | `{ kind, label, detail }`                 | `PayMethod[]` · `PayMethod`                                                       |
+| DELETE     | `/health/pay-methods/:id`                   | —                                         | 204                                                                               |
+| POST       | `/health/pay-methods/:id/default`           | `{}`                                      | `PayMethod[]`                                                                     |
+| GET · POST | `/health/support`                           | `{ subject, text, kind? }`                | `SupportRequest[]` · `SupportRequest`                                             |
+| GET        | `/health/notices`                           | —                                         | `HealthNotice[]`                                                                  |
+| POST       | `/health/notices/read`                      | `{}`                                      | 204                                                                               |
+
+Status flow: `awaiting_patient_consent → awaiting_assessment → approved | under_review | more_information | declined → awaiting_agreement → awaiting_deposit → settlement_processing → settled`. Only a provider-confirmed payment counts as paid; the deposit moves the application to settlement, and instalments reduce `plan.outstanding`.

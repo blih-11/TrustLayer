@@ -19,6 +19,16 @@ import {
   startAnalysis,
   type CreditState,
 } from './mockCredit';
+import {
+  advance,
+  demoHealthState,
+  hospitals,
+  newHealthState,
+  newSupport,
+  startPatientApplication,
+  startPayment,
+  type HealthState,
+} from './mockHealth';
 
 type User = {
   id: string;
@@ -33,6 +43,7 @@ type User = {
   identity: IdentityStatus;
   pendingNin: string | null;
   credit: CreditState;
+  health: HealthState;
   createdAt: string;
 };
 
@@ -74,6 +85,7 @@ function newUser(contact: { phone?: string; email?: string }): User {
     identity: { access: 'basic', nin: 'not_started', bvn: 'not_started' },
     pendingNin: null,
     credit: newCreditState(),
+    health: newHealthState(),
     createdAt: now(),
   };
 }
@@ -121,6 +133,7 @@ export function createMockFetch(
     demo.consents = { ...demo.consents, bank_transactions: true, documents: true };
     demo.identity = { access: 'full', nin: 'verified', bvn: 'verified' };
     demo.credit = demoCreditState();
+    demo.health = demoHealthState();
     users.push(demo);
   }
 
@@ -409,6 +422,174 @@ export function createMockFetch(
   route('DELETE', '/me', true, (_b, u) => {
     const i = users.indexOf(u!);
     if (i >= 0) users.splice(i, 1);
+    return [204, null];
+  });
+
+  // ---- Proposed: Healthcare space ----
+  const app = (u: User, appId: string | undefined) => {
+    advance(u.health);
+    return u.health.applications.find((x) => x.id === appId);
+  };
+  const ok = (a: unknown) => [200, a] as [number, unknown];
+  route('GET', '/health/hospitals', true, (_b, _u, _p, q) => {
+    const term = (q.get('q') ?? '').toLowerCase();
+    const near = q.get('near') === '1';
+    let list = hospitals.filter(
+      (h) =>
+        !term ||
+        `${h.name} ${h.city} ${h.area} ${h.services.join(' ')}`.toLowerCase().includes(term),
+    );
+    if (near)
+      list = list
+        .filter((h) => h.distanceKm !== null)
+        .sort((a, b) => a.distanceKm! - b.distanceKm!);
+    return ok(list);
+  });
+  route('GET', '/health/hospitals/:id', true, (_b, _u, p) => {
+    const h = hospitals.find((x) => x.id === p.id);
+    return h ? ok(h) : [404, { error: 'Not found' }];
+  });
+  route('POST', '/health/hospital-requests', true, () => [
+    201,
+    { message: 'Thanks. We will contact the hospital and let you know.' },
+  ]);
+  route('GET', '/health/applications', true, (_b, u) => {
+    advance(u!.health);
+    return ok(u!.health.applications);
+  });
+  route('GET', '/health/applications/:id', true, (_b, u, p) => {
+    const a = app(u!, p.id);
+    return a ? ok(a) : [404, { error: 'Not found' }];
+  });
+  route('POST', '/health/applications', true, (b, u) => {
+    const a = startPatientApplication(
+      u!.health,
+      b.hospitalId,
+      String(b.billReference ?? ''),
+      b.branch ?? null,
+    );
+    if (!a)
+      return [
+        404,
+        { error: 'We could not find that bill reference. Check it with your hospital.' },
+      ];
+    return [201, a];
+  });
+  route('POST', '/health/applications/:id/consent', true, (b, u, p) => {
+    const a = app(u!, p.id);
+    if (!a) return [404, { error: 'Not found' }];
+    a.consentGiven = Boolean(b.granted);
+    if (b.granted) u!.consents.bank_transactions = true;
+    a.updatedAt = now();
+    return ok(a);
+  });
+  route('POST', '/health/applications/:id/bank', true, (b, u, p) => {
+    const a = app(u!, p.id);
+    if (!a) return [404, { error: 'Not found' }];
+    if (b.providerId === 'prv_c')
+      return [502, { error: 'Sample Bank C did not respond. Nothing was changed.' }];
+    a.bankConnected = true;
+    return ok(a);
+  });
+  route('POST', '/health/applications/:id/assess', true, (_b, u, p) => {
+    const a = app(u!, p.id);
+    if (!a) return [404, { error: 'Not found' }];
+    if (u!.identity.access !== 'full') return [403, { error: 'Verify your NIN and BVN first.' }];
+    if (!a.consentGiven) return [400, { error: 'Permission is required.' }];
+    Object.assign(a, { status: 'awaiting_assessment', updatedAt: now() });
+    return ok(a);
+  });
+  route('POST', '/health/applications/:id/offer', true, (b, u, p) => {
+    const a = app(u!, p.id);
+    if (!a?.offer) return [404, { error: 'Not found' }];
+    if (Date.parse(a.offer.expiresAt) < Date.now())
+      return [410, { error: 'This offer has expired.' }];
+    Object.assign(
+      a,
+      b.accept
+        ? { status: 'awaiting_agreement' }
+        : { status: 'cancelled', statusNote: 'You declined the offer.' },
+      { updatedAt: now() },
+    );
+    return ok(a);
+  });
+  route('POST', '/health/applications/:id/agreement', true, (_b, u, p) => {
+    const a = app(u!, p.id);
+    if (!a || a.status !== 'awaiting_agreement') return [409, { error: 'Accept the offer first.' }];
+    Object.assign(a, { status: 'awaiting_deposit', agreementAcceptedAt: now(), updatedAt: now() });
+    return ok(a);
+  });
+  route('POST', '/health/applications/:id/info', true, (_b, u, p) => {
+    const a = app(u!, p.id);
+    if (!a) return [404, { error: 'Not found' }];
+    Object.assign(a, {
+      status: 'under_review',
+      statusNote: 'Thanks. A person is reviewing what you sent.',
+      updatedAt: now(),
+    });
+    return ok(a);
+  });
+  route('POST', '/health/applications/:id/cancel', true, (_b, u, p) => {
+    const a = app(u!, p.id);
+    if (!a) return [404, { error: 'Not found' }];
+    Object.assign(a, {
+      status: 'cancelled',
+      statusNote: 'You cancelled this request.',
+      updatedAt: now(),
+    });
+    return ok(a);
+  });
+  route('POST', '/health/payments', true, (b, u) => {
+    const a = app(u!, b.applicationId);
+    if (!a) return [404, { error: 'Not found' }];
+    if (b.kind === 'deposit' && a.status !== 'awaiting_deposit')
+      return [409, { error: 'Sign the agreement first.' }];
+    if (b.kind === 'early_repayment' && !a.plan?.earlyRepaymentAllowed)
+      return [409, { error: 'Early repayment is not available for this plan.' }];
+    return [201, startPayment(u!.health, a, b.kind, Number(b.amount), b.method)];
+  });
+  route('GET', '/health/payments', true, (_b, u) => {
+    advance(u!.health);
+    return ok(u!.health.payments);
+  });
+  route('GET', '/health/payments/:id', true, (_b, u, p) => {
+    advance(u!.health);
+    const x = u!.health.payments.find((y) => y.id === p.id);
+    return x ? ok(x) : [404, { error: 'Not found' }];
+  });
+  route('GET', '/health/pay-methods', true, (_b, u) => ok(u!.health.methods));
+  route('POST', '/health/pay-methods', true, (b, u) => {
+    const m = {
+      id: `pm_${Date.now()}`,
+      kind: b.kind,
+      label: b.label,
+      detail: b.detail,
+      isDefault: u!.health.methods.length === 0,
+      balance: b.kind === 'wallet' ? 0 : null,
+    };
+    u!.health.methods.push(m);
+    return [201, m];
+  });
+  route('DELETE', '/health/pay-methods/:id', true, (_b, u, p) => {
+    u!.health.methods = u!.health.methods.filter((m) => m.id !== p.id);
+    return [204, null];
+  });
+  route('POST', '/health/pay-methods/:id/default', true, (_b, u, p) => {
+    u!.health.methods.forEach((m) => (m.isDefault = m.id === p.id));
+    return ok(u!.health.methods);
+  });
+  route('GET', '/health/support', true, (_b, u) => ok(u!.health.support));
+  route('POST', '/health/support', true, (b, u) => {
+    const r = newSupport(b.subject, b.text, b.kind ?? 'question');
+    u!.health.support.unshift(r);
+    return [201, r];
+  });
+  route('GET', '/health/notices', true, (_b, u) => {
+    advance(u!.health);
+    return ok(u!.health.notices);
+  });
+  route('POST', '/health/notices/read', true, (_b, u) => {
+    u!.health.notices.forEach((n) => (n.unread = false));
     return [204, null];
   });
 
