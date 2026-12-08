@@ -35,6 +35,10 @@ pnpm dev:mobile                       # Expo (see apps/mobile/README.md)
 
 Before opening a PR: `pnpm format:check && pnpm typecheck && pnpm lint && pnpm build`. CI runs the same checks plus both mobile bundles.
 
+## Handoff
+
+Start with [`docs/HANDOFF.md`](docs/HANDOFF.md): what is built, how to run it on mocks, demo sign-ins and what the backend needs next.
+
 ## Branches
 
 `main` is production-ready only. Work branches off `develop` as `feature/<area>-<name>` or `fix/<name>` and merges back by pull request.
