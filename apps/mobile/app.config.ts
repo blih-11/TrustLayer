@@ -40,7 +40,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: byVariant.id,
     adaptiveIcon: {
-      backgroundColor: '#0b7a6d',
+      backgroundColor: '#101c35',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -52,7 +52,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-font',
     [
       'expo-splash-screen',
-      { backgroundColor: '#f8fafb', image: './assets/splash-icon.png', imageWidth: 96 },
+      { backgroundColor: '#101c35', image: './assets/splash-icon.png', imageWidth: 84 },
     ],
   ],
   experiments: { typedRoutes: true },
