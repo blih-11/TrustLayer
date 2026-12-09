@@ -1,10 +1,24 @@
 import express from 'express';
+import cors from 'cors';
 import { pool } from './db.js';
 import { config } from './config.js';
 import { identityRouter } from './modules/identity/identity.routes.js';
 import { meRouter } from './modules/identity/me.routes.js';
 
 const app = express();
+
+app.use(
+  cors({
+    // Requests with no Origin header (the mobile app, curl, server to server) pass through.
+    // Browsers must come from an origin on the allow list.
+    origin: (origin, callback) => {
+      callback(null, !origin || config.corsOrigins.includes(origin));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 600,
+  }),
+);
 
 app.use(express.json());
 
