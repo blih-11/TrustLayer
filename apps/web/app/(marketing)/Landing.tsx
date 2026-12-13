@@ -101,7 +101,7 @@ function IconDot({ Icon, dark }: { Icon: typeof Eye; dark?: boolean }) {
 function Header() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="relative z-20 mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 pt-6 lg:px-0">
+    <header className="relative z-20 mx-auto flex max-w-[1264px] items-center justify-between gap-4 px-5 pt-6 sm:px-8">
       <Link
         href="/"
         className="flex items-center gap-3 text-white"
@@ -126,7 +126,7 @@ function Header() {
         ))}
       </nav>
       <div className="hidden items-center gap-6 lg:flex">
-        <a href="#start" className="text-[13px] font-medium text-white hover:text-[#6cc8bc]">
+        <a href="/get-the-app" className="text-[13px] font-medium text-white hover:text-[#6cc8bc]">
           Sign in
         </a>
         <Cta href="#start" tone="white">
@@ -174,7 +174,7 @@ function Hero() {
       className="relative overflow-hidden bg-[linear-gradient(180deg,#060c1a_0%,#0b2132_42%,#2f5a66_70%,#cfe2e4_88%,#f8fafb_100%)] pb-16"
     >
       <Header />
-      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pt-16 lg:grid-cols-[1fr_520px] lg:px-0 lg:pt-20">
+      <div className="mx-auto grid max-w-[1264px] items-center gap-10 px-5 pt-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:pt-16 xl:grid-cols-[minmax(0,1fr)_520px]">
         <div className="flex flex-col items-start gap-6">
           <Eyebrow dark>Welcome to TrustLayer Africa</Eyebrow>
           <h1 className="text-[40px] leading-[1.1] font-bold tracking-tight text-white sm:text-5xl">
@@ -187,7 +187,7 @@ function Hero() {
             around you.
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <Cta href="/health">Get treatment financing</Cta>
+            <Cta href="/get-the-app#healthcare">Get treatment financing</Cta>
             <a
               href="#how-it-works"
               className="flex items-center gap-3 text-[13px] font-medium text-white"
@@ -209,35 +209,40 @@ function Hero() {
             )}
           </ul>
         </div>
-        <div className="relative mx-auto hidden h-[600px] w-[520px] sm:block">
-          <div className="absolute top-0 right-0 h-[561px] w-[270px] rotate-[8deg]">
-            <Phone className="h-full w-full">
-              <CreditHomeScreen />
-            </Phone>
-          </div>
-          <div className="absolute top-16 left-8 h-[604px] w-[290px] -rotate-[6deg]">
-            <Phone className="h-full w-full">
-              <OfferScreen />
-            </Phone>
-          </div>
-          <div className="absolute -top-2 left-0 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 text-white shadow-xl">
-            <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
-              <ShieldCheck size={16} />
-            </span>
-            <span className="text-xs leading-tight">
-              <span className="block font-semibold">Your permission,</span>
-              <span className="text-white/70">every time</span>
-            </span>
-          </div>
-          <div className="absolute right-[-30px] bottom-10 rounded-2xl bg-[#6cc8bc] px-6 py-4 text-[#0a1327] shadow-xl">
-            <p className="text-3xl font-bold">5 steps</p>
-            <p className="text-xs font-medium">from request to payment plan</p>
+        <div
+          className="relative mx-auto h-[420px] w-[322px] sm:h-[490px] sm:w-[390px] lg:h-[520px] lg:w-[420px] xl:h-[650px] xl:w-[520px]"
+          aria-hidden
+        >
+          <div className="absolute top-0 left-0 h-[650px] w-[520px] origin-top-left scale-[0.62] sm:scale-75 lg:scale-[0.8] xl:scale-100">
+            <div className="absolute top-0 right-6 h-[561px] w-[270px] rotate-[8deg]">
+              <Phone className="h-full w-full">
+                <CreditHomeScreen />
+              </Phone>
+            </div>
+            <div className="absolute top-16 left-8 h-[560px] w-[290px] -rotate-[6deg]">
+              <Phone className="h-full w-full">
+                <OfferScreen />
+              </Phone>
+            </div>
+            <div className="absolute top-0 left-0 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 text-white shadow-xl">
+              <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
+                <ShieldCheck size={16} />
+              </span>
+              <span className="text-xs leading-tight">
+                <span className="block font-semibold">Your permission,</span>
+                <span className="text-white/70">every time</span>
+              </span>
+            </div>
+            <div className="absolute right-0 bottom-16 rounded-2xl bg-[#6cc8bc] px-6 py-4 text-[#0a1327] shadow-xl">
+              <p className="text-3xl font-bold">5 steps</p>
+              <p className="text-xs font-medium">from request to payment plan</p>
+            </div>
           </div>
         </div>
       </div>
       <div
         id="products"
-        className="mx-auto mt-10 grid max-w-[1200px] scroll-mt-8 gap-4 px-5 lg:grid-cols-[300px_1fr] lg:px-0"
+        className="mx-auto mt-10 grid max-w-[1264px] scroll-mt-8 gap-4 px-5 lg:grid-cols-[300px_1fr] sm:px-8"
       >
         <a href="#how-it-works" className="group relative h-[190px] overflow-hidden rounded-3xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -290,7 +295,7 @@ function Hero() {
 function Mission() {
   return (
     <section className="bg-[#f8fafb]">
-      <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-20 lg:grid-cols-[560px_1fr] lg:px-0">
+      <div className="mx-auto grid max-w-[1264px] items-center gap-12 px-5 py-20 lg:grid-cols-[minmax(0,560px)_1fr] sm:px-8">
         <div className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -341,7 +346,7 @@ function Mission() {
           </div>
         </div>
       </div>
-      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 border-t border-[#e4e7ec] px-5 py-14 lg:grid-cols-4 lg:px-0">
+      <div className="mx-auto grid max-w-[1264px] grid-cols-2 gap-8 border-t border-[#e4e7ec] px-5 py-14 lg:grid-cols-4 sm:px-8">
         {[
           ['5', 'steps from request to payment plan'],
           ['2', 'products on one secure foundation'],
@@ -367,14 +372,14 @@ function StartHere() {
       'I need treatment',
       'Apply for healthcare financing through a participating hospital.',
       'Apply for financing',
-      '/health',
+      '/get-the-app#healthcare',
     ],
     [
       UserCheck,
       'I want my financial profile',
       'Build a reusable financial identity and see what shapes it.',
       'Open the Credit app',
-      '/credit',
+      '/get-the-app#credit',
     ],
     [
       Building2,
@@ -394,7 +399,7 @@ function StartHere() {
   return (
     <section
       id="start"
-      className="scroll-mt-4 bg-[linear-gradient(180deg,#060c1a,#0a1327)] px-5 py-20 text-white"
+      className="scroll-mt-4 bg-[linear-gradient(180deg,#060c1a,#0a1327)] px-5 sm:px-8 py-20 text-white"
     >
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 text-center">
         <Eyebrow dark>Start here</Eyebrow>
@@ -455,7 +460,7 @@ function HowItWorks() {
     ],
   ] as const;
   return (
-    <section id="how-it-works" className="scroll-mt-4 bg-[#f8fafb] px-5 py-20">
+    <section id="how-it-works" className="scroll-mt-4 bg-[#f8fafb] px-5 sm:px-8 py-20">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-8">
         <div className="flex max-w-[620px] flex-col items-start gap-5">
           <Eyebrow>How it works for patients</Eyebrow>
@@ -470,7 +475,7 @@ function HowItWorks() {
           <p className="text-sm text-[#475467]">
             You stay in control at every step, and you see every term before you agree to anything.
           </p>
-          <Cta href="/health">Get treatment financing</Cta>
+          <Cta href="/get-the-app#healthcare">Get treatment financing</Cta>
         </div>
       </div>
       <ol className="mx-auto mt-12 grid max-w-[1200px] gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -557,7 +562,7 @@ function Audiences() {
     </ul>
   );
   return (
-    <section className="bg-[#f8fafb] px-5 pb-20">
+    <section className="bg-[#f8fafb] px-5 sm:px-8 pb-20">
       <div className="mx-auto grid max-w-[1200px] gap-6 lg:grid-cols-2">
         <article className="flex flex-col items-start gap-5 rounded-[32px] bg-[linear-gradient(160deg,#12343f,#0a1327)] p-6 text-white sm:p-9">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -580,7 +585,7 @@ function Audiences() {
             ],
             true,
           )}
-          <Cta href="/credit">Build my financial profile</Cta>
+          <Cta href="/get-the-app#credit">Build my financial profile</Cta>
         </article>
         <article className="flex flex-col items-start gap-5 rounded-[32px] border border-[#e4e7ec] bg-white p-6 sm:p-9">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -634,7 +639,7 @@ function Security() {
   return (
     <section
       id="security"
-      className="scroll-mt-4 bg-[linear-gradient(180deg,#0a1327,#060c1a)] px-5 py-20 text-white"
+      className="scroll-mt-4 bg-[linear-gradient(180deg,#0a1327,#060c1a)] px-5 sm:px-8 py-20 text-white"
     >
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-6">
         <div className="flex max-w-[600px] flex-col items-start gap-5">
@@ -693,7 +698,7 @@ const faqs = [
 function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <section id="faq" className="scroll-mt-4 bg-[#f8fafb] px-5 py-20">
+    <section id="faq" className="scroll-mt-4 bg-[#f8fafb] px-5 sm:px-8 py-20">
       <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1fr_620px]">
         <div className="flex flex-col items-start gap-5">
           <Eyebrow>Questions</Eyebrow>
@@ -751,7 +756,7 @@ function Faq() {
 
 function FinalCta() {
   return (
-    <section className="bg-[#f8fafb] px-5 pb-20">
+    <section className="bg-[#f8fafb] px-5 sm:px-8 pb-20">
       <div className="relative mx-auto grid max-w-[1200px] items-center gap-8 overflow-hidden rounded-[32px] bg-[radial-gradient(circle_at_80%_0%,#13505a_0%,#0b2132_45%,#060c1a_100%)] p-8 text-white sm:p-14 lg:grid-cols-[1fr_360px]">
         <div className="flex flex-col items-start gap-5">
           <Eyebrow dark>Get started</Eyebrow>
@@ -763,8 +768,8 @@ function FinalCta() {
             and you decide what to share.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Cta href="/health">Find a hospital</Cta>
-            <Cta href="/credit" tone="outline">
+            <Cta href="/get-the-app#healthcare">Find a hospital</Cta>
+            <Cta href="/get-the-app#credit" tone="outline">
               Build my profile
             </Cta>
           </div>
@@ -786,8 +791,8 @@ function Footer() {
     [
       'Products',
       [
-        ['TrustLayer Healthcare', '/health'],
-        ['TrustLayer Credit', '/credit'],
+        ['TrustLayer Healthcare', '/get-the-app#healthcare'],
+        ['TrustLayer Credit', '/get-the-app#credit'],
       ],
     ],
     [
@@ -816,7 +821,7 @@ function Footer() {
     ],
   ] as const;
   return (
-    <footer className="bg-[#060c1a] px-5 pt-16 pb-8 text-white">
+    <footer className="bg-[#060c1a] px-5 sm:px-8 pt-16 pb-8 text-white">
       <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="flex flex-col gap-4">
           <span className="flex items-center gap-3">
