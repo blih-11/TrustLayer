@@ -187,6 +187,16 @@ export function createApiClient(opts: ClientOptions) {
         ),
       consent: (id: string, granted: boolean) =>
         request('POST', `/health/applications/${id}/consent`, applicationSchema, { granted }, true),
+      /** Link the patient's TrustLayer Credit profile to this request. Pass providerId to set the
+       * profile up first by connecting that bank (via Mono); omit it to link the existing profile. */
+      linkProfile: (id: string, providerId?: string) =>
+        request(
+          'POST',
+          `/health/applications/${id}/link-profile`,
+          applicationSchema,
+          providerId ? { providerId } : {},
+          true,
+        ),
       connectBank: (id: string, providerId: string) =>
         request('POST', `/health/applications/${id}/bank`, applicationSchema, { providerId }, true),
       assess: (id: string) =>

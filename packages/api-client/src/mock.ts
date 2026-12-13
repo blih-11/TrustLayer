@@ -491,12 +491,31 @@ export function createMockFetch(
     a.bankConnected = true;
     return ok(a);
   });
+  route('POST', '/health/applications/:id/link-profile', true, (b, u, p) => {
+    const a = app(u!, p.id);
+    if (!a) return [404, { error: 'Not found' }];
+    if (!a.consentGiven) return [400, { error: 'Permission is required.' }];
+    if (b.providerId) {
+      const pr = providers.find((x) => x.id === b.providerId);
+      if (!pr) return [404, { error: 'Not found' }];
+      if (!connectProvider(u!.credit, pr))
+        return [
+          502,
+          { error: `${pr.name} did not respond, so your Credit profile is not set up yet.` },
+        ];
+    } else if (!u!.credit.sources.some((x) => x.status !== 'not_connected')) {
+      return [400, { error: 'You do not have a Credit profile yet. Connect your bank first.' }];
+    }
+    Object.assign(a, { profileLinked: true, bankConnected: true, updatedAt: now() });
+    return ok(a);
+  });
   route('POST', '/health/applications/:id/assess', true, (_b, u, p) => {
     const a = app(u!, p.id);
     if (!a) return [404, { error: 'Not found' }];
     if (u!.identity.access !== 'full') return [403, { error: 'Verify your NIN and BVN first.' }];
     if (!a.consentGiven) return [400, { error: 'Permission is required.' }];
-    Object.assign(a, { status: 'awaiting_assessment', updatedAt: now() });
+    if (!a.profileLinked) return [400, { error: 'Link your TrustLayer Credit profile first.' }];
+    Object.assign(a, { status: 'awaiting_assessment', statusNote: null, updatedAt: now() });
     return ok(a);
   });
   route('POST', '/health/applications/:id/offer', true, (b, u, p) => {

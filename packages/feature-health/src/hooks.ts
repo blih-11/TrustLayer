@@ -13,7 +13,9 @@ export const hk = {
 
 const moving = (a?: Application) =>
   !!a &&
-  ['awaiting_assessment', 'ready_for_settlement', 'settlement_processing'].includes(a.status);
+  ['awaiting_assessment', 'under_review', 'ready_for_settlement', 'settlement_processing'].includes(
+    a.status,
+  );
 
 export const useApplications = () =>
   useQuery({

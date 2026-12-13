@@ -95,6 +95,8 @@ export const applicationSchema = z.object({
   startedBy: z.enum(['hospital', 'patient']),
   consentGiven: z.boolean(),
   bankConnected: z.boolean(),
+  /** The patient's TrustLayer Credit profile is linked to this request. Required before assessment. */
+  profileLinked: z.boolean().default(false),
   offer: offerSchema.nullable(),
   agreementAcceptedAt: z.string().nullable(),
   deposit: paymentSchema.nullable(),
