@@ -17,7 +17,9 @@ export default function HospitalSignInPage() {
 
 function HospitalSignIn() {
   const { signIn } = useHospitalSession();
-  const expired = useSearchParams().get('expired') === '1';
+  const params = useSearchParams();
+  const expired = params.get('expired') === '1';
+  const registered = params.get('registered') === '1';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +56,11 @@ function HospitalSignIn() {
         {expired && (
           <Banner tone="warning" title="Your session ended">
             Sign in again to continue where you left off.
+          </Banner>
+        )}
+        {registered && (
+          <Banner tone="success" title="Your account is active">
+            Sign in with the work email you registered.
           </Banner>
         )}
         {error && <Banner tone="danger">{error}</Banner>}
@@ -115,6 +122,11 @@ function HospitalSignIn() {
             <p className="mt-2">{`Password: ${mockHospitalAccounts.password}`}</p>
           </details>
         )}
+        <p className="text-center text-sm text-text-secondary">
+          <a href="/register/hospital" className="font-semibold text-brand-accent hover:underline">
+            New to TrustLayer? Register your hospital
+          </a>
+        </p>
       </form>
     </main>
   );
