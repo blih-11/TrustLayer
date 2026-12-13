@@ -7,3 +7,10 @@
 
 /* Let Tailwind see the classes used inside the shared components. */
 @source '../../../packages/ui-web/src';
+
+/* Smooth jumps to landing page sections from the navbar. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
