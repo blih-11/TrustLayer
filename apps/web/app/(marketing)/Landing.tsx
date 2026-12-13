@@ -195,7 +195,7 @@ function Hero() {
             around you.
           </p>
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
-            <Cta href="/get-the-app#healthcare">
+            <Cta href="/get-the-app?app=health">
               <span className="sm:hidden">Get financing</span>
               <span className="hidden sm:inline">Get treatment financing</span>
             </Cta>
@@ -392,14 +392,14 @@ function StartHere() {
       'I need treatment',
       'Apply for healthcare financing through a participating hospital.',
       'Apply for financing',
-      '/get-the-app#healthcare',
+      '/get-the-app?app=health',
     ],
     [
       UserCheck,
       'I want my financial profile',
       'Build a reusable financial identity and see what shapes it.',
       'Open the Credit app',
-      '/get-the-app#credit',
+      '/get-the-app?app=credit',
     ],
     [
       Building2,
@@ -495,7 +495,7 @@ function HowItWorks() {
           <p className="text-sm text-[#475467]">
             You stay in control at every step, and you see every term before you agree to anything.
           </p>
-          <Cta href="/get-the-app#healthcare">Get treatment financing</Cta>
+          <Cta href="/get-the-app?app=health">Get treatment financing</Cta>
         </div>
       </div>
       <ol className="mx-auto mt-12 grid max-w-[1200px] gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -605,7 +605,7 @@ function Audiences() {
             ],
             true,
           )}
-          <Cta href="/get-the-app#credit">Build my financial profile</Cta>
+          <Cta href="/get-the-app?app=credit">Build my financial profile</Cta>
         </article>
         <article className="flex flex-col items-start gap-5 rounded-[32px] border border-[#e4e7ec] bg-white p-6 sm:p-9">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -788,8 +788,8 @@ function FinalCta() {
             and you decide what to share.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Cta href="/get-the-app#healthcare">Find a hospital</Cta>
-            <Cta href="/get-the-app#credit" tone="outline">
+            <Cta href="/get-the-app?app=health">Find a hospital</Cta>
+            <Cta href="/get-the-app?app=credit" tone="outline">
               Build my profile
             </Cta>
           </div>
@@ -811,8 +811,8 @@ function Footer() {
     [
       'Products',
       [
-        ['TrustLayer Healthcare', '/get-the-app#healthcare'],
-        ['TrustLayer Credit', '/get-the-app#credit'],
+        ['TrustLayer Healthcare', '/get-the-app?app=health'],
+        ['TrustLayer Credit', '/get-the-app?app=credit'],
       ],
     ],
     [

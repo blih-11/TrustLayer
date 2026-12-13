@@ -130,3 +130,12 @@ Suggested order, so the app moves off mocks in the order users meet it:
 - Branch from `develop` as `feature/<area>-<name>`, then open a PR back into `develop`. `main` is for releases.
 - Before a PR, run `pnpm format:check && pnpm typecheck && pnpm lint && pnpm build`. CI runs the same checks plus both mobile bundles.
 - When an endpoint lands, keep it matching its schema. If the contract has to change, change the schema and the screen in the same PR.
+
+## App download page (/get-the-app)
+
+Every patient or borrower button on the website opens `/get-the-app`, the "Hospital link v2" design.
+
+- `?app=health` (default) or `?app=credit` picks the app.
+- The patient SMS link the hospital sends should be `/get-the-app?app=health&hospital=<hospital name>&ref=<request reference>`. That shows the hospital request card and the "Open my request" deep link (`trustlayer-health://request/<ref>`).
+- Store buttons use `NEXT_PUBLIC_HEALTH_APP_STORE_URL`, `NEXT_PUBLIC_HEALTH_PLAY_STORE_URL`, `NEXT_PUBLIC_CREDIT_APP_STORE_URL`, `NEXT_PUBLIC_CREDIT_PLAY_STORE_URL`. Until they are set, they open a store search for the app name.
+- The QR code (shown on computers) points to `/get-the-app/open?app=…`, which sends Android phones to Google Play and iPhones to the App Store.
