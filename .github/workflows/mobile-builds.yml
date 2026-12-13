@@ -4,7 +4,7 @@ name: Mobile test builds
 # Testers install them from the links on expo.dev; no Play Store needed.
 #
 # Needs, in GitHub repo settings:
-#   Secret   EXPO_TOKEN              access token from expo.dev → Account settings → Access tokens
+#   Secret   EXPO_TOKEN (or EXP_TOKEN)          access token from expo.dev → Account settings → Access tokens
 #   Variable EXPO_OWNER              Expo account or organisation name
 #   Variable EAS_PROJECT_ID_HEALTH   project ID of trustlayer-health on expo.dev
 #   Variable EAS_PROJECT_ID_CREDIT   project ID of trustlayer-credit on expo.dev
@@ -47,7 +47,7 @@ jobs:
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+          token: ${{ secrets.EXPO_TOKEN || secrets.EXP_TOKEN }}
           packager: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Start the ${{ matrix.variant }} build on EAS
