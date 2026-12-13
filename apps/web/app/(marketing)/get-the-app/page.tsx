@@ -1,7 +1,16 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';
-import { Building2, ChevronRight, FileText, Lock, ShieldCheck, Eye, ClipboardCheck, Smartphone } from 'lucide-react';
+import {
+  Building2,
+  ChevronRight,
+  FileText,
+  Lock,
+  ShieldCheck,
+  Eye,
+  ClipboardCheck,
+  Smartphone,
+} from 'lucide-react';
 import { LogoMark } from '@trustlayer/ui-web';
 import { CreditHomeScreen, HealthHomeScreen, OfferScreen, Phone } from '../Phones';
 import { APPS, storeLinks, toAppId } from './apps';
@@ -10,7 +19,8 @@ import { Faq } from './Faq';
 
 export const metadata: Metadata = {
   title: { absolute: 'Get the app · TrustLayer Africa' },
-  description: 'Download TrustLayer Healthcare or TrustLayer Credit on the App Store or Google Play.',
+  description:
+    'Download TrustLayer Healthcare or TrustLayer Credit on the App Store or Google Play.',
 };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -24,7 +34,11 @@ const COPY = {
     steps: [
       [Smartphone, 'Download the app', 'Get TrustLayer Healthcare for your phone.'],
       [FileText, 'Open your request', 'Your hospital’s request is waiting for you in the app.'],
-      [Eye, 'Give permission', 'You choose what to share. We check what you can comfortably repay.'],
+      [
+        Eye,
+        'Give permission',
+        'You choose what to share. We check what you can comfortably repay.',
+      ],
       [ClipboardCheck, 'Review your offer', 'See every term. Accept only if it works for you.'],
     ],
     aboutEyebrow: 'About TrustLayer Healthcare',
@@ -95,11 +109,15 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
             <LogoMark size={34} inverse />
             <span className="leading-none">
               <span className="block text-2xl font-bold tracking-tight">Trustlayer</span>
-              <span className="block pl-0.5 text-[10px] font-medium tracking-[0.3em] text-[#96a9c6]">AFRICA</span>
+              <span className="block pl-0.5 text-[10px] font-medium tracking-[0.3em] text-[#96a9c6]">
+                AFRICA
+              </span>
             </span>
           </Link>
           <div className="flex items-center gap-5 text-[13px]">
-            <Link href="/#faq" className="hidden font-medium sm:inline">Help</Link>
+            <Link href="/#faq" className="hidden font-medium sm:inline">
+              Help
+            </Link>
             <span className="flex items-center gap-2 rounded-full border border-white/25 px-3 py-1.5 text-xs">
               <Lock size={13} /> Secure link
             </span>
@@ -118,7 +136,9 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold">{hospital}</span>
-                  <span className="block text-xs text-[#b6c6d3]">has started a financing request for you</span>
+                  <span className="block text-xs text-[#b6c6d3]">
+                    has started a financing request for you
+                  </span>
                 </span>
                 {ref && (
                   <span className="hidden rounded-lg bg-black/30 px-3 py-1.5 font-mono text-xs text-[#dbe6ee] sm:inline">
@@ -134,13 +154,18 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
             </h1>
             <p className="max-w-[540px] text-[15px] leading-relaxed text-[#c6d3de]">{c.body}</p>
             <div className="flex w-full flex-col gap-3">
-              <p className="text-[11px] font-medium tracking-wider text-[#6cc8bc] uppercase">Download the app to continue</p>
+              <p className="text-[11px] font-medium tracking-wider text-[#6cc8bc] uppercase">
+                Download the app to continue
+              </p>
               <div className="flex flex-wrap gap-3">
                 <StoreButton href={links.ios} top="Download on the" label="App Store" />
                 <StoreButton href={links.android} top="GET IT ON" label="Google Play" />
               </div>
               <a href={openHref} className="flex items-center gap-1 text-xs text-[#b6c6d3]">
-                Already have the app? <span className="font-semibold text-[#6cc8bc]">Open {ref ? 'my request' : 'the app'}</span>
+                Already have the app?{' '}
+                <span className="font-semibold text-[#6cc8bc]">
+                  Open {ref ? 'my request' : 'the app'}
+                </span>
                 <ChevronRight size={14} />
               </a>
             </div>
@@ -157,13 +182,20 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
             </div>
           </div>
 
-          <div className="relative mx-auto h-[420px] w-[322px] sm:h-[490px] sm:w-[390px] lg:h-[560px] lg:w-[460px]" aria-hidden>
+          <div
+            className="relative mx-auto h-[420px] w-[322px] sm:h-[490px] sm:w-[390px] lg:h-[560px] lg:w-[460px]"
+            aria-hidden
+          >
             <div className="absolute top-0 left-0 h-[650px] w-[520px] origin-top-left scale-[0.62] sm:scale-75 lg:scale-[0.88]">
               <div className="absolute top-8 right-0 h-[561px] w-[270px] rotate-[10deg]">
-                <Phone className="h-full w-full">{app === 'health' ? <OfferScreen /> : <CreditHomeScreen />}</Phone>
+                <Phone className="h-full w-full">
+                  {app === 'health' ? <OfferScreen /> : <CreditHomeScreen />}
+                </Phone>
               </div>
               <div className="absolute top-24 left-6 h-[590px] w-[290px] -rotate-[12deg]">
-                <Phone className="h-full w-full">{app === 'health' ? <HealthHomeScreen /> : <CreditHomeScreen />}</Phone>
+                <Phone className="h-full w-full">
+                  {app === 'health' ? <HealthHomeScreen /> : <CreditHomeScreen />}
+                </Phone>
               </div>
               <div className="absolute top-2 left-0 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 shadow-xl">
                 <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
@@ -188,13 +220,20 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
           <span className="rounded-full border border-[#2fc9b7]/40 bg-[#e6f6f3] px-3 py-1 text-[11px] font-medium tracking-wider text-[#0f766e] uppercase">
             What happens next
           </span>
-          <h2 className="mt-4 text-[32px] font-bold tracking-tight sm:text-[40px]">Four simple steps</h2>
+          <h2 className="mt-4 text-[32px] font-bold tracking-tight sm:text-[40px]">
+            Four simple steps
+          </h2>
         </div>
         <ol className="mx-auto mt-10 grid max-w-[1200px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {c.steps.map(([Icon, t, b], i) => (
-            <li key={t} className="rounded-2xl border border-[#e4e7ec] bg-white p-6 shadow-[0_12px_30px_-24px_rgba(10,19,39,0.35)]">
+            <li
+              key={t}
+              className="rounded-2xl border border-[#e4e7ec] bg-white p-6 shadow-[0_12px_30px_-24px_rgba(10,19,39,0.35)]"
+            >
               <div className="flex items-center justify-between">
-                <span className={`flex size-10 items-center justify-center rounded-full ${i === 0 ? 'bg-[#6cc8bc] text-[#0a1327]' : 'bg-[#e6f6f3] text-[#0f766e]'}`}>
+                <span
+                  className={`flex size-10 items-center justify-center rounded-full ${i === 0 ? 'bg-[#6cc8bc] text-[#0a1327]' : 'bg-[#e6f6f3] text-[#0f766e]'}`}
+                >
                   <Icon size={18} />
                 </span>
                 <span className="text-4xl font-semibold text-[#a8e3db]">0{i + 1}</span>
@@ -207,7 +246,11 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
 
         <div className="mx-auto mt-16 grid max-w-[1200px] items-center gap-10 lg:grid-cols-[520px_1fr]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/landing/patient.webp" alt="A patient talking with a doctor about paying for treatment" className="aspect-[520/420] w-full rounded-3xl object-cover" />
+          <img
+            src="/landing/patient.webp"
+            alt="A patient talking with a doctor about paying for treatment"
+            className="aspect-[520/420] w-full rounded-3xl object-cover"
+          />
           <div className="flex flex-col items-start gap-5">
             <span className="rounded-full border border-[#2fc9b7]/40 bg-[#e6f6f3] px-3 py-1 text-[11px] font-medium tracking-wider text-[#0f766e] uppercase">
               {c.aboutEyebrow}
@@ -232,14 +275,19 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
 
       <section className="bg-[radial-gradient(circle_at_50%_0%,#13505a_0%,#0b2132_55%,#060c1a_100%)] px-6 py-16 text-center text-white">
         <h2 className="text-[32px] font-bold tracking-tight">Ready to continue?</h2>
-        <p className="mt-2 text-[#c6d3de]">Download the app to {ref ? 'open your request' : 'get started'}.</p>
+        <p className="mt-2 text-[#c6d3de]">
+          Download the app to {ref ? 'open your request' : 'get started'}.
+        </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <StoreButton href={links.ios} top="Download on the" label="App Store" />
           <StoreButton href={links.android} top="GET IT ON" label="Google Play" />
         </div>
       </section>
       <footer className="flex flex-wrap items-center justify-between gap-4 bg-[#060c1a] px-6 py-6 text-xs text-[#96a9c6] sm:px-8 lg:px-[120px]">
-        <p>Financing is subject to approval and to the terms shown before you accept. © 2026 TrustLayer Africa.</p>
+        <p>
+          Financing is subject to approval and to the terms shown before you accept. © 2026
+          TrustLayer Africa.
+        </p>
         <nav className="flex gap-6">
           <Link href="/#security">Privacy</Link>
           <Link href="/#faq">Terms</Link>

@@ -19,8 +19,13 @@ export function OpenStore() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#060c1a] px-6 text-center text-white">
       <p className="text-lg font-semibold">Opening the store…</p>
       <p className="text-sm text-[#96a9c6]">
-        <a className="underline" href={links.android}>Google Play</a> ·{' '}
-        <a className="underline" href={links.ios}>App Store</a>
+        <a className="underline" href={links.android}>
+          Google Play
+        </a>{' '}
+        ·{' '}
+        <a className="underline" href={links.ios}>
+          App Store
+        </a>
       </p>
     </main>
   );
