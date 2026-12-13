@@ -24,6 +24,9 @@ const byVariant = {
   },
 }[variant];
 
+const projectId =
+  variant === 'health' ? process.env.EAS_PROJECT_ID_HEALTH : process.env.EAS_PROJECT_ID_CREDIT;
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: byVariant.name,
@@ -56,5 +59,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   ],
   experiments: { typedRoutes: true },
-  extra: { initialSpace: variant },
+  // Expo account and EAS project for this variant. Set as GitHub repository variables
+  // (EXPO_OWNER, EAS_PROJECT_ID_CREDIT, EAS_PROJECT_ID_HEALTH) once the projects exist on expo.dev.
+  ...(process.env.EXPO_OWNER ? { owner: process.env.EXPO_OWNER } : {}),
+  extra: {
+    initialSpace: variant,
+    ...(projectId ? { eas: { projectId } } : {}),
+  },
 });
