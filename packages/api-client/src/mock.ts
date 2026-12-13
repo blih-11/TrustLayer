@@ -4,6 +4,7 @@
  * and the PROPOSED contracts in @trustlayer/types for the rest.
  *
  * Test values: verification codes are always 123456. NIN or BVN ending in 1 is "not found".
+ * NIN ending in 9: verification service unavailable. BVN ending in 2: name mismatch, a person reviews.
  */
 import type { Consent, ConsentPurpose, IdentityStatus, Period, Profile } from '@trustlayer/types';
 import {
@@ -23,6 +24,7 @@ import {
   advance,
   demoHealthState,
   hospitals,
+  newApplication,
   newHealthState,
   newSupport,
   startPatientApplication,
@@ -43,6 +45,7 @@ type User = {
   consents: Record<ConsentPurpose, boolean>;
   identity: IdentityStatus;
   pendingNin: string | null;
+  pendingBvn?: string | null;
   credit: CreditState;
   health: HealthState;
   createdAt: string;
@@ -142,7 +145,9 @@ export function createMockFetch(
   }
 
   const find = (b: { phone?: string; email?: string }) =>
-    users.find((u) => (b.phone ? u.phone === b.phone : u.email === b.email));
+    users.find((u) =>
+      b.phone ? u.phone === b.phone : u.email === b.email || u.profile?.email === b.email,
+    );
 
   const issue = (userId: string, deviceId = uuid()) => {
     const a = token();
@@ -284,6 +289,13 @@ export function createMockFetch(
     for (const [k, v] of access) if (v === u.id) access.delete(k);
     return [204, null];
   });
+  route('POST', '/auth/web-session', false, (b) => {
+    const userId = setupTokens.get(b.setupToken);
+    const u = users.find((x) => x.id === userId);
+    if (!u) return [401, { error: 'This sign-in has expired. Start again.' }];
+    setupTokens.delete(b.setupToken);
+    return [200, issue(u.id)];
+  });
   route('POST', '/auth/step-up', true, (b, u) => {
     if (u!.pin !== b.pin) return [401, { error: 'Incorrect PIN' }];
     return [204, null];
@@ -343,6 +355,8 @@ export function createMockFetch(
     if (!/^\d{11}$/.test(b.nin ?? '')) return [400, { error: 'Invalid request' }];
     if (b.nin.endsWith('1'))
       return [404, { error: 'We could not find this NIN. Check the digits and try again.' }];
+    if (b.nin.endsWith('9'))
+      return [503, { error: 'We could not reach the verification service. Nothing was saved.' }];
     u!.pendingNin = b.nin;
     u!.identity.nin = 'pending';
     const first = u!.profile?.firstName ?? 'Adaeze';
@@ -365,10 +379,15 @@ export function createMockFetch(
     if (b.bvn.endsWith('1'))
       return [404, { error: 'We could not find this BVN. Check the digits and try again.' }];
     u!.identity.bvn = 'pending';
+    u!.pendingBvn = b.bvn;
     return [200, { phoneMasked: '•••• ••• 0000' }];
   });
   route('POST', '/identity/bvn/verify', true, (b, u) => {
     if (b.code !== mockDemoAccount.code) return [400, { error: 'That code is not right.' }];
+    if (u!.pendingBvn?.endsWith('2')) {
+      u!.identity.access = 'in_review';
+      return [200, u!.identity];
+    }
     u!.identity.bvn = 'verified';
     if (u!.identity.nin === 'verified') u!.identity.access = 'full';
     return [200, u!.identity];
@@ -507,6 +526,30 @@ export function createMockFetch(
     201,
     { message: 'Thanks. We will contact the hospital and let you know.' },
   ]);
+  route('GET', '/health/requests/:ref', false, (_b, _u, p) => {
+    const ref = decodeURIComponent(p.ref ?? '');
+    if (!/^HF-\d{4}-\d{4}$/.test(ref)) return [404, { error: 'We could not find that request.' }];
+    const claimed = users.some((x) => x.health.applications.some((a) => a.reference === ref));
+    return [
+      200,
+      {
+        reference: ref,
+        hospitalName: 'Crystalline Medicare',
+        treatmentTotal: 500_000,
+        initialContribution: 100_000,
+        status: claimed ? 'already_claimed' : 'ready_to_apply',
+      },
+    ];
+  });
+  route('POST', '/health/requests/:ref/claim', true, (_b, u, p) => {
+    const ref = decodeURIComponent(p.ref ?? '');
+    const mine = u!.health.applications.find((a) => a.reference === ref);
+    if (mine) return [200, mine];
+    const a = newApplication('hsp_crystal', 500_000, 'hospital', 'Lekki');
+    a.reference = ref;
+    u!.health.applications.unshift(a);
+    return [201, a];
+  });
   route('GET', '/health/applications', true, (_b, u) => {
     advance(u!.health);
     return ok(u!.health.applications);

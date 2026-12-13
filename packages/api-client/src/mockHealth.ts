@@ -140,7 +140,7 @@ export function makeOffer(totalBill: number): Offer {
   };
 }
 
-function newApplication(
+export function newApplication(
   hospitalId: string,
   totalBill: number,
   startedBy: 'hospital' | 'patient',
