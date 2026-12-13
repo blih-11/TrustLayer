@@ -1,0 +1,54 @@
+name: Mobile test builds
+
+# Builds Android install files (APK) for TrustLayer Healthcare and TrustLayer Credit on Expo (EAS).
+# Testers install them from the links on expo.dev; no Play Store needed.
+#
+# Needs, in GitHub repo settings:
+#   Secret   EXPO_TOKEN              access token from expo.dev → Account settings → Access tokens
+#   Variable EXPO_OWNER              Expo account or organisation name
+#   Variable EAS_PROJECT_ID_HEALTH   project ID of trustlayer-health on expo.dev
+#   Variable EAS_PROJECT_ID_CREDIT   project ID of trustlayer-credit on expo.dev
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+
+concurrency:
+  group: mobile-builds
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ vars.EXPO_OWNER != '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [health, credit]
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_OWNER: ${{ vars.EXPO_OWNER }}
+      EAS_PROJECT_ID_HEALTH: ${{ vars.EAS_PROJECT_ID_HEALTH }}
+      EAS_PROJECT_ID_CREDIT: ${{ vars.EAS_PROJECT_ID_CREDIT }}
+      APP_VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+          packager: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start the ${{ matrix.variant }} build on EAS
+        run: eas build --platform android --profile ${{ matrix.variant }}-preview --non-interactive --no-wait

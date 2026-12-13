@@ -1,20 +1,60 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "credit-development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "APP_VARIANT": "credit" }
+      "env": {
+        "APP_VARIANT": "credit"
+      }
     },
-    "credit-preview": { "distribution": "internal", "env": { "APP_VARIANT": "credit" } },
-    "credit-production": { "autoIncrement": true, "env": { "APP_VARIANT": "credit" } },
+    "credit-preview": {
+      "distribution": "internal",
+      "env": {
+        "APP_VARIANT": "credit"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "preview"
+    },
+    "credit-production": {
+      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "credit"
+      },
+      "channel": "production"
+    },
     "health-development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "APP_VARIANT": "health" }
+      "env": {
+        "APP_VARIANT": "health"
+      }
     },
-    "health-preview": { "distribution": "internal", "env": { "APP_VARIANT": "health" } },
-    "health-production": { "autoIncrement": true, "env": { "APP_VARIANT": "health" } }
+    "health-preview": {
+      "distribution": "internal",
+      "env": {
+        "APP_VARIANT": "health"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "preview"
+    },
+    "health-production": {
+      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "health"
+      },
+      "channel": "production"
+    }
   },
-  "submit": { "credit-production": {}, "health-production": {} }
+  "submit": {
+    "credit-production": {},
+    "health-production": {}
+  }
 }

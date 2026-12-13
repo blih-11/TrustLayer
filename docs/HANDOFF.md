@@ -157,3 +157,13 @@ Cloudflare dashboard → Workers & Pages → trustlayer → Settings → Build:
 Build variables (set in the same Build settings): `NEXT_PUBLIC_USE_MOCKS`, `NEXT_PUBLIC_API_URL`, and the store links listed above. `NEXT_PUBLIC_*` values are baked in at build time, so change them there and rebuild.
 
 Local check: `pnpm --filter @trustlayer/web preview` builds and runs the Worker at http://localhost:8787.
+
+## Mobile test builds (Expo EAS)
+
+`.github/workflows/mobile-builds.yml` starts Android test builds (APK) of both apps on Expo's build service on every push to `main` that touches the mobile app or shared packages, or by hand from the Actions tab. It stays switched off until these are set in GitHub repo settings:
+
+- Secret `EXPO_TOKEN`: expo.dev → Account settings → Access tokens.
+- Variable `EXPO_OWNER`: the Expo account or organisation name.
+- Variables `EAS_PROJECT_ID_HEALTH` and `EAS_PROJECT_ID_CREDIT`: create projects with the slugs `trustlayer-health` and `trustlayer-credit` on expo.dev and copy their project IDs.
+
+Finished builds appear on expo.dev with an install link and QR code for testers. Store builds use the `*-production` profiles in `apps/mobile/eas.json`.
