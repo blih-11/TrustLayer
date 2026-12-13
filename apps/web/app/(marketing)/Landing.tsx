@@ -155,9 +155,16 @@ function Header() {
             </a>
           ))}
           <a
+            href="/get-the-app"
+            onClick={() => setOpen(false)}
+            className="mt-2 rounded-full border border-white/20 py-2.5 text-center text-sm font-semibold text-white"
+          >
+            Sign in
+          </a>
+          <a
             href="#start"
             onClick={() => setOpen(false)}
-            className="mt-2 rounded-full bg-white py-2.5 text-center text-sm font-semibold text-[#0a1327]"
+            className="rounded-full bg-white py-2.5 text-center text-sm font-semibold text-[#0a1327]"
           >
             Get started
           </a>
@@ -569,7 +576,7 @@ function Audiences() {
           <img
             src="/landing/individual.webp"
             alt="A woman checking her financial profile on her phone"
-            className="aspect-[515/180] w-full rounded-2xl object-cover"
+            className="aspect-[4/3] w-full rounded-2xl object-cover object-top sm:aspect-[515/180] sm:object-center"
           />
           <Eyebrow dark>For individuals and businesses</Eyebrow>
           <IconDot Icon={IdCard} dark />
@@ -592,7 +599,7 @@ function Audiences() {
           <img
             src="/landing/lender.webp"
             alt="A credit analyst reviewing an assessment report"
-            className="aspect-[515/180] w-full rounded-2xl object-cover"
+            className="aspect-[4/3] w-full rounded-2xl object-cover object-top sm:aspect-[515/180] sm:object-center"
           />
           <Eyebrow>For lenders</Eyebrow>
           <IconDot Icon={Landmark} />
