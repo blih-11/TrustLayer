@@ -11,9 +11,9 @@ const content: Record<Space, { eyebrow: string; title: string; body: string; act
     action: 'Open Healthcare',
   },
   credit: {
-    eyebrow: 'TrustLayer Credit · Optional',
+    eyebrow: 'TrustLayer Credit',
     title: 'Build your financial profile',
-    body: 'See where your money comes in. Your health details are never shared.',
+    body: 'Your Credit profile is what we link when you apply for treatment financing. Your health details are never shared.',
     action: 'Open Credit',
   },
 };

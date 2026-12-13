@@ -189,7 +189,7 @@ export function HealthHomeScreen({ onOpenCredit }: { onOpenCredit: () => void })
           <>
             <SectionTitle>What happens next</SectionTitle>
             <Card style={{ gap: 10 }}>
-              {['Apply', 'Give permission', 'Review your offer', 'Pay your contribution'].map(
+              {['Apply', 'Link your Credit profile', 'Wait for approval', 'Review your offer'].map(
                 (s, i) => (
                   <View key={s} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                     <View

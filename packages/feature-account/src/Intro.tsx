@@ -59,7 +59,9 @@ export function IntroScreen({ space }: { space: Space }) {
   };
   const start = (intent: 'signUp' | 'signIn') => {
     useAuthFlow.getState().start(intent, space);
-    router.push(intent === 'signUp' ? '/start' : '/auth/contact');
+    router.push(
+      intent === 'signUp' ? '/start' : space === 'credit' ? '/auth/sign-in' : '/auth/contact',
+    );
   };
 
   return (

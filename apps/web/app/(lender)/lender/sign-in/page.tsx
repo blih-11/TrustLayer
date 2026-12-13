@@ -9,7 +9,9 @@ import { useLenderSession } from '../../../../lib/lender/session';
 /** LD0 Lender sign in · LD15 session timed out */
 function SignIn() {
   const { signIn } = useLenderSession();
-  const expired = useSearchParams().get('expired') === '1';
+  const params = useSearchParams();
+  const expired = params.get('expired') === '1';
+  const registered = params.get('registered') === '1';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +46,11 @@ function SignIn() {
               : 'Use your institution work email. What you can see depends on your role.'}
           </p>
         </div>
+        {registered && (
+          <Banner tone="success" title="Your account is active">
+            Sign in with the work email you registered.
+          </Banner>
+        )}
         {error && <Banner tone="danger">{error}</Banner>}
         <Field label="Work email" htmlFor="email">
           <Input
@@ -95,6 +102,14 @@ function SignIn() {
             <p className="mt-2">{`Password: ${mockLenderAccounts.password}`}</p>
           </details>
         )}
+        <p className="text-center text-sm text-text-secondary">
+          <a
+            href="/register/institution"
+            className="font-semibold text-brand-accent hover:underline"
+          >
+            New to TrustLayer? Register your institution
+          </a>
+        </p>
       </form>
     </main>
   );

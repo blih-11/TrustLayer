@@ -37,3 +37,10 @@ export {
   PrivacyScreen,
 } from './Profile';
 export { AskScreen } from './Ask';
+export {
+  PasswordSignInScreen,
+  NewPasswordScreen,
+  PasswordUpdatedScreen,
+  PasswordChecks,
+  useStepUp,
+} from './Password';

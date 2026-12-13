@@ -1,3 +1,4 @@
+import { useStepUp } from './Password';
 import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
@@ -332,6 +333,7 @@ export function ConsentScreen() {
   const qc = useQueryClient();
   const consents = useConsents();
   const [revoke, setRevoke] = useState<ConsentPurpose | null>(null);
+  const stepUp = useStepUp();
   const update = useMutation({
     mutationFn: (p: { purpose: ConsentPurpose; granted: boolean }) =>
       api.consents.update(p.purpose, p.granted),
@@ -401,6 +403,7 @@ export function ConsentScreen() {
           chevron={false}
         />
       </ListGroup>
+      {stepUp.sheet}
       <ConfirmSheet
         visible={revoke !== null}
         Icon={ShieldCheck}
@@ -413,7 +416,13 @@ export function ConsentScreen() {
           variant="danger"
           label="Turn off"
           loading={update.isPending}
-          onPress={() => revoke && update.mutate({ purpose: revoke, granted: false })}
+          onPress={async () => {
+            if (!revoke) return;
+            const p = revoke;
+            setRevoke(null);
+            if (await stepUp.confirm(`Turn off ${consentLabels[p].title.toLowerCase()}`))
+              update.mutate({ purpose: p, granted: false });
+          }}
         />
         <Button variant="outline" label="Keep it on" onPress={() => setRevoke(null)} />
       </ConfirmSheet>

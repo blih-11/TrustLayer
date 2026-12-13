@@ -167,3 +167,27 @@ Local check: `pnpm --filter @trustlayer/web preview` builds and runs the Worker 
 - Variables `EAS_PROJECT_ID_HEALTH` and `EAS_PROJECT_ID_CREDIT`: create projects with the slugs `trustlayer-health` and `trustlayer-credit` on expo.dev and copy their project IDs.
 
 Finished builds appear on expo.dev with an install link and QR code for testers. Store builds use the `*-production` profiles in `apps/mobile/eas.json`.
+
+## Organisation onboarding (hospitals and institutions)
+
+Self-serve registration lives at `/register/hospital` (HO1–HO5) and `/register/institution` (IO1–IO7), built from the Desktop design page in Figma. Landing page, footer and both portal sign-in pages link to them.
+
+Contracts are in `packages/types/src/onboarding.ts` and `packages/api-client/src/onboarding.ts` (all PROPOSED, unauthenticated until activation):
+
+- `POST /onboarding/applications { kind }` start a draft · `GET /onboarding/applications/:id`
+- `PATCH /onboarding/applications/:id { details?, representative?, plan?, invites? }`
+- `POST /onboarding/applications/:id/documents { key, fileName }` (real upload: signed URL, then this call)
+- `POST /onboarding/applications/:id/submit` → `under_review`
+- Compliance decision (admin console, AD4 / AD5-a): `more_information` (one document), `changes_requested` (per-document issues), approve → hospital `awaiting_agreement`, institution `active`
+- `POST /onboarding/applications/:id/agreement` (hospital) → `active` · `POST /onboarding/applications/:id/invites`
+
+In mock mode the review page shows demo buttons standing in for the compliance decision.
+
+## Mobile password sign-in, reset and step-up (PROPOSED)
+
+The Credit app signs in with email or phone plus password (SI1/SI2), with "Sign in with a code" as the alternative; Healthcare stays phone and code. Demo password: `Trustlayer2026!`.
+
+- `POST /auth/register` accepts an optional `password` (Credit sign-up, I2)
+- `POST /auth/login/password { email|phone, password }` → same shape as `/auth/verify`; a new device then confirms with its PIN
+- `POST /auth/password/forgot { email|phone }` sends a code; verify it with `/auth/verify`; `POST /auth/password/reset { setupToken, password }` → 204 and signs out other devices (F1–F6)
+- `POST /auth/step-up { pin }` → 204 before sensitive actions (X1/HX1): signing a financing agreement, turning off a data consent

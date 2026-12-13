@@ -38,6 +38,9 @@ import {
   type ConsentPurpose,
   type DeviceTrustRequest,
   type LoginRequest,
+  type PasswordLoginRequest,
+  type PasswordResetRequest,
+  type Contact,
   type PinResetRequest,
   type PinSetupRequest,
   type Profile,
@@ -67,6 +70,17 @@ export function createApiClient(opts: ClientOptions) {
       resetPin: (body: PinResetRequest) =>
         request('POST', '/auth/pin/reset', pinSetupResponseSchema, body),
       login: (body: LoginRequest) => request('POST', '/auth/login', loginResponseSchema, body),
+      /** PROPOSED: email or phone with password (Credit). */
+      passwordLogin: (body: PasswordLoginRequest) =>
+        request('POST', '/auth/login/password', verifyResponseSchema, body),
+      /** PROPOSED: sends a reset code if the account exists. Verify it with auth.verify. */
+      forgotPassword: (body: Contact) =>
+        request('POST', '/auth/password/forgot', registerResponseSchema, body),
+      /** PROPOSED */
+      resetPassword: (body: PasswordResetRequest) =>
+        request<void>('POST', '/auth/password/reset', null, body),
+      /** PROPOSED: confirm a sensitive action with the PIN. */
+      stepUp: (pin: string) => request<void>('POST', '/auth/step-up', null, { pin }, true),
       refresh: (refreshToken: string) =>
         request('POST', '/auth/refresh', refreshResponseSchema, { refreshToken }),
       logout: (refreshToken: string) =>
@@ -187,6 +201,16 @@ export function createApiClient(opts: ClientOptions) {
         ),
       consent: (id: string, granted: boolean) =>
         request('POST', `/health/applications/${id}/consent`, applicationSchema, { granted }, true),
+      /** Link the patient's TrustLayer Credit profile to this request. Pass providerId to set the
+       * profile up first by connecting that bank (via Mono); omit it to link the existing profile. */
+      linkProfile: (id: string, providerId?: string) =>
+        request(
+          'POST',
+          `/health/applications/${id}/link-profile`,
+          applicationSchema,
+          providerId ? { providerId } : {},
+          true,
+        ),
       connectBank: (id: string, providerId: string) =>
         request('POST', `/health/applications/${id}/bank`, applicationSchema, { providerId }, true),
       assess: (id: string) =>
@@ -242,3 +266,8 @@ export { createLenderClient, type LenderClient } from './lender';
 export { createLenderMockFetch, mockLenderAccounts } from './mockLender';
 export { createAdminClient, type AdminClient } from './admin';
 export { createAdminMockFetch, mockAdminAccounts } from './mockAdmin';
+export {
+  createOnboardingClient,
+  createOnboardingMockFetch,
+  type OnboardingClient,
+} from './onboarding';
