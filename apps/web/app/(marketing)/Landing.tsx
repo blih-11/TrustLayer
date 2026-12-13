@@ -523,14 +523,14 @@ function StartHere() {
       'I run a hospital',
       'Offer payment plans. Approved bills are paid to you directly.',
       'Register your hospital',
-      '/hospital/sign-in',
+      '/register/hospital',
     ],
     [
       Landmark,
       'I am a lender',
       'Request consent-based, explainable assessments.',
       'Request access',
-      '/lender/sign-in',
+      '/register/institution',
     ],
   ] as const;
   return (
@@ -745,7 +745,7 @@ function Audiences() {
             ],
             false,
           )}
-          <Cta href="/lender/sign-in" tone="navy">
+          <Cta href="/register/institution" tone="navy">
             Request lender access
           </Cta>
         </article>
@@ -937,8 +937,8 @@ function Footer() {
     [
       'Partners',
       [
-        ['For hospitals', '/hospital/sign-in'],
-        ['For lenders', '/lender/sign-in'],
+        ['For hospitals', '/register/hospital'],
+        ['For lenders', '/register/institution'],
         ['API documentation', '/lender/api'],
       ],
     ],
