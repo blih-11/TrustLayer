@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { palette } from '@trustlayer/tokens';
 import { Text } from './Text';
 import { useTheme } from './theme';
@@ -71,22 +72,38 @@ export function Button({
         <>
           <Text
             variant="heading4"
-            style={{ color: disabledCta ? t.color.textDisabled : look.fg, fontSize: 15 }}
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.3}
+            style={{
+              color: disabledCta ? t.color.textDisabled : look.fg,
+              fontSize: 15,
+              flexShrink: 1,
+            }}
           >
             {label}
           </Text>
           {variant === 'cta' && (
+            // Circle drawn with SVG: some Android devices render a rounded View as a square.
             <View
               style={{
                 width: 38,
                 height: 38,
-                borderRadius: 19,
-                backgroundColor: disabledCta ? 'transparent' : palette.navy[800],
+                marginLeft: 12,
+                flexShrink: 0,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              {!disabledCta && <ChevronRight color="#ffffff" size={18} />}
+              {!disabledCta && (
+                <>
+                  <Svg width={38} height={38} style={{ position: 'absolute' }}>
+                    <Circle cx={19} cy={19} r={19} fill={palette.navy[800]} />
+                  </Svg>
+                  <View style={{ position: 'absolute' }}>
+                    <ChevronRight color="#ffffff" size={18} />
+                  </View>
+                </>
+              )}
             </View>
           )}
         </>
