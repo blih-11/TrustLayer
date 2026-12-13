@@ -48,7 +48,7 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN || secrets.EXP_TOKEN }}
-          packager: pnpm
+          packager: npm
       - run: pnpm install --frozen-lockfile
       - name: Start the ${{ matrix.variant }} build on EAS
         run: eas build --platform android --profile ${{ matrix.variant }}-preview --non-interactive --no-wait
