@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { LogoMark } from '@trustlayer/ui-web';
 import { CreditHomeScreen, HealthHomeScreen, OfferScreen, Phone } from './Phones';
+import { Layer, Stage3D } from './Stage3D';
 
 const navy = '#0a1327';
 const nav = [
@@ -312,29 +313,45 @@ function Hero() {
           aria-hidden
         >
           <div className="absolute top-0 left-0 h-[650px] w-[520px] origin-top-left scale-[0.62] sm:scale-75 lg:scale-[0.8] xl:scale-100">
-            <div className="absolute top-0 right-6 h-[561px] w-[270px] rotate-[8deg]">
-              <Phone className="h-full w-full">
-                <CreditHomeScreen />
-              </Phone>
-            </div>
-            <div className="absolute top-16 left-8 h-[560px] w-[290px] -rotate-[6deg]">
-              <Phone className="h-full w-full">
-                <OfferScreen />
-              </Phone>
-            </div>
-            <div className="absolute top-0 left-0 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 text-white shadow-xl">
-              <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
-                <ShieldCheck size={16} />
-              </span>
-              <span className="text-xs leading-tight">
-                <span className="block font-semibold">Your permission,</span>
-                <span className="text-white/70">every time</span>
-              </span>
-            </div>
-            <div className="absolute right-0 bottom-16 rounded-2xl bg-[#6cc8bc] px-6 py-4 text-[#0a1327] shadow-xl">
-              <p className="text-3xl font-bold">5 steps</p>
-              <p className="text-xs font-medium">from request to payment plan</p>
-            </div>
+            <Stage3D className="absolute inset-0">
+              <Layer depth={-80} className="absolute inset-x-16 bottom-0 h-16">
+                <div className="h-full w-full rounded-[50%] bg-black/45 blur-2xl" />
+              </Layer>
+              <Layer
+                depth={-30}
+                bob={1.5}
+                className="absolute top-0 right-6 h-[561px] w-[270px] rotate-[8deg]"
+              >
+                <Phone className="h-full w-full">
+                  <CreditHomeScreen />
+                </Phone>
+              </Layer>
+              <Layer
+                depth={40}
+                className="absolute top-16 left-8 h-[560px] w-[290px] -rotate-[6deg]"
+              >
+                <Phone className="h-full w-full">
+                  <OfferScreen />
+                </Phone>
+              </Layer>
+              <Layer depth={110} bob={3} className="absolute top-0 left-0">
+                <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 text-white shadow-xl">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
+                    <ShieldCheck size={16} />
+                  </span>
+                  <span className="text-xs leading-tight">
+                    <span className="block font-semibold">Your permission,</span>
+                    <span className="text-white/70">every time</span>
+                  </span>
+                </div>
+              </Layer>
+              <Layer depth={130} bob={2} className="absolute right-0 bottom-16">
+                <div className="rounded-2xl bg-[#6cc8bc] px-6 py-4 text-[#0a1327] shadow-xl">
+                  <p className="text-3xl font-bold">5 steps</p>
+                  <p className="text-xs font-medium">from request to payment plan</p>
+                </div>
+              </Layer>
+            </Stage3D>
           </div>
         </div>
       </div>
@@ -895,11 +912,13 @@ function FinalCta() {
           </div>
         </div>
         <div className="relative hidden h-[360px] lg:block">
-          <div className="absolute top-6 left-10 h-[560px] w-[270px] rotate-[6deg]">
-            <Phone className="h-full w-full">
-              <HealthHomeScreen />
-            </Phone>
-          </div>
+          <Stage3D className="absolute inset-0">
+            <Layer depth={30} className="absolute top-6 left-10 h-[560px] w-[270px] rotate-[6deg]">
+              <Phone className="h-full w-full">
+                <HealthHomeScreen />
+              </Phone>
+            </Layer>
+          </Stage3D>
         </div>
       </div>
     </section>
