@@ -354,12 +354,26 @@ function Mission() {
               </div>
             </div>
           ))}
-          <div className="flex w-full flex-wrap items-center justify-between gap-4 rounded-full bg-[#0a1327] py-2 pr-2 pl-6 text-sm text-white">
-            <span className="flex items-center gap-2">
-              <Lock size={15} className="text-[#6cc8bc]" /> Your data, your control. Every step
-              needs your permission.
+          <div className="flex w-full items-center justify-between gap-2 rounded-full bg-[#0a1327] py-2 pr-2 pl-4 text-white sm:gap-4 sm:pl-6">
+            <span className="flex min-w-0 items-center gap-2.5 text-xs leading-snug sm:gap-2 sm:text-sm">
+              <ShieldCheck size={18} className="shrink-0 text-[#6cc8bc] sm:hidden" />
+              <Lock size={15} className="hidden shrink-0 text-[#6cc8bc] sm:block" />
+              Your data, your control. Every step needs your permission.
             </span>
-            <Cta href="#security">Learn more</Cta>
+            <span className="shrink-0 sm:hidden">
+              <Link
+                href="#security"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#2fc9b7] py-1 pr-1 pl-3 text-[11px] font-semibold text-[#06231f]"
+              >
+                Learn more
+                <span className="flex size-6 items-center justify-center rounded-full bg-[#060c1a] text-white">
+                  <ChevronRight size={14} />
+                </span>
+              </Link>
+            </span>
+            <span className="hidden shrink-0 sm:block">
+              <Cta href="#security">Learn more</Cta>
+            </span>
           </div>
         </div>
       </div>
