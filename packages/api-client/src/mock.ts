@@ -35,6 +35,7 @@ type User = {
   phone: string | null;
   email: string | null;
   pin: string | null;
+  password: string | null;
   failedPins: number;
   lockedUntil: number;
   profile: Profile | null;
@@ -52,6 +53,7 @@ export const mockDemoAccount = {
   email: 'adaeze@company.com',
   pin: '135790',
   code: '123456',
+  password: 'Trustlayer2026!',
 };
 
 const uuid = () =>
@@ -71,6 +73,7 @@ function newUser(contact: { phone?: string; email?: string }): User {
     phone: contact.phone ?? null,
     email: contact.email ?? null,
     pin: null,
+    password: null,
     failedPins: 0,
     lockedUntil: 0,
     profile: null,
@@ -128,6 +131,7 @@ export function createMockFetch(
   function seedDemo() {
     const demo = newUser({ phone: mockDemoAccount.phone, email: mockDemoAccount.email });
     demo.pin = mockDemoAccount.pin;
+    demo.password = mockDemoAccount.password;
     demo.profile = { firstName: 'Adaeze', lastName: 'Okafor', dateOfBirth: '1992-03-12' };
     demo.enrollments = { credit: now(), health: now() };
     demo.consents = { ...demo.consents, bank_transactions: true, documents: true };
@@ -172,7 +176,12 @@ export function createMockFetch(
 
   // ---- Existing API ----
   route('POST', '/auth/register', false, (b) => {
-    if (!find(b)) users.push(newUser(b));
+    const existing = find(b);
+    if (!existing) {
+      const u = newUser(b);
+      u.password = b.password ?? null;
+      users.push(u);
+    } else if (!existing.pin && b.password) existing.password = b.password;
     return [202, { message: 'If the details are valid, a verification code has been sent.' }];
   });
   route('POST', '/auth/verify', false, (b) => {
@@ -233,6 +242,51 @@ export function createMockFetch(
     u.failedPins = 0;
     const { deviceId: _d, ...pair } = issue(u.id, b.deviceId);
     return [200, pair];
+  });
+  route('POST', '/auth/login/password', false, (b) => {
+    const u = find(b);
+    if (u && u.lockedUntil > Date.now())
+      return [
+        423,
+        {
+          error: 'Too many attempts. Try again later.',
+          retryAfterSeconds: Math.ceil((u.lockedUntil - Date.now()) / 1000),
+        },
+      ];
+    if (!u || !u.password || u.password !== b.password) {
+      if (u) {
+        u.failedPins += 1;
+        if (u.failedPins >= 5) {
+          u.lockedUntil = Date.now() + 15 * 60 * 1000;
+          u.failedPins = 0;
+        }
+      }
+      return [401, { error: 'Email or password is incorrect' }];
+    }
+    u.failedPins = 0;
+    const t = token();
+    setupTokens.set(t, u.id);
+    return [200, { verified: true, setupToken: t, hasPin: Boolean(u.pin) }];
+  });
+  route('POST', '/auth/password/forgot', false, () => [
+    202,
+    { message: 'If an account matches, we sent a code.' },
+  ]);
+  route('POST', '/auth/password/reset', false, (b) => {
+    const userId = setupTokens.get(b.setupToken);
+    const u = users.find((x) => x.id === userId);
+    if (!u) return [401, { error: 'This reset link has expired. Start again.' }];
+    if (typeof b.password !== 'string' || b.password.length < 10)
+      return [400, { error: 'Use at least 10 characters.' }];
+    u.password = b.password;
+    setupTokens.delete(b.setupToken);
+    for (const [k, v] of refresh) if (v === u.id) refresh.delete(k);
+    for (const [k, v] of access) if (v === u.id) access.delete(k);
+    return [204, null];
+  });
+  route('POST', '/auth/step-up', true, (b, u) => {
+    if (u!.pin !== b.pin) return [401, { error: 'Incorrect PIN' }];
+    return [204, null];
   });
   route('POST', '/auth/refresh', false, (b) => {
     const userId = refresh.get(b.refreshToken);

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Contact, Space } from '@trustlayer/types';
 
 /** Why the user is going through the code → PIN steps. */
-export type AuthIntent = 'signUp' | 'signIn' | 'resetPin';
+export type AuthIntent = 'signUp' | 'signIn' | 'resetPin' | 'resetPassword';
 
 /** Short-lived state while moving through sign-up, sign-in or PIN reset. Not persisted. */
 type AuthFlowState = {

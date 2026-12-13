@@ -8,7 +8,11 @@ const exactlyOne = (v: { phone?: string; email?: string }) => Boolean(v.phone) !
 const exactlyOneMessage = { message: 'Provide either phone or email, not both' };
 
 /** POST /auth/register → 202 */
-export const registerRequestSchema = z.object(contactFields).refine(exactlyOne, exactlyOneMessage);
+/** PROPOSED: Credit sign-up also sets a password (I2). Healthcare stays phone and code only. */
+export const passwordSchema = z.string().min(10).max(128);
+export const registerRequestSchema = z
+  .object({ ...contactFields, password: passwordSchema.optional() })
+  .refine(exactlyOne, exactlyOneMessage);
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export const registerResponseSchema = z.object({ message: z.string() });
 export type RegisterResponse = z.infer<typeof registerResponseSchema>;
@@ -91,3 +95,19 @@ export type DeviceTrustRequest = z.infer<typeof deviceTrustRequestSchema>;
 /** PROPOSED: POST /auth/pin/reset → 201. Forgot PIN: a verified setup token and a new PIN. */
 export const pinResetRequestSchema = pinSetupRequestSchema;
 export type PinResetRequest = z.infer<typeof pinResetRequestSchema>;
+
+/** PROPOSED: POST /auth/login/password → same shape as /auth/verify (a new device then confirms with its PIN). */
+export const passwordLoginRequestSchema = z
+  .object({ ...contactFields, password: z.string().min(1).max(128) })
+  .refine(exactlyOne, exactlyOneMessage);
+export type PasswordLoginRequest = z.infer<typeof passwordLoginRequestSchema>;
+
+/** PROPOSED: POST /auth/password/reset with the setup token from verifying the reset code → 204. Signs out other devices. */
+export const passwordResetRequestSchema = z.object({
+  setupToken: z.string(),
+  password: passwordSchema,
+});
+export type PasswordResetRequest = z.infer<typeof passwordResetRequestSchema>;
+
+/** PROPOSED: POST /auth/step-up { pin } → 204. Confirms a sensitive action (X1 / HX1). */
+export const stepUpRequestSchema = z.object({ pin: pinSchema });

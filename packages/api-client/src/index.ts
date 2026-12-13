@@ -38,6 +38,9 @@ import {
   type ConsentPurpose,
   type DeviceTrustRequest,
   type LoginRequest,
+  type PasswordLoginRequest,
+  type PasswordResetRequest,
+  type Contact,
   type PinResetRequest,
   type PinSetupRequest,
   type Profile,
@@ -67,6 +70,17 @@ export function createApiClient(opts: ClientOptions) {
       resetPin: (body: PinResetRequest) =>
         request('POST', '/auth/pin/reset', pinSetupResponseSchema, body),
       login: (body: LoginRequest) => request('POST', '/auth/login', loginResponseSchema, body),
+      /** PROPOSED: email or phone with password (Credit). */
+      passwordLogin: (body: PasswordLoginRequest) =>
+        request('POST', '/auth/login/password', verifyResponseSchema, body),
+      /** PROPOSED: sends a reset code if the account exists. Verify it with auth.verify. */
+      forgotPassword: (body: Contact) =>
+        request('POST', '/auth/password/forgot', registerResponseSchema, body),
+      /** PROPOSED */
+      resetPassword: (body: PasswordResetRequest) =>
+        request<void>('POST', '/auth/password/reset', null, body),
+      /** PROPOSED: confirm a sensitive action with the PIN. */
+      stepUp: (pin: string) => request<void>('POST', '/auth/step-up', null, { pin }, true),
       refresh: (refreshToken: string) =>
         request('POST', '/auth/refresh', refreshResponseSchema, { refreshToken }),
       logout: (refreshToken: string) =>
