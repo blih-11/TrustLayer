@@ -142,9 +142,9 @@ Every patient or borrower button on the website opens `/get-the-app`, the "Hospi
 
 ## Deploying the website to Cloudflare
 
-`apps/web` deploys to the Cloudflare Worker **trustlayerr** through the OpenNext adapter (`@opennextjs/cloudflare`). Config: `apps/web/wrangler.jsonc` and `apps/web/open-next.config.ts`.
+`apps/web` deploys to the Cloudflare Worker **trustlayer** through the OpenNext adapter (`@opennextjs/cloudflare`). Config: `apps/web/wrangler.jsonc` and `apps/web/open-next.config.ts`.
 
-Cloudflare dashboard → Workers & Pages → trustlayerr → Settings → Build:
+Cloudflare dashboard → Workers & Pages → trustlayer → Settings → Build:
 
 | Setting                              | Value                          |
 | ------------------------------------ | ------------------------------ |
