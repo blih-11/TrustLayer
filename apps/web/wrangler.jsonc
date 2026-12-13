@@ -1,19 +1,12 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  // Must match the Worker name in the Cloudflare dashboard (trustlayer).
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "trustlayer",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "trustlayer",
-    },
-  ],
   "observability": { "enabled": true },
 }

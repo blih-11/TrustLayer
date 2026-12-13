@@ -146,14 +146,14 @@ Every patient or borrower button on the website opens `/get-the-app`, the "Hospi
 
 Cloudflare dashboard → Workers & Pages → trustlayer → Settings → Build:
 
-| Setting                              | Value                          |
-| ------------------------------------ | ------------------------------ |
-| Root directory                       | `apps/web`                     |
-| Build command                        | `pnpm run cf:build`            |
-| Deploy command                       | `npx wrangler deploy`          |
-| Non-production branch deploy command | `npx wrangler versions upload` |
-| Production branch                    | `main`                         |
+| Setting                              | Value                                                 |
+| ------------------------------------ | ----------------------------------------------------- |
+| Root directory                       | `apps/web`                                            |
+| Build command                        | `pnpm install --frozen-lockfile && pnpm run build:cf` |
+| Deploy command                       | `npx wrangler deploy`                                 |
+| Non-production branch deploy command | `npx wrangler versions upload`                        |
+| Production branch                    | `main`                                                |
 
 Build variables (set in the same Build settings): `NEXT_PUBLIC_USE_MOCKS`, `NEXT_PUBLIC_API_URL`, and the store links listed above. `NEXT_PUBLIC_*` values are baked in at build time, so change them there and rebuild.
 
-Local check: `pnpm --filter web cf:preview` builds and runs the Worker at http://localhost:8787.
+Local check: `pnpm --filter @trustlayer/web preview` builds and runs the Worker at http://localhost:8787.

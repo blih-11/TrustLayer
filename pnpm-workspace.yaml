@@ -3,8 +3,7 @@ packages:
   - 'packages/*'
 allowBuilds:
   esbuild: false
-  workerd: true
-  sharp: false
+  workerd: false
 # One React for every app and shared package. Two copies break hooks and context
 # when a shared package is used by the mobile app.
 overrides:
