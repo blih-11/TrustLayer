@@ -205,7 +205,7 @@ function Header() {
         </nav>
         <div className="hidden items-center gap-6 lg:flex">
           <a
-            href="/get-the-app"
+            href="/credit/sign-in"
             className="text-[13px] font-medium text-white hover:text-[#6cc8bc]"
           >
             Sign in
@@ -242,7 +242,7 @@ function Header() {
               );
             })}
             <a
-              href="/get-the-app"
+              href="/credit/sign-in"
               onClick={() => setOpen(false)}
               className="mt-2 rounded-full border border-white/20 py-2.5 text-center text-sm font-semibold text-white"
             >

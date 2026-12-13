@@ -191,3 +191,35 @@ The Credit app signs in with email or phone plus password (SI1/SI2), with "Sign 
 - `POST /auth/login/password { email|phone, password }` → same shape as `/auth/verify`; a new device then confirms with its PIN
 - `POST /auth/password/forgot { email|phone }` sends a code; verify it with `/auth/verify`; `POST /auth/password/reset { setupToken, password }` → 204 and signs out other devices (F1–F6)
 - `POST /auth/step-up { pin }` → 204 before sensitive actions (X1/HX1): signing a financing agreement, turning off a data consent
+
+## Web sign-in, onboarding and identity for Credit and Healthcare users
+
+Consumer web routes live in `apps/web/app/(user)`; shared pieces in `apps/web/lib/user`
+(`ui.tsx` auth layout and inputs, `CodeStep`, `PhoneStep`, `identity.tsx`, `AppShell.tsx`,
+`Locked.tsx`). Figma: Desktop design page, sections WO, WH, WV/WHV and Basic access.
+
+| Route                                                                                              | Figma              |
+| -------------------------------------------------------------------------------------------------- | ------------------ |
+| `/credit/sign-in`, `/credit/sign-in/code`                                                          | WO1, WO1-a, WO1-b  |
+| `/credit/sign-up` → `verify` → `permissions` → `data` → `ready`                                    | WO2–WO6            |
+| `/credit/forgot` → `code` → `new` → `done`                                                         | WO7–WO10           |
+| `/health/start?ref=HF-…` → `phone` → `code` → `details`                                            | WH1–WH4            |
+| `/health/sign-in`, `/health/sign-in/code`                                                          | WH5                |
+| `/{credit,health}/verify` → `nin` → `confirm` → `bvn` → `code` → `done` / `review` / `unavailable` | WV1–WV8, WHV1–WHV6 |
+| `/credit`, `/credit/analysis`, `/credit/identity`                                                  | WV9, WV10          |
+| `/health`, `/health/hospitals`, `/health/financing`                                                | WHV9               |
+
+New PROPOSED API endpoints (types and mock added; backend needed):
+
+- `POST /auth/web-session { setupToken }` → token pair. Turns a verified code or password
+  sign-in into a browser session (no PIN or device on the web).
+- `GET /health/requests/:ref` (no auth) → `{ reference, hospitalName, treatmentTotal,
+initialContribution, status }` for the hospital link page.
+- `POST /health/requests/:ref/claim` → the application, attached to the signed-in patient.
+- `PATCH /me/profile` accepts an optional `email`.
+
+The web stores the access token in `localStorage` (`trustlayer.web.session.v1`) while it runs
+on mocks. Before launch, switch to an httpOnly cookie set by the API.
+
+Mock test values: code `123456`; NIN ending 1 → not found, ending 9 → service down;
+BVN ending 1 → not found, ending 2 → sent to manual review.

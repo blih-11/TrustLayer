@@ -111,3 +111,7 @@ export type PasswordResetRequest = z.infer<typeof passwordResetRequestSchema>;
 
 /** PROPOSED: POST /auth/step-up { pin } → 204. Confirms a sensitive action (X1 / HX1). */
 export const stepUpRequestSchema = z.object({ pin: pinSchema });
+
+/** PROPOSED: POST /auth/web-session { setupToken } → tokens. The web signs in with a code or
+ * password and does not use a device PIN. */
+export const webSessionRequestSchema = z.object({ setupToken: z.string() });
