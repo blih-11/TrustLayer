@@ -25,6 +25,7 @@ export function CodeScreen() {
     onSuccess: (r) => {
       verified(r.setupToken, Boolean(r.hasPin));
       if (intent === 'resetPin') return router.replace('/auth/create-pin');
+      if (intent === 'resetPassword') return router.replace('/auth/new-password');
       // Existing account on this device: confirm with the PIN they already have.
       if (r.hasPin) return router.replace('/auth/device-pin');
       useAuthFlow.setState({ intent: 'signUp' });

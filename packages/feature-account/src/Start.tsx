@@ -41,7 +41,7 @@ export function CreditWelcomeScreen() {
             label="I already have an account"
             onPress={() => {
               useAuthFlow.getState().start('signIn', 'credit');
-              router.push('/auth/contact');
+              router.push('/auth/sign-in');
             }}
           />
         </>

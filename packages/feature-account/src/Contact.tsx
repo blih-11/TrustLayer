@@ -15,6 +15,7 @@ import {
 } from '@trustlayer/ui-native';
 import { isEmail, toE164 } from './contact';
 import { stepFor } from './steps';
+import { PasswordChecks, passwordOk } from './Password';
 
 const copy = {
   signUp: {
@@ -26,6 +27,12 @@ const copy = {
     title: 'Welcome back',
     subtitle: 'Sign in to continue. We will send you a code.',
     action: 'Send code',
+  },
+  resetPassword: {
+    title: 'Reset your password',
+    subtitle:
+      'Enter the email or phone linked to your account. If it matches, we will send a code.',
+    action: 'Send reset code',
   },
   resetPin: {
     title: 'Reset your PIN',
@@ -42,7 +49,10 @@ export function ContactScreen() {
   const [mode, setMode] = useState<'phone' | 'email'>(space === 'health' ? 'phone' : 'email');
   const [value, setValue] = useState('');
   const [touched, setTouched] = useState(false);
+  const [password, setPassword] = useState('');
   const c = copy[intent];
+  // Credit sign-up sets a password too (I2); Healthcare stays phone and code only.
+  const withPassword = intent === 'signUp' && space === 'credit';
 
   const contact: Contact | null =
     mode === 'phone'
@@ -55,7 +65,10 @@ export function ContactScreen() {
         : null;
 
   const send = useMutation({
-    mutationFn: (body: Contact) => api.auth.register(body),
+    mutationFn: (body: Contact) =>
+      intent === 'resetPassword'
+        ? api.auth.forgotPassword(body)
+        : api.auth.register(withPassword ? { ...body, password } : body),
     onSuccess: (_d, body) => {
       setContact(body);
       router.push('/auth/code');
@@ -78,10 +91,17 @@ export function ContactScreen() {
           <Button
             variant="primary"
             label={c.action}
-            disabled={!contact}
+            disabled={!contact || (withPassword && !passwordOk(password))}
             loading={send.isPending}
             onPress={() => contact && send.mutate(contact)}
           />
+          {intent === 'signIn' && space === 'credit' && (
+            <Button
+              variant="ghost"
+              label="Use password instead"
+              onPress={() => router.replace('/auth/sign-in')}
+            />
+          )}
           {intent === 'signIn' && (
             <Button
               variant="ghost"
@@ -92,13 +112,20 @@ export function ContactScreen() {
               }}
             />
           )}
+          {intent === 'resetPassword' && (
+            <Button
+              variant="ghost"
+              label="Back to sign in"
+              onPress={() => router.replace('/auth/sign-in')}
+            />
+          )}
           {intent === 'signUp' && (
             <Button
               variant="ghost"
               label="I already have an account"
               onPress={() => {
                 useAuthFlow.getState().start('signIn', space);
-                router.replace('/auth/contact');
+                router.replace(space === 'credit' ? '/auth/sign-in' : '/auth/contact');
               }}
             />
           )}
@@ -159,6 +186,21 @@ export function ContactScreen() {
         <Text variant="small" color="textMuted">
           By continuing you agree to the Terms of Use and acknowledge the Privacy Notice.
         </Text>
+      )}
+      {withPassword && (
+        <>
+          <TextField
+            key="password"
+            label="Password"
+            secure
+            autoComplete="new-password"
+            textContentType="newPassword"
+            value={password}
+            onChangeText={setPassword}
+            helper="Use a password you do not use elsewhere"
+          />
+          <PasswordChecks value={password} />
+        </>
       )}
     </AuthScaffold>
   );

@@ -22,7 +22,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@trustlayer/mobile-core';
-import { useIdentity } from '@trustlayer/feature-account';
+import { useIdentity, useStepUp } from '@trustlayer/feature-account';
 import {
   Banner,
   Button,
@@ -588,6 +588,7 @@ export function AgreementScreen() {
   const app = useApplication(id);
   const refresh = useRefresh();
   const [ok, setOk] = useState(false);
+  const stepUp = useStepUp();
   const sign = useMutation({
     mutationFn: () => api.health.acceptAgreement(id),
     onSuccess: (a) => refresh(a),
@@ -621,10 +622,20 @@ export function AgreementScreen() {
           label="Sign agreement"
           disabled={!ok}
           loading={sign.isPending}
-          onPress={() => sign.mutate()}
+          onPress={async () => {
+            if (
+              await stepUp.confirm(
+                'Accept a financing agreement',
+                `${app.data!.hospital.name} · ${app.data!.reference}`,
+              )
+            )
+              sign.mutate();
+          }}
         />
       }
     >
+      {stepUp.sheet}
+      {sign.isError && <Banner tone="danger">{errorMessage(sign.error)}</Banner>}
       <Text variant="small" color="textMuted">{`Version ${o.agreementVersion}`}</Text>
       <Card style={{ gap: 10 }}>
         <Text weight="600">The key terms</Text>
