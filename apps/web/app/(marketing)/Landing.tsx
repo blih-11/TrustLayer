@@ -101,7 +101,7 @@ function IconDot({ Icon, dark }: { Icon: typeof Eye; dark?: boolean }) {
 function Header() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="relative z-20 mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 pt-6 lg:px-0">
+    <header className="relative z-20 mx-auto flex max-w-[1264px] items-center justify-between gap-4 px-6 pt-6 sm:px-8">
       <Link
         href="/"
         className="flex items-center gap-3 text-white"
@@ -126,7 +126,7 @@ function Header() {
         ))}
       </nav>
       <div className="hidden items-center gap-6 lg:flex">
-        <a href="#start" className="text-[13px] font-medium text-white hover:text-[#6cc8bc]">
+        <a href="/get-the-app" className="text-[13px] font-medium text-white hover:text-[#6cc8bc]">
           Sign in
         </a>
         <Cta href="#start" tone="white">
@@ -135,12 +135,12 @@ function Header() {
       </div>
       <button
         type="button"
-        className="rounded-lg p-2 text-white lg:hidden"
+        className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white lg:hidden"
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {open ? <X size={24} /> : <Menu size={24} />}
+        {open ? <X size={20} /> : <Menu size={20} />}
       </button>
       {open && (
         <div className="absolute inset-x-5 top-20 flex flex-col gap-1 rounded-2xl border border-white/10 bg-[#0b1a2e] p-3 shadow-2xl lg:hidden">
@@ -155,9 +155,16 @@ function Header() {
             </a>
           ))}
           <a
+            href="/get-the-app"
+            onClick={() => setOpen(false)}
+            className="mt-2 rounded-full border border-white/20 py-2.5 text-center text-sm font-semibold text-white"
+          >
+            Sign in
+          </a>
+          <a
             href="#start"
             onClick={() => setOpen(false)}
-            className="mt-2 rounded-full bg-white py-2.5 text-center text-sm font-semibold text-[#0a1327]"
+            className="rounded-full bg-white py-2.5 text-center text-sm font-semibold text-[#0a1327]"
           >
             Get started
           </a>
@@ -174,31 +181,36 @@ function Hero() {
       className="relative overflow-hidden bg-[linear-gradient(180deg,#060c1a_0%,#0b2132_42%,#2f5a66_70%,#cfe2e4_88%,#f8fafb_100%)] pb-16"
     >
       <Header />
-      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pt-16 lg:grid-cols-[1fr_520px] lg:px-0 lg:pt-20">
+      <div className="mx-auto grid max-w-[1264px] items-center gap-10 px-6 pt-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:pt-16 xl:grid-cols-[minmax(0,1fr)_520px]">
         <div className="flex flex-col items-start gap-6">
           <Eyebrow dark>Welcome to TrustLayer Africa</Eyebrow>
-          <h1 className="text-[40px] leading-[1.1] font-bold tracking-tight text-white sm:text-5xl">
-            Healthcare you can <span className="text-[#6cc8bc]">afford</span>.<br />
-            Credit you can <span className="text-[#6cc8bc]">understand</span>.
+          <h1 className="text-[42px] leading-[1.03] font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.1]">
+            Healthcare you can <span className="text-[#6cc8bc]">afford</span>.
+            <br className="hidden sm:block" /> Credit you can{' '}
+            <span className="text-[#6cc8bc]">understand</span>.
           </h1>
           <p className="max-w-[500px] text-base leading-relaxed text-[#c6d3de]">
             TrustLayer lets patients pay for treatment over time, and gives lenders a clear,
             consent-based view of a borrower’s finances. One secure identity. Two products built
             around you.
           </p>
-          <div className="flex flex-wrap items-center gap-5">
-            <Cta href="/health">Get treatment financing</Cta>
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <Cta href="/get-the-app?app=health">
+              <span className="sm:hidden">Get financing</span>
+              <span className="hidden sm:inline">Get treatment financing</span>
+            </Cta>
             <a
               href="#how-it-works"
               className="flex items-center gap-3 text-[13px] font-medium text-white"
+              aria-label="See how it works"
             >
-              <span className="flex size-12 items-center justify-center rounded-full bg-white text-[#060c1a]">
+              <span className="flex size-[52px] sm:size-12 items-center justify-center rounded-full bg-white text-[#060c1a]">
                 <Play size={18} fill="currentColor" />
               </span>
-              See how it works
+              <span className="hidden sm:inline">See how it works</span>
             </a>
           </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#b6c6d3]">
+          <ul className="flex flex-col gap-2.5 text-[13px] text-[#b6c6d3] sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:text-xs">
             {['Your permission first', 'Hospitals paid directly', 'Terms before you accept'].map(
               (t) => (
                 <li key={t} className="flex items-center gap-2">
@@ -209,35 +221,40 @@ function Hero() {
             )}
           </ul>
         </div>
-        <div className="relative mx-auto hidden h-[600px] w-[520px] sm:block">
-          <div className="absolute top-0 right-0 h-[561px] w-[270px] rotate-[8deg]">
-            <Phone className="h-full w-full">
-              <CreditHomeScreen />
-            </Phone>
-          </div>
-          <div className="absolute top-16 left-8 h-[604px] w-[290px] -rotate-[6deg]">
-            <Phone className="h-full w-full">
-              <OfferScreen />
-            </Phone>
-          </div>
-          <div className="absolute -top-2 left-0 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 text-white shadow-xl">
-            <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
-              <ShieldCheck size={16} />
-            </span>
-            <span className="text-xs leading-tight">
-              <span className="block font-semibold">Your permission,</span>
-              <span className="text-white/70">every time</span>
-            </span>
-          </div>
-          <div className="absolute right-[-30px] bottom-10 rounded-2xl bg-[#6cc8bc] px-6 py-4 text-[#0a1327] shadow-xl">
-            <p className="text-3xl font-bold">5 steps</p>
-            <p className="text-xs font-medium">from request to payment plan</p>
+        <div
+          className="relative mx-auto h-[420px] w-[322px] sm:h-[490px] sm:w-[390px] lg:h-[520px] lg:w-[420px] xl:h-[650px] xl:w-[520px]"
+          aria-hidden
+        >
+          <div className="absolute top-0 left-0 h-[650px] w-[520px] origin-top-left scale-[0.62] sm:scale-75 lg:scale-[0.8] xl:scale-100">
+            <div className="absolute top-0 right-6 h-[561px] w-[270px] rotate-[8deg]">
+              <Phone className="h-full w-full">
+                <CreditHomeScreen />
+              </Phone>
+            </div>
+            <div className="absolute top-16 left-8 h-[560px] w-[290px] -rotate-[6deg]">
+              <Phone className="h-full w-full">
+                <OfferScreen />
+              </Phone>
+            </div>
+            <div className="absolute top-0 left-0 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 text-white shadow-xl">
+              <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
+                <ShieldCheck size={16} />
+              </span>
+              <span className="text-xs leading-tight">
+                <span className="block font-semibold">Your permission,</span>
+                <span className="text-white/70">every time</span>
+              </span>
+            </div>
+            <div className="absolute right-0 bottom-16 rounded-2xl bg-[#6cc8bc] px-6 py-4 text-[#0a1327] shadow-xl">
+              <p className="text-3xl font-bold">5 steps</p>
+              <p className="text-xs font-medium">from request to payment plan</p>
+            </div>
           </div>
         </div>
       </div>
       <div
         id="products"
-        className="mx-auto mt-10 grid max-w-[1200px] scroll-mt-8 gap-4 px-5 lg:grid-cols-[300px_1fr] lg:px-0"
+        className="mx-auto mt-10 grid max-w-[1264px] scroll-mt-8 gap-4 px-6 lg:grid-cols-[300px_1fr] sm:px-8"
       >
         <a href="#how-it-works" className="group relative h-[190px] overflow-hidden rounded-3xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -274,7 +291,7 @@ function Hero() {
           ].map(([Icon, t, b], i) => (
             <div
               key={t as string}
-              className={`flex flex-col gap-3 py-4 sm:py-0 ${i > 0 ? 'border-white/10 max-sm:border-t sm:border-l sm:pl-6' : ''} ${i < 2 ? 'sm:pr-6' : ''}`}
+              className={`flex flex-col gap-3 py-4 sm:py-0 ${i > 0 ? 'border-white/10 sm:border-l sm:pl-6' : ''} ${i < 2 ? 'sm:pr-6' : ''}`}
             >
               <IconDot Icon={Icon as typeof Eye} dark />
               <p className="text-[15px] font-semibold">{t as string}</p>
@@ -290,7 +307,7 @@ function Hero() {
 function Mission() {
   return (
     <section className="bg-[#f8fafb]">
-      <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-20 lg:grid-cols-[560px_1fr] lg:px-0">
+      <div className="mx-auto grid max-w-[1264px] items-center gap-12 px-6 pt-10 pb-14 sm:py-20 lg:grid-cols-[minmax(0,560px)_1fr] sm:px-8">
         <div className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -323,9 +340,14 @@ function Mission() {
             ],
           ].map(([Icon, t, b]) => (
             <div key={t as string} className="flex gap-4">
-              <IconDot Icon={Icon as typeof Eye} />
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327] sm:size-10">
+                {(() => {
+                  const I = Icon as typeof Eye;
+                  return <I size={18} />;
+                })()}
+              </span>
               <div>
-                <h3 className="text-base font-semibold" style={{ color: navy }}>
+                <h3 className="text-xl font-semibold sm:text-base" style={{ color: navy }}>
                   {t as string}
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-[#475467]">{b as string}</p>
@@ -341,18 +363,21 @@ function Mission() {
           </div>
         </div>
       </div>
-      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 border-t border-[#e4e7ec] px-5 py-14 lg:grid-cols-4 lg:px-0">
+      <div className="mx-auto grid max-w-[1264px] gap-6 px-6 pt-4 pb-14 sm:grid-cols-2 sm:gap-8 sm:border-t sm:border-[#e4e7ec] sm:pt-14 lg:grid-cols-4 sm:px-8">
         {[
           ['5', 'steps from request to payment plan'],
           ['2', 'products on one secure foundation'],
           ['1', 'financial identity that you control'],
           ['15', 'clear statuses, so you always know where you are'],
         ].map(([n, t]) => (
-          <div key={t}>
+          <div
+            key={t}
+            className="relative border-t border-[#e4e7ec] pt-5 before:absolute before:-top-px before:left-0 before:h-0.5 before:w-16 before:bg-[#2fc9b7] sm:border-0 sm:pt-0 sm:before:hidden"
+          >
             <p className="text-5xl font-semibold tracking-tight" style={{ color: navy }}>
               {n}
             </p>
-            <p className="mt-2 max-w-[200px] text-sm text-[#475467]">{t}</p>
+            <p className="mt-2 text-sm text-[#475467] sm:max-w-[200px]">{t}</p>
           </div>
         ))}
       </div>
@@ -367,14 +392,14 @@ function StartHere() {
       'I need treatment',
       'Apply for healthcare financing through a participating hospital.',
       'Apply for financing',
-      '/health',
+      '/get-the-app?app=health',
     ],
     [
       UserCheck,
       'I want my financial profile',
       'Build a reusable financial identity and see what shapes it.',
       'Open the Credit app',
-      '/credit',
+      '/get-the-app?app=credit',
     ],
     [
       Building2,
@@ -394,7 +419,7 @@ function StartHere() {
   return (
     <section
       id="start"
-      className="scroll-mt-4 bg-[linear-gradient(180deg,#060c1a,#0a1327)] px-5 py-20 text-white"
+      className="scroll-mt-4 bg-[linear-gradient(180deg,#060c1a,#0a1327)] px-6 sm:px-8 py-20 text-white"
     >
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 text-center">
         <Eyebrow dark>Start here</Eyebrow>
@@ -455,7 +480,7 @@ function HowItWorks() {
     ],
   ] as const;
   return (
-    <section id="how-it-works" className="scroll-mt-4 bg-[#f8fafb] px-5 py-20">
+    <section id="how-it-works" className="scroll-mt-4 bg-[#f8fafb] px-6 sm:px-8 py-20">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-8">
         <div className="flex max-w-[620px] flex-col items-start gap-5">
           <Eyebrow>How it works for patients</Eyebrow>
@@ -470,7 +495,7 @@ function HowItWorks() {
           <p className="text-sm text-[#475467]">
             You stay in control at every step, and you see every term before you agree to anything.
           </p>
-          <Cta href="/health">Get treatment financing</Cta>
+          <Cta href="/get-the-app?app=health">Get treatment financing</Cta>
         </div>
       </div>
       <ol className="mx-auto mt-12 grid max-w-[1200px] gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -557,14 +582,14 @@ function Audiences() {
     </ul>
   );
   return (
-    <section className="bg-[#f8fafb] px-5 pb-20">
+    <section className="bg-[#f8fafb] px-6 sm:px-8 pb-20">
       <div className="mx-auto grid max-w-[1200px] gap-6 lg:grid-cols-2">
         <article className="flex flex-col items-start gap-5 rounded-[32px] bg-[linear-gradient(160deg,#12343f,#0a1327)] p-6 text-white sm:p-9">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/landing/individual.webp"
             alt="A woman checking her financial profile on her phone"
-            className="aspect-[515/180] w-full rounded-2xl object-cover"
+            className="aspect-[2/1] w-full rounded-2xl object-cover sm:aspect-[515/180]"
           />
           <Eyebrow dark>For individuals and businesses</Eyebrow>
           <IconDot Icon={IdCard} dark />
@@ -580,14 +605,14 @@ function Audiences() {
             ],
             true,
           )}
-          <Cta href="/credit">Build my financial profile</Cta>
+          <Cta href="/get-the-app?app=credit">Build my financial profile</Cta>
         </article>
         <article className="flex flex-col items-start gap-5 rounded-[32px] border border-[#e4e7ec] bg-white p-6 sm:p-9">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/landing/lender.webp"
             alt="A credit analyst reviewing an assessment report"
-            className="aspect-[515/180] w-full rounded-2xl object-cover"
+            className="aspect-[2/1] w-full rounded-2xl object-cover sm:aspect-[515/180]"
           />
           <Eyebrow>For lenders</Eyebrow>
           <IconDot Icon={Landmark} />
@@ -634,7 +659,7 @@ function Security() {
   return (
     <section
       id="security"
-      className="scroll-mt-4 bg-[linear-gradient(180deg,#0a1327,#060c1a)] px-5 py-20 text-white"
+      className="scroll-mt-4 bg-[linear-gradient(180deg,#0a1327,#060c1a)] px-6 sm:px-8 py-20 text-white"
     >
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-6">
         <div className="flex max-w-[600px] flex-col items-start gap-5">
@@ -693,7 +718,7 @@ const faqs = [
 function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <section id="faq" className="scroll-mt-4 bg-[#f8fafb] px-5 py-20">
+    <section id="faq" className="scroll-mt-4 bg-[#f8fafb] px-6 sm:px-8 py-20">
       <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1fr_620px]">
         <div className="flex flex-col items-start gap-5">
           <Eyebrow>Questions</Eyebrow>
@@ -724,12 +749,12 @@ function Faq() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-${i}`}
                     onClick={() => setOpen(isOpen ? -1 : i)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold"
+                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-base font-semibold sm:py-4 sm:text-sm"
                     style={{ color: navy }}
                   >
                     {q}
                     <span
-                      className={`flex size-7 shrink-0 items-center justify-center rounded-full transition ${isOpen ? 'rotate-180 bg-[#e6f6f3] text-[#0f766e]' : 'text-[#667085]'}`}
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full transition ${isOpen ? 'rotate-180 bg-[#2fc9b7] text-[#0a1327]' : 'bg-[#f2f4f7] text-[#344054]'}`}
                     >
                       <ChevronDown size={16} />
                     </span>
@@ -751,7 +776,7 @@ function Faq() {
 
 function FinalCta() {
   return (
-    <section className="bg-[#f8fafb] px-5 pb-20">
+    <section className="bg-[#f8fafb] px-6 sm:px-8 pb-20">
       <div className="relative mx-auto grid max-w-[1200px] items-center gap-8 overflow-hidden rounded-[32px] bg-[radial-gradient(circle_at_80%_0%,#13505a_0%,#0b2132_45%,#060c1a_100%)] p-8 text-white sm:p-14 lg:grid-cols-[1fr_360px]">
         <div className="flex flex-col items-start gap-5">
           <Eyebrow dark>Get started</Eyebrow>
@@ -763,8 +788,8 @@ function FinalCta() {
             and you decide what to share.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Cta href="/health">Find a hospital</Cta>
-            <Cta href="/credit" tone="outline">
+            <Cta href="/get-the-app?app=health">Find a hospital</Cta>
+            <Cta href="/get-the-app?app=credit" tone="outline">
               Build my profile
             </Cta>
           </div>
@@ -786,8 +811,8 @@ function Footer() {
     [
       'Products',
       [
-        ['TrustLayer Healthcare', '/health'],
-        ['TrustLayer Credit', '/credit'],
+        ['TrustLayer Healthcare', '/get-the-app?app=health'],
+        ['TrustLayer Credit', '/get-the-app?app=credit'],
       ],
     ],
     [
@@ -816,7 +841,7 @@ function Footer() {
     ],
   ] as const;
   return (
-    <footer className="bg-[#060c1a] px-5 pt-16 pb-8 text-white">
+    <footer className="bg-[#060c1a] px-6 sm:px-8 pt-16 pb-8 text-white">
       <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="flex flex-col gap-4">
           <span className="flex items-center gap-3">
@@ -834,7 +859,7 @@ function Footer() {
         </div>
         {cols.map(([h, links]) => (
           <nav key={h} aria-label={h} className="flex flex-col gap-3 text-sm">
-            <p className="text-xs font-semibold tracking-wider text-[#96a9c6] uppercase">{h}</p>
+            <p className="text-xs font-semibold tracking-wider text-[#6cc8bc] uppercase">{h}</p>
             {links.map(([l, href]) => (
               <Link key={l} href={href} className="text-[#dbe6ee] hover:text-white">
                 {l}
