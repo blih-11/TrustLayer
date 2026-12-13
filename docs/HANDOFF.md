@@ -139,3 +139,21 @@ Every patient or borrower button on the website opens `/get-the-app`, the "Hospi
 - The patient SMS link the hospital sends should be `/get-the-app?app=health&hospital=<hospital name>&ref=<request reference>`. That shows the hospital request card and the "Open my request" deep link (`trustlayer-health://request/<ref>`).
 - Store buttons use `NEXT_PUBLIC_HEALTH_APP_STORE_URL`, `NEXT_PUBLIC_HEALTH_PLAY_STORE_URL`, `NEXT_PUBLIC_CREDIT_APP_STORE_URL`, `NEXT_PUBLIC_CREDIT_PLAY_STORE_URL`. Until they are set, they open a store search for the app name.
 - The QR code (shown on computers) points to `/get-the-app/open?app=…`, which sends Android phones to Google Play and iPhones to the App Store.
+
+## Deploying the website to Cloudflare
+
+`apps/web` deploys to the Cloudflare Worker **trustlayerr** through the OpenNext adapter (`@opennextjs/cloudflare`). Config: `apps/web/wrangler.jsonc` and `apps/web/open-next.config.ts`.
+
+Cloudflare dashboard → Workers & Pages → trustlayerr → Settings → Build:
+
+| Setting | Value |
+|---|---|
+| Root directory | `apps/web` |
+| Build command | `pnpm run cf:build` |
+| Deploy command | `npx wrangler deploy` |
+| Non-production branch deploy command | `npx wrangler versions upload` |
+| Production branch | `main` |
+
+Build variables (set in the same Build settings): `NEXT_PUBLIC_USE_MOCKS`, `NEXT_PUBLIC_API_URL`, and the store links listed above. `NEXT_PUBLIC_*` values are baked in at build time, so change them there and rebuild.
+
+Local check: `pnpm --filter web cf:preview` builds and runs the Worker at http://localhost:8787.

@@ -18,3 +18,8 @@ next-env.d.ts
 *.tsbuildinfo
 dist-credit
 dist-health
+
+# Cloudflare (OpenNext)
+.open-next
+.wrangler
+.dev.vars*
