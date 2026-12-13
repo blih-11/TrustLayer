@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { LogoMark } from '@trustlayer/ui-web';
 import { CreditHomeScreen, HealthHomeScreen, OfferScreen, Phone } from '../Phones';
+import { Layer, Stage3D } from '../Stage3D';
 import { APPS, storeLinks, toAppId } from './apps';
 import { Qr } from './Qr';
 import { Faq } from './Faq';
@@ -187,29 +188,45 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
             aria-hidden
           >
             <div className="absolute top-0 left-0 h-[650px] w-[520px] origin-top-left scale-[0.62] sm:scale-75 lg:scale-[0.88]">
-              <div className="absolute top-8 right-0 h-[561px] w-[270px] rotate-[10deg]">
-                <Phone className="h-full w-full">
-                  {app === 'health' ? <OfferScreen /> : <CreditHomeScreen />}
-                </Phone>
-              </div>
-              <div className="absolute top-24 left-6 h-[590px] w-[290px] -rotate-[12deg]">
-                <Phone className="h-full w-full">
-                  {app === 'health' ? <HealthHomeScreen /> : <CreditHomeScreen />}
-                </Phone>
-              </div>
-              <div className="absolute top-2 left-0 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 shadow-xl">
-                <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
-                  <Lock size={15} />
-                </span>
-                <span className="text-xs leading-tight">
-                  <span className="block font-semibold">This link is only</span>
-                  <span className="text-white/70">for you</span>
-                </span>
-              </div>
-              <div className="absolute right-0 bottom-10 rounded-2xl bg-[#6cc8bc] px-6 py-4 text-[#0a1327] shadow-xl">
-                <p className="text-3xl font-bold">{c.badge[0]}</p>
-                <p className="text-xs font-medium">{c.badge[1]}</p>
-              </div>
+              <Stage3D className="absolute inset-0">
+                <Layer depth={-80} className="absolute inset-x-16 bottom-0 h-16">
+                  <div className="h-full w-full rounded-[50%] bg-black/45 blur-2xl" />
+                </Layer>
+                <Layer
+                  depth={-30}
+                  bob={1.5}
+                  className="absolute top-8 right-0 h-[561px] w-[270px] rotate-[10deg]"
+                >
+                  <Phone className="h-full w-full">
+                    {app === 'health' ? <OfferScreen /> : <CreditHomeScreen />}
+                  </Phone>
+                </Layer>
+                <Layer
+                  depth={40}
+                  className="absolute top-24 left-6 h-[590px] w-[290px] -rotate-[12deg]"
+                >
+                  <Phone className="h-full w-full">
+                    {app === 'health' ? <HealthHomeScreen /> : <CreditHomeScreen />}
+                  </Phone>
+                </Layer>
+                <Layer depth={110} bob={3} className="absolute top-2 left-0">
+                  <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1a2e]/90 px-4 py-3 shadow-xl">
+                    <span className="flex size-8 items-center justify-center rounded-full bg-[#6cc8bc] text-[#0a1327]">
+                      <Lock size={15} />
+                    </span>
+                    <span className="text-xs leading-tight">
+                      <span className="block font-semibold">This link is only</span>
+                      <span className="text-white/70">for you</span>
+                    </span>
+                  </div>
+                </Layer>
+                <Layer depth={130} bob={2} className="absolute right-0 bottom-10">
+                  <div className="rounded-2xl bg-[#6cc8bc] px-6 py-4 text-[#0a1327] shadow-xl">
+                    <p className="text-3xl font-bold">{c.badge[0]}</p>
+                    <p className="text-xs font-medium">{c.badge[1]}</p>
+                  </div>
+                </Layer>
+              </Stage3D>
             </div>
           </div>
         </div>
