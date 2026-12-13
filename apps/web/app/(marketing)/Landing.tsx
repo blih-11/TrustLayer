@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -98,78 +98,165 @@ function IconDot({ Icon, dark }: { Icon: typeof Eye; dark?: boolean }) {
   );
 }
 
+const sectionIds = nav.map(([, h]) => h.slice(1));
+
+/** Fixed header: transparent over the hero, solid once you scroll, hides while scrolling down,
+ * and highlights the section you are reading. */
 function Header() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [active, setActive] = useState('top');
+
+  useEffect(() => {
+    let last = window.scrollY;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setScrolled(y > 24);
+        setHidden(y > 480 && y > last + 4);
+        if (y < last - 4 || y <= 480) setHidden(false);
+        last = y;
+        ticking = false;
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const els = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((en) => en.isIntersecting)
+          .sort((a, b) => b.boundingClientRect.top - a.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: '-35% 0px -55% 0px' },
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && close();
+    window.addEventListener('resize', close);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('resize', close);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const solid = scrolled || open;
   return (
-    <header className="relative z-20 mx-auto flex max-w-[1264px] items-center justify-between gap-4 px-6 pt-6 sm:px-8">
-      <Link
-        href="/"
-        className="flex items-center gap-3 text-white"
-        aria-label="Trustlayer Africa home"
-      >
-        <LogoMark size={34} inverse />
-        <span className="leading-none">
-          <span className="block text-2xl font-bold tracking-tight">Trustlayer</span>
-          <span className="block pl-0.5 text-[10px] font-medium tracking-[0.3em] text-[#96a9c6]">
-            AFRICA
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow,padding] duration-300 motion-reduce:transition-none ${
+        hidden && !open ? '-translate-y-full' : 'translate-y-0'
+      } ${
+        solid
+          ? 'bg-[#060c1a]/85 py-3 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md'
+          : 'bg-transparent pt-6 pb-3'
+      }`}
+    >
+      <div className="relative mx-auto flex max-w-[1264px] items-center justify-between gap-4 px-6 sm:px-8">
+        <Link
+          href="/"
+          className="flex items-center gap-3 text-white"
+          aria-label="Trustlayer Africa home"
+        >
+          <LogoMark size={34} inverse />
+          <span className="leading-none">
+            <span className="block text-2xl font-bold tracking-tight">Trustlayer</span>
+            <span className="block pl-0.5 text-[10px] font-medium tracking-[0.3em] text-[#96a9c6]">
+              AFRICA
+            </span>
           </span>
-        </span>
-      </Link>
-      <nav
-        aria-label="Main"
-        className="hidden items-center gap-8 rounded-full border border-white/10 bg-white/[0.06] px-8 py-3.5 text-[13px] text-[#dbe6ee] lg:flex"
-      >
-        {nav.map(([l, h]) => (
-          <a key={l} href={h} className="hover:text-white">
-            {l}
-          </a>
-        ))}
-      </nav>
-      <div className="hidden items-center gap-6 lg:flex">
-        <a href="/get-the-app" className="text-[13px] font-medium text-white hover:text-[#6cc8bc]">
-          Sign in
-        </a>
-        <Cta href="#start" tone="white">
-          Get started
-        </Cta>
-      </div>
-      <button
-        type="button"
-        className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white lg:hidden"
-        aria-label={open ? 'Close menu' : 'Open menu'}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? <X size={20} /> : <Menu size={20} />}
-      </button>
-      {open && (
-        <div className="absolute inset-x-5 top-20 flex flex-col gap-1 rounded-2xl border border-white/10 bg-[#0b1a2e] p-3 shadow-2xl lg:hidden">
-          {nav.map(([l, h]) => (
-            <a
-              key={l}
-              href={h}
-              onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm text-[#dbe6ee] hover:bg-white/5"
-            >
-              {l}
-            </a>
-          ))}
+        </Link>
+        <nav
+          aria-label="Main"
+          className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1.5 text-[13px] text-[#dbe6ee] lg:flex"
+        >
+          {nav.map(([l, h]) => {
+            const on = active === h.slice(1);
+            return (
+              <a
+                key={l}
+                href={h}
+                aria-current={on ? 'true' : undefined}
+                className={`rounded-full px-4 py-2 transition-colors ${
+                  on ? 'bg-white/12 font-medium text-white' : 'hover:text-white'
+                }`}
+              >
+                {l}
+              </a>
+            );
+          })}
+        </nav>
+        <div className="hidden items-center gap-6 lg:flex">
           <a
             href="/get-the-app"
-            onClick={() => setOpen(false)}
-            className="mt-2 rounded-full border border-white/20 py-2.5 text-center text-sm font-semibold text-white"
+            className="text-[13px] font-medium text-white hover:text-[#6cc8bc]"
           >
             Sign in
           </a>
-          <a
-            href="#start"
-            onClick={() => setOpen(false)}
-            className="rounded-full bg-white py-2.5 text-center text-sm font-semibold text-[#0a1327]"
-          >
+          <Cta href="#start" tone="white">
             Get started
-          </a>
+          </Cta>
         </div>
-      )}
+        <button
+          type="button"
+          className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white lg:hidden"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        {open && (
+          <div className="absolute inset-x-5 top-[calc(100%+12px)] flex flex-col gap-1 rounded-2xl border border-white/10 bg-[#0b1a2e] p-3 shadow-2xl lg:hidden">
+            {nav.map(([l, h]) => {
+              const on = active === h.slice(1);
+              return (
+                <a
+                  key={l}
+                  href={h}
+                  onClick={() => setOpen(false)}
+                  aria-current={on ? 'true' : undefined}
+                  className={`rounded-lg px-3 py-2.5 text-sm ${
+                    on ? 'bg-white/10 font-medium text-white' : 'text-[#dbe6ee] hover:bg-white/5'
+                  }`}
+                >
+                  {l}
+                </a>
+              );
+            })}
+            <a
+              href="/get-the-app"
+              onClick={() => setOpen(false)}
+              className="mt-2 rounded-full border border-white/20 py-2.5 text-center text-sm font-semibold text-white"
+            >
+              Sign in
+            </a>
+            <a
+              href="#start"
+              onClick={() => setOpen(false)}
+              className="rounded-full bg-white py-2.5 text-center text-sm font-semibold text-[#0a1327]"
+            >
+              Get started
+            </a>
+          </div>
+        )}
+      </div>
     </header>
   );
 }
@@ -178,9 +265,8 @@ function Hero() {
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-[linear-gradient(180deg,#060c1a_0%,#0b2132_42%,#2f5a66_70%,#cfe2e4_88%,#f8fafb_100%)] pb-16"
+      className="relative overflow-hidden bg-[linear-gradient(180deg,#060c1a_0%,#0b2132_42%,#2f5a66_70%,#cfe2e4_88%,#f8fafb_100%)] pt-[74px] pb-16"
     >
-      <Header />
       <div className="mx-auto grid max-w-[1264px] items-center gap-10 px-6 pt-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:pt-16 xl:grid-cols-[minmax(0,1fr)_520px]">
         <div className="flex flex-col items-start gap-6">
           <Eyebrow dark>Welcome to TrustLayer Africa</Eyebrow>
@@ -254,7 +340,7 @@ function Hero() {
       </div>
       <div
         id="products"
-        className="mx-auto mt-10 grid max-w-[1264px] scroll-mt-8 gap-4 px-6 lg:grid-cols-[300px_1fr] sm:px-8"
+        className="mx-auto mt-10 grid max-w-[1264px] scroll-mt-24 gap-4 px-6 lg:grid-cols-[300px_1fr] sm:px-8"
       >
         <a href="#how-it-works" className="group relative h-[190px] overflow-hidden rounded-3xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -433,7 +519,7 @@ function StartHere() {
   return (
     <section
       id="start"
-      className="scroll-mt-4 bg-[linear-gradient(180deg,#060c1a,#0a1327)] px-6 sm:px-8 py-20 text-white"
+      className="scroll-mt-20 bg-[linear-gradient(180deg,#060c1a,#0a1327)] px-6 sm:px-8 py-20 text-white"
     >
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 text-center">
         <Eyebrow dark>Start here</Eyebrow>
@@ -494,7 +580,7 @@ function HowItWorks() {
     ],
   ] as const;
   return (
-    <section id="how-it-works" className="scroll-mt-4 bg-[#f8fafb] px-6 sm:px-8 py-20">
+    <section id="how-it-works" className="scroll-mt-20 bg-[#f8fafb] px-6 sm:px-8 py-20">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-8">
         <div className="flex max-w-[620px] flex-col items-start gap-5">
           <Eyebrow>How it works for patients</Eyebrow>
@@ -673,7 +759,7 @@ function Security() {
   return (
     <section
       id="security"
-      className="scroll-mt-4 bg-[linear-gradient(180deg,#0a1327,#060c1a)] px-6 sm:px-8 py-20 text-white"
+      className="scroll-mt-20 bg-[linear-gradient(180deg,#0a1327,#060c1a)] px-6 sm:px-8 py-20 text-white"
     >
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-6">
         <div className="flex max-w-[600px] flex-col items-start gap-5">
@@ -732,7 +818,7 @@ const faqs = [
 function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <section id="faq" className="scroll-mt-4 bg-[#f8fafb] px-6 sm:px-8 py-20">
+    <section id="faq" className="scroll-mt-20 bg-[#f8fafb] px-6 sm:px-8 py-20">
       <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1fr_620px]">
         <div className="flex flex-col items-start gap-5">
           <Eyebrow>Questions</Eyebrow>
@@ -905,6 +991,7 @@ export function Landing() {
       >
         Skip to content
       </a>
+      <Header />
       <Hero />
       <main id="main">
         <Mission />
