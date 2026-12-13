@@ -11,6 +11,8 @@ export const profileSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  /** PROPOSED: contact email kept on the profile when sign-up used a phone number. */
+  email: z.string().email().optional(),
 });
 export type Profile = z.infer<typeof profileSchema>;
 

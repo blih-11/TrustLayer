@@ -100,6 +100,12 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
   const h = await headers();
   const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('host') ?? 'trustlayer.africa'}`;
   const qr = `${origin}/get-the-app/open?app=${app}`;
+  const webHref =
+    app === 'credit'
+      ? '/credit/sign-up'
+      : ref
+        ? `/health/start?ref=${encodeURIComponent(ref)}`
+        : '/health/sign-in';
   const openHref = `${APPS[app].scheme}://${ref ? `request/${encodeURIComponent(ref)}` : ''}`;
 
   return (
@@ -169,6 +175,11 @@ export default async function GetTheApp({ searchParams }: { searchParams: Search
                 </span>
                 <ChevronRight size={14} />
               </a>
+              <Link href={webHref} className="flex items-center gap-1 text-xs text-[#b6c6d3]">
+                No phone handy?{' '}
+                <span className="font-semibold text-[#6cc8bc]">Continue on the web</span>
+                <ChevronRight size={14} />
+              </Link>
             </div>
             <div className="hidden items-center gap-5 rounded-2xl border border-white/10 bg-[#0a1327]/80 p-4 pr-8 sm:flex">
               <span className="rounded-xl bg-white p-3">

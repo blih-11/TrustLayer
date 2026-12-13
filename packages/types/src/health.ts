@@ -164,3 +164,13 @@ export const patientStatusLabel: Record<ApplicationStatus, string> = {
   cancelled: 'Cancelled',
   disputed: 'Disputed',
 };
+
+/** PROPOSED: GET /health/requests/:reference (no sign-in) → what the hospital link shows (WH1). */
+export const requestPreviewSchema = z.object({
+  reference: z.string(),
+  hospitalName: z.string(),
+  treatmentTotal: z.number(),
+  initialContribution: z.number(),
+  status: z.enum(['ready_to_apply', 'already_claimed', 'expired']),
+});
+export type RequestPreview = z.infer<typeof requestPreviewSchema>;

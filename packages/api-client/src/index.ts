@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   applicationSchema,
+  requestPreviewSchema,
   healthNoticeSchema,
   hospitalSchema,
   payMethodSchema,
@@ -79,6 +80,9 @@ export function createApiClient(opts: ClientOptions) {
       /** PROPOSED */
       resetPassword: (body: PasswordResetRequest) =>
         request<void>('POST', '/auth/password/reset', null, body),
+      /** PROPOSED: web sign-in without a device PIN. */
+      webSession: (setupToken: string) =>
+        request('POST', '/auth/web-session', loginResponseSchema, { setupToken }),
       /** PROPOSED: confirm a sensitive action with the PIN. */
       stepUp: (pin: string) => request<void>('POST', '/auth/step-up', null, { pin }, true),
       refresh: (refreshToken: string) =>
@@ -185,6 +189,18 @@ export function createApiClient(opts: ClientOptions) {
           '/health/hospital-requests',
           z.object({ message: z.string() }),
           { name, city },
+          true,
+        ),
+      /** PROPOSED: what a hospital link shows before sign-in. */
+      requestPreview: (reference: string) =>
+        request('GET', `/health/requests/${encodeURIComponent(reference)}`, requestPreviewSchema),
+      /** PROPOSED: attach the hospital's request to the signed-in patient. */
+      claimRequest: (reference: string) =>
+        request(
+          'POST',
+          `/health/requests/${encodeURIComponent(reference)}/claim`,
+          applicationSchema,
+          {},
           true,
         ),
       applications: () =>
