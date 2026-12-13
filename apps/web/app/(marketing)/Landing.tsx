@@ -808,7 +808,7 @@ function Security() {
 const faqs = [
   [
     'Do I need a separate Credit account to apply for healthcare financing?',
-    'No. Applying for treatment financing sets up what is needed. You never have to use the Credit product.',
+    'No separate sign-up. When you apply, you link your TrustLayer Credit profile inside the Healthcare app so we can check what you can afford, then a TrustLayer officer approves the request. No profile yet? We set one up with you in a few steps.',
   ],
   [
     'Will my hospital see my finances?',

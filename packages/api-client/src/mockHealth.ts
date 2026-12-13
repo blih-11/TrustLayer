@@ -162,6 +162,7 @@ function newApplication(
     startedBy,
     consentGiven: false,
     bankConnected: false,
+    profileLinked: false,
     offer: null,
     agreementAcceptedAt: null,
     deposit: null,
@@ -185,6 +186,7 @@ export function demoHealthState(): HealthState {
     status: 'settled',
     consentGiven: true,
     bankConnected: true,
+    profileLinked: true,
     offer,
     agreementAcceptedAt: at(-70 * D),
     settledAt: at(-69 * D),
@@ -267,28 +269,38 @@ export function demoHealthState(): HealthState {
   return s;
 }
 
+export const AWAITING_APPROVAL =
+  'Your linked Credit profile has been analysed. A TrustLayer officer is approving the request.';
+
 /** Moves time-based steps forward each time state is read. */
 export function advance(s: HealthState) {
   for (const a of s.applications) {
     const age = Date.now() - Date.parse(a.updatedAt);
+    // Analysing → waiting for approval by a TrustLayer officer → approved (small bills, in the demo).
     if (a.status === 'awaiting_assessment' && age > 4000) {
-      if (a.totalBill > 1_500_000) {
-        Object.assign(a, {
-          status: 'under_review',
-          statusNote: 'A person is checking this request because the amount is large.',
-          updatedAt: now(),
-        });
-      } else {
-        Object.assign(a, { status: 'approved', offer: makeOffer(a.totalBill), updatedAt: now() });
-        s.notices.unshift({
-          id: id('n'),
-          title: 'Your offer is ready',
-          body: `Review the terms for ${a.reference}.`,
-          createdAt: now(),
-          unread: true,
-          applicationId: a.id,
-        });
-      }
+      Object.assign(a, {
+        status: 'under_review',
+        statusNote:
+          a.totalBill > 1_500_000
+            ? 'A person is checking this request because the amount is large.'
+            : AWAITING_APPROVAL,
+        updatedAt: now(),
+      });
+    } else if (a.status === 'under_review' && a.statusNote === AWAITING_APPROVAL && age > 6000) {
+      Object.assign(a, {
+        status: 'approved',
+        statusNote: null,
+        offer: makeOffer(a.totalBill),
+        updatedAt: now(),
+      });
+      s.notices.unshift({
+        id: id('n'),
+        title: 'Your offer is ready',
+        body: `Review the terms for ${a.reference}.`,
+        createdAt: now(),
+        unread: true,
+        applicationId: a.id,
+      });
     }
     if (
       (a.status === 'ready_for_settlement' || a.status === 'settlement_processing') &&

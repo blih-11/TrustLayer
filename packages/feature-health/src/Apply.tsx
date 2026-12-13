@@ -121,7 +121,7 @@ export function ApplicationsScreen() {
   );
 }
 
-type Step = 'review' | 'consent' | 'declined' | 'bank' | 'connecting' | 'failed';
+type Step = 'review' | 'consent' | 'declined' | 'link' | 'connecting' | 'failed' | 'linked';
 
 /** A1 Review request · A1-a identity needed · A2 Permission · A2-a declined · A3 Bank · A3-a connecting · A3-b failed · A5 submit */
 export function ReviewRequestScreen() {
@@ -129,16 +129,21 @@ export function ReviewRequestScreen() {
   const app = useApplication(id);
   const identity = useIdentity();
   const refresh = useRefresh();
+  const a0 = app.data;
   const [step, setStep] = useState<Step>('review');
   const [agree, setAgree] = useState({ read: false, share: false });
   const [provider, setProvider] = useState<string | null>(null);
+  const [addBank, setAddBank] = useState(false);
   const providers = useQuery({ queryKey: ['providers'], queryFn: api.data.providers });
+  const sources = useQuery({ queryKey: ['data', 'sources'], queryFn: api.data.sources });
+  const connected = (sources.data ?? []).filter((x) => x.status !== 'not_connected');
+  const hasProfile = connected.length > 0;
 
   const consent = useMutation({
     mutationFn: (granted: boolean) => api.health.consent(id, granted),
     onSuccess: (a, granted) => {
       refresh(a);
-      setStep(granted ? 'bank' : 'declined');
+      setStep(granted ? (a0?.profileLinked ? 'linked' : 'link') : 'declined');
     },
   });
   const assess = useMutation({
@@ -148,15 +153,17 @@ export function ReviewRequestScreen() {
       replace(`/health/apply/${id}/assessing`);
     },
   });
-  const bank = useMutation({
-    mutationFn: () => api.health.connectBank(id, provider!),
+  const link = useMutation({
+    mutationFn: (providerId?: string) => api.health.linkProfile(id, providerId),
     onMutate: () => setStep('connecting'),
     onSuccess: (a) => {
       refresh(a);
-      assess.mutate();
+      sources.refetch();
+      setStep('linked');
     },
     onError: () => setStep('failed'),
   });
+  const choose = () => (hasProfile && !addBank ? undefined : provider!);
 
   if (!app.data) return <Loading title="Your request" error={app.error} />;
   const a = app.data;
@@ -185,7 +192,7 @@ export function ReviewRequestScreen() {
     return (
       <DetailScreen>
         <Working
-          title="Connecting your bank"
+          title={assess.isPending ? 'Submitting for approval' : 'Linking your Credit profile'}
           body="This takes a few seconds. Please keep the app open."
         />
       </DetailScreen>
@@ -196,52 +203,114 @@ export function ReviewRequestScreen() {
       <DetailScreen
         footer={
           <>
-            <Button label="Try again" onPress={() => bank.mutate()} />
-            <Button variant="outline" label="Choose another bank" onPress={() => setStep('bank')} />
+            <Button label="Try again" onPress={() => link.mutate(choose())} />
+            <Button variant="outline" label="Choose another bank" onPress={() => setStep('link')} />
           </>
         }
       >
         <Outcome
           Icon={Landmark}
           tone="danger"
-          title="We couldn't connect"
-          body={bank.error ? errorMessage(bank.error) : 'The bank did not respond.'}
+          title="We couldn't link your Credit profile"
+          body={link.error ? errorMessage(link.error) : 'The bank did not respond.'}
         />
       </DetailScreen>
     );
 
-  if (step === 'bank')
+  if (step === 'linked')
     return (
       <DetailScreen
-        title="Connect your bank"
-        onBack={() => setStep('consent')}
         footer={
-          <Button label="Connect and submit" disabled={!provider} onPress={() => bank.mutate()} />
+          <>
+            <Button
+              label="Submit for approval"
+              loading={assess.isPending}
+              onPress={() => assess.mutate()}
+            />
+            <Button variant="ghost" label="Back" onPress={() => setStep('link')} />
+          </>
         }
       >
-        <StepProgress step={3} of={3} label="Bank account" />
-        <Text variant="heading2">Which bank gets your salary or income?</Text>
-        <Text color="textSecondary">
-          We read 6 months of transactions once to check what you can afford. We never move money.
-        </Text>
+        <Outcome
+          Icon={ShieldCheck}
+          tone="success"
+          title="Credit profile linked"
+          body="Your TrustLayer Credit profile is now linked to this request. We analyse it, then a TrustLayer officer approves the request."
+        />
         {assess.isError && <Banner tone="danger">{errorMessage(assess.error)}</Banner>}
-        {providers.isPending ? (
-          <SkeletonList rows={4} />
-        ) : (
-          <ListGroup>
-            {(providers.data ?? []).map((p) => (
-              <RadioOption
-                key={p.id}
-                title={p.name}
-                detail={p.kind === 'bank' ? 'Bank' : 'Mobile money'}
-                selected={provider === p.id}
-                onPress={() => setProvider(p.id)}
-              />
-            ))}
-          </ListGroup>
-        )}
+        <Banner tone="info">
+          Only this request uses it. You can unlink it any time in Profile.
+        </Banner>
       </DetailScreen>
     );
+
+  if (step === 'link') {
+    const showBanks = !hasProfile || addBank;
+    return (
+      <DetailScreen
+        title="Apply for financing"
+        onBack={() => setStep('consent')}
+        footer={
+          <Button
+            label={showBanks ? 'Connect and link' : 'Link profile and continue'}
+            disabled={showBanks && !provider}
+            onPress={() => link.mutate(choose())}
+          />
+        }
+      >
+        <StepProgress step={3} of={3} label="Credit profile" />
+        <Text variant="heading2">
+          {hasProfile ? 'Link your Credit profile' : 'Set up your Credit profile'}
+        </Text>
+        <Text color="textSecondary">
+          {hasProfile
+            ? 'Healthcare uses your TrustLayer Credit profile to check what you can afford. Linking it is required to apply.'
+            : 'You need a TrustLayer Credit profile to apply. Connect the bank that gets your income and we set it up and link it here. Read-only, we never move money.'}
+        </Text>
+        {sources.isPending ? (
+          <SkeletonList rows={2} />
+        ) : hasProfile ? (
+          <ListGroup>
+            <RadioOption
+              title="TrustLayer Credit profile"
+              detail={`${identity.data?.access === 'full' ? 'Verified' : 'Not verified'} · ${connected.length} ${connected.length === 1 ? 'account' : 'accounts'} connected`}
+              selected={!addBank}
+              onPress={() => setAddBank(false)}
+            />
+            <RadioOption
+              title="Connect another bank"
+              detail="Optional. Adds to your profile"
+              selected={addBank}
+              onPress={() => setAddBank(true)}
+            />
+          </ListGroup>
+        ) : null}
+        {showBanks &&
+          (providers.isPending ? (
+            <SkeletonList rows={4} />
+          ) : (
+            <>
+              {hasProfile && <SectionTitle>Which bank?</SectionTitle>}
+              <ListGroup>
+                {(providers.data ?? []).map((p) => (
+                  <RadioOption
+                    key={p.id}
+                    title={p.name}
+                    detail={p.kind === 'bank' ? 'Bank' : 'Mobile money'}
+                    selected={provider === p.id}
+                    onPress={() => setProvider(p.id)}
+                  />
+                ))}
+              </ListGroup>
+            </>
+          ))}
+        <Text variant="small" color="textMuted">
+          We analyse your profile for this request and send it for approval. Hospitals never see
+          your profile, only the request status.
+        </Text>
+      </DetailScreen>
+    );
+  }
 
   if (step === 'consent')
     return (
@@ -269,6 +338,7 @@ export function ReviewRequestScreen() {
         <Text variant="heading2">What we look at</Text>
         <Points
           items={[
+            'Your TrustLayer Credit profile, linked to this request',
             'Your income and regular spending from your bank',
             'Your verified identity (NIN and BVN)',
             'The bill amount from your hospital',
@@ -285,7 +355,7 @@ export function ReviewRequestScreen() {
         <Checkbox
           checked={agree.read}
           onChange={(v) => setAgree((s) => ({ ...s, read: v }))}
-          label="TrustLayer may read my bank transactions for this request"
+          label="TrustLayer may use my Credit profile and bank transactions for this request"
         />
         <Checkbox
           checked={agree.share}
@@ -301,7 +371,12 @@ export function ReviewRequestScreen() {
       onBack={back}
       footer={
         verified ? (
-          <Button label="Continue" onPress={() => setStep(a.consentGiven ? 'bank' : 'consent')} />
+          <Button
+            label="Continue"
+            onPress={() =>
+              setStep(!a.consentGiven ? 'consent' : a.profileLinked ? 'linked' : 'link')
+            }
+          />
         ) : (
           <Button label="Verify identity" onPress={() => go('/identity')} />
         )
@@ -349,14 +424,36 @@ export function AssessingScreen() {
     return (
       <DetailScreen>
         <Working
-          title="Checking your request"
-          body="We are reading your income and the bill. This usually takes under a minute."
+          title="Analysing your request"
+          body="We read your linked Credit profile for this request only. Then it goes to a TrustLayer officer for approval."
         />
         <View style={{ gap: 12 }}>
-          <StepStatus label="Identity verified" state="done" />
-          <StepStatus label="Bank connected" state="done" />
-          <StepStatus label="Checking what you can afford" state="active" />
-          <StepStatus label="Preparing your offer" state="waiting" />
+          <StepStatus label="Credit profile linked" state="done" />
+          <StepStatus label="Analysing what you can afford" state="active" />
+          <StepStatus label="Approval by TrustLayer" state="waiting" />
+        </View>
+      </DetailScreen>
+    );
+  if (s === 'under_review')
+    return (
+      <DetailScreen
+        footer={
+          <>
+            <Button label="View request" onPress={() => replace(`/health/applications/${id}`)} />
+            <Button variant="ghost" label="Back to home" onPress={() => replace('/health')} />
+          </>
+        }
+      >
+        <Outcome
+          Icon={Clock}
+          tone="info"
+          title="Waiting for approval"
+          body="Your linked Credit profile has been analysed. A TrustLayer officer approves every request, usually within a working day. We will notify you."
+        />
+        <View style={{ gap: 12 }}>
+          <StepStatus label="Credit profile linked" state="done" />
+          <StepStatus label="Affordability analysed" state="done" />
+          <StepStatus label="Approval by TrustLayer" state="active" />
         </View>
       </DetailScreen>
     );
