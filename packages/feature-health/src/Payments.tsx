@@ -411,26 +411,30 @@ export function PaymentsScreen() {
           const p = a.plan!;
           const next = p.instalments.find((i) => i.status !== 'paid');
           return (
-            <HeroCard key={a.id} style={{ gap: 10 }}>
-              <Text
-                variant="small"
-                style={{ color: white(0.75) }}
-              >{`${a.hospital.name} · ${a.reference}`}</Text>
-              <Text variant="heading1" style={{ color: '#fff' }}>
-                {naira(p.outstanding)}
-              </Text>
-              <Text
-                variant="small"
-                style={{ color: white(0.75) }}
-              >{`left of ${naira(p.total)}`}</Text>
-              <ProgressBar value={p.paid / p.total} color="#fff" />
-              {next && (
+            <HeroCard key={a.id} style={{ gap: 20 }}>
+              <View style={{ gap: 6 }}>
                 <Text
                   variant="small"
-                  style={{ color: white(0.9) }}
-                >{`Next: ${naira(next.amount)} on ${shortDate(next.dueDate)}`}</Text>
-              )}
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+                  style={{ color: white(0.75) }}
+                >{`${a.hospital.name} · ${a.reference}`}</Text>
+                <Text variant="heading1" style={{ color: '#fff' }}>
+                  {naira(p.outstanding)}
+                </Text>
+                <Text
+                  variant="small"
+                  style={{ color: white(0.75) }}
+                >{`left of ${naira(p.total)}`}</Text>
+              </View>
+              <View style={{ gap: 10 }}>
+                <ProgressBar value={p.paid / p.total} color="#fff" />
+                {next && (
+                  <Text
+                    variant="small"
+                    style={{ color: white(0.9) }}
+                  >{`Next: ${naira(next.amount)} on ${shortDate(next.dueDate)}`}</Text>
+                )}
+              </View>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <Button
                     variant="light"

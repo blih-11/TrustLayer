@@ -30,3 +30,4 @@ export {
   ConfirmSheet,
 } from './States';
 export { BarChart, Donut, ProgressBar, StackedBar } from './Charts';
+export { TabBarSpaceProvider, useTabBarSpace } from './TabBarSpace';
