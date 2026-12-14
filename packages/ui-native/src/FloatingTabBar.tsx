@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react';
 import { Pressable, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSetTabBarSpace } from './TabBarSpace';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { shadows } from '@trustlayer/tokens';
 import { Text } from './Text';
@@ -21,18 +23,35 @@ type Props = {
 export function FloatingTabBar({ tabs, activeName, onPress }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const setSpace = useSetTabBarSpace();
+  const bottom = Math.max(insets.bottom, 12);
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(insets.bottom, 12) }}
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        paddingHorizontal: 16,
+        paddingBottom: bottom,
+      }}
+      onLayout={(e) => setSpace?.(e.nativeEvent.layout.height)}
     >
+      {/* Content scrolling under the bar fades out instead of showing through it. */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={[`${t.color.backgroundPrimary}00`, t.color.backgroundPrimary]}
+        locations={[0, 0.55]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: -28 }}
+      />
       <View
         style={[
           {
             flexDirection: 'row',
             padding: 6,
             borderRadius: t.radius.full,
-            backgroundColor: t.scheme === 'dark' ? 'rgba(16,28,53,0.92)' : 'rgba(255,255,255,0.92)',
+            backgroundColor: t.scheme === 'dark' ? '#101c35' : '#ffffff',
             borderWidth: 1,
             borderColor: t.color.borderSubtle,
           },
@@ -59,7 +78,12 @@ export function FloatingTabBar({ tabs, activeName, onPress }: Props) {
               }}
             >
               <Icon color={fg} size={22} />
-              <Text variant="caption" style={{ color: fg, letterSpacing: 0 }}>
+              <Text
+                variant="caption"
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.3}
+                style={{ color: fg, letterSpacing: 0 }}
+              >
                 {label}
               </Text>
             </Pressable>
