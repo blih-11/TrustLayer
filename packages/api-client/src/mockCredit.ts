@@ -7,14 +7,21 @@ import type {
   Alert,
   Analysis,
   AskAnswer,
+  AnswerKind,
   DataSource,
   Device,
   Document,
+  FinancialProfile,
+  FinancialProfiles,
+  ManualRecord,
   Period,
   Provider,
   Review,
+  ReviewTransaction,
   Summary,
+  VerifyItem,
 } from '@trustlayer/types';
+import { MAX_LINKED_BANKS } from '@trustlayer/types';
 
 export type CreditState = {
   sources: DataSource[];
@@ -23,6 +30,9 @@ export type CreditState = {
   reviews: Review[];
   alerts: Alert[];
   devices: Device[];
+  profiles: FinancialProfiles;
+  toReview: ReviewTransaction[];
+  records: ManualRecord[];
 };
 
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -81,6 +91,9 @@ export function newCreditState(): CreditState {
     analyses: [],
     reviews: [],
     alerts: [],
+    profiles: { kinds: ['personal'], businessName: null },
+    toReview: [],
+    records: [],
     devices: [
       {
         id: 'dev_this',
@@ -180,7 +193,13 @@ export function demoCreditState(): CreditState {
     },
   ];
   s.documents = demoDocs();
-  s.analyses = [buildAnalysis(s, ago(18 * D), true)];
+  s.profiles = { kinds: ['personal', 'business'], businessName: 'Ada’s Kitchen' };
+  s.toReview = demoReview();
+  s.records = demoRecords();
+  s.analyses = [
+    buildAnalysis(s, ago(18 * D), true),
+    buildAnalysis(s, ago(18 * D), true, 'business'),
+  ];
   s.alerts = [
     {
       id: id('al'),
@@ -256,13 +275,24 @@ export function demoCreditState(): CreditState {
 
 const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
 
-function buildAnalysis(s: CreditState, createdAt: string, completed: boolean): Analysis {
+function buildAnalysis(
+  s: CreditState,
+  createdAt: string,
+  completed: boolean,
+  profile: FinancialProfile = 'personal',
+): Analysis {
   const connected = s.sources.filter((x) => x.status !== 'not_connected');
   const docs = s.documents.filter((d) => d.status === 'added').length;
   const thin = connected.length === 0 || (connected.length === 1 && docs < 3);
   const accounts = connected.length;
-  return {
+  const base: Analysis = {
     id: id('an'),
+    profile,
+    quality: quality(s, profile),
+    strengths: ['Pay arrives every month', 'Saved money in 5 of 6 months'],
+    risksSummary: ['Loan repayments take 43% of income', 'Balance fell below ₦50,000 twice'],
+    toVerify: toVerify(s, profile),
+    confidenceLabel: thin ? 'Low' : 'Medium',
     createdAt,
     status: completed ? 'completed' : 'in_progress',
     outcome: thin ? 'insufficient' : 'steady',
@@ -419,9 +449,419 @@ function buildAnalysis(s: CreditState, createdAt: string, completed: boolean): A
       updated: x.detail,
     })),
   };
+  return profile === 'business' ? businessAnalysis(base) : base;
 }
 
-export function buildSummary(s: CreditState, period: Period): Summary {
+/** The business profile reads the same engine with the business's own money. */
+function businessAnalysis(a: Analysis): Analysis {
+  const sales = [1_420_000, 1_380_000, 1_510_000, 1_580_000, 1_720_000, 1_860_000];
+  const costs = [1_210_000, 1_190_000, 1_260_000, 1_300_000, 1_390_000, 1_450_000];
+  return {
+    ...a,
+    outcome: 'mixed',
+    headline: 'Growing business',
+    summary: 'Sales are rising, but much of it is cash and harder to verify.',
+    confidence: 'low',
+    confidenceLabel: 'Low to medium',
+    strengths: ['Sales grew 18% in 3 months', 'Suppliers paid on time'],
+    risksSummary: ['Much income is cash deposits', 'Sales drop sharply in January'],
+    income: {
+      total: 1_860_000,
+      trend: '+18% in 3 months',
+      label: 'Growing',
+      months: months.map((label, i) => ({ label, amount: sales[i]! })),
+      sources: [
+        { label: 'POS sales', detail: 'Moniepoint · daily', amount: 1_010_000, share: 0.54 },
+        { label: 'Cash deposits', detail: 'Paid in at the bank', amount: 640_000, share: 0.34 },
+        { label: 'Customer transfers', detail: 'Bank', amount: 210_000, share: 0.12 },
+      ],
+    },
+    spending: {
+      ...a.spending,
+      total: 1_450_000,
+      detail: '5 categories · 71% recurring',
+      categories: [
+        { label: 'Suppliers', detail: 'Food stock', amount: 820_000, share: 0.57 },
+        { label: 'Staff', detail: '2 helpers', amount: 240_000, share: 0.17 },
+        { label: 'Stall rent', detail: 'Every month', amount: 150_000, share: 0.1 },
+        { label: 'Gas and fuel', detail: 'Cooking gas', amount: 140_000, share: 0.1 },
+        { label: 'Other', detail: 'Everything else', amount: 100_000, share: 0.06 },
+      ],
+    },
+    cashflow: {
+      ...a.cashflow,
+      net: 410_000,
+      months: months.map((label, i) => ({ label, moneyIn: sales[i]!, moneyOut: costs[i]! })),
+    },
+  };
+}
+
+const money = (n: number) =>
+  `₦${Math.abs(n) >= 1_000_000 ? `${(Math.abs(n) / 1_000_000).toFixed(1).replace(/\.0$/, '')}m` : Math.abs(n).toLocaleString('en-NG')}`;
+
+/** Share of the assessed money that is verified, likely or unknown, from what is left to review. */
+function quality(s: CreditState, profile: FinancialProfile) {
+  const items = (s.toReview ?? []).filter((x) => x.profile === profile);
+  const likely =
+    items.filter((x) => x.status === 'likely').length * (profile === 'business' ? 12 : 7);
+  const unknown =
+    items.filter((x) => x.status === 'unknown').length * (profile === 'business' ? 5 : 4);
+  return { verified: 100 - likely - unknown, likely, unknown };
+}
+
+function toVerify(s: CreditState, profile: FinancialProfile): VerifyItem[] {
+  const items = (s.toReview ?? []).filter((x) => x.profile === profile);
+  const unknown = items.filter((x) => x.status === 'unknown');
+  const out: VerifyItem[] = [];
+  if (unknown.length)
+    out.push({
+      id: 'vf_unknown',
+      group: 'verify',
+      title: `${money(unknown.reduce((t, x) => t + x.amount, 0))} we cannot explain`,
+      body: `${unknown.length} ${unknown.length === 1 ? 'payment' : 'payments'}. Until you tell us what they were, they are left out of income.`,
+      status: 'unknown',
+      confidence: null,
+      action: 'answer',
+      actionLabel: `Answer ${unknown.length} ${unknown.length === 1 ? 'question' : 'questions'}`,
+      transactionId: null,
+    });
+  for (const x of items.filter((i) => i.status === 'likely'))
+    out.push({
+      id: `vf_${x.id}`,
+      group: 'verify',
+      title: `${x.counterparty} · ${money(x.amount)}`,
+      body: `We think this is ${x.guess!.label.toLowerCase()}. Confirm it so it counts correctly.`,
+      status: 'likely',
+      confidence: x.guess!.confidence,
+      action: 'confirm',
+      actionLabel: 'Confirm',
+      transactionId: x.id,
+    });
+  out.push(
+    {
+      id: 'vf_history',
+      group: 'missing',
+      title: 'No statements before June',
+      body: 'Six more months of history would make your income pattern clearer.',
+      status: 'missing',
+      confidence: null,
+      action: 'upload',
+      actionLabel: 'Add older statements',
+      transactionId: null,
+    },
+    {
+      id: 'vf_commitments',
+      group: 'missing',
+      title: 'No rent or loan records',
+      body: 'If you pay rent or a loan, add it so your commitments are complete.',
+      status: 'missing',
+      confidence: null,
+      action: 'record',
+      actionLabel: 'Add a record',
+      transactionId: null,
+    },
+  );
+  return out;
+}
+
+const tx = (
+  t: Omit<ReviewTransaction, 'answer' | 'effect' | 'canSee' | 'cannotTell'> &
+    Partial<Pick<ReviewTransaction, 'canSee' | 'cannotTell' | 'answer' | 'effect'>>,
+): ReviewTransaction => ({
+  canSee:
+    t.direction === 'in'
+      ? 'Money came in from a person, not a business. It is the first payment from this sender.'
+      : 'Money left your account for another account.',
+  cannotTell:
+    t.direction === 'in'
+      ? 'Whether it is pay, a gift, a loan or your own money. So we have not counted it as income.'
+      : 'Whether it is spending or a move to your own account. So we have not counted it yet.',
+  answer: null,
+  effect: null,
+  ...t,
+});
+
+function demoReview(): ReviewTransaction[] {
+  return [
+    tx({
+      id: 'tx_tunde',
+      profile: 'personal',
+      direction: 'in',
+      amount: 500_000,
+      counterparty: 'Tunde Adeyemi',
+      account: 'Sample Bank A · Savings',
+      date: '2026-12-12T16:12:00Z',
+      status: 'unknown',
+      guess: null,
+    }),
+    tx({
+      id: 'tx_cash',
+      profile: 'personal',
+      direction: 'in',
+      amount: 150_000,
+      counterparty: 'Cash deposit',
+      account: 'Sample Bank A · Savings',
+      date: '2026-12-09T10:02:00Z',
+      status: 'unknown',
+      guess: null,
+      canSee: 'Cash was paid into your account at a branch.',
+    }),
+    tx({
+      id: 'tx_opay',
+      profile: 'personal',
+      direction: 'out',
+      amount: 200_000,
+      counterparty: 'Opay •••• 5521',
+      account: 'Sample Bank A · Savings',
+      date: '2026-12-10T09:40:00Z',
+      status: 'likely',
+      guess: {
+        kind: 'own_account',
+        label: 'A move to another account in your name',
+        confidence: 72,
+        reasons: [
+          'The name on the Opay account matches yours',
+          '₦180,000 came back from it two days later',
+          'You have sent money there 4 times this year',
+        ],
+      },
+    }),
+    tx({
+      id: 'tx_pos',
+      profile: 'personal',
+      direction: 'in',
+      amount: 85_000,
+      counterparty: 'POS settlement',
+      account: 'Sample Bank A · Savings',
+      date: '2026-12-08T18:20:00Z',
+      status: 'likely',
+      guess: {
+        kind: 'sale',
+        label: 'A business sale',
+        confidence: 88,
+        reasons: ['It comes from a card terminal', 'Similar amounts arrive most evenings'],
+      },
+    }),
+    tx({
+      id: 'tx_salary',
+      profile: 'personal',
+      direction: 'in',
+      amount: 720_000,
+      counterparty: 'Brightwave Ltd',
+      account: 'Sample Bank A · Savings',
+      date: '2026-11-25T08:00:00Z',
+      status: 'verified',
+      guess: null,
+      answer: 'salary',
+      effect: 'Pay for work. Counted as income.',
+    }),
+    tx({
+      id: 'tx_refund',
+      profile: 'personal',
+      direction: 'in',
+      amount: 40_000,
+      counterparty: 'Chika (refund)',
+      account: 'Sample Bank A · Savings',
+      date: '2026-11-20T12:00:00Z',
+      status: 'verified',
+      guess: null,
+      answer: 'other',
+      effect: 'A refund. Not counted as income.',
+    }),
+    ...[1, 2, 3, 4, 5].map((n) =>
+      tx({
+        id: `tx_biz_cash_${n}`,
+        profile: 'business',
+        direction: 'in',
+        amount: [120_000, 95_000, 140_000, 80_000, 110_000][n - 1]!,
+        counterparty: 'Cash deposit',
+        account: 'Moniepoint · Business',
+        date: `2026-12-${String(15 - n * 2).padStart(2, '0')}T17:00:00Z`,
+        status: 'unknown',
+        guess: null,
+        canSee: 'Cash was paid into the business account.',
+        cannotTell: 'Whether it is sales, a loan or your own money. So it is not counted as sales.',
+      }),
+    ),
+    tx({
+      id: 'tx_biz_pos',
+      profile: 'business',
+      direction: 'in',
+      amount: 1_100_000,
+      counterparty: 'POS income',
+      account: 'Moniepoint · Business',
+      date: '2026-12-14T20:00:00Z',
+      status: 'likely',
+      guess: {
+        kind: 'sale',
+        label: 'Business sales',
+        confidence: 64,
+        reasons: ['It comes from card terminals', 'It arrives on trading days'],
+      },
+    }),
+    tx({
+      id: 'tx_biz_supplier',
+      profile: 'business',
+      direction: 'out',
+      amount: 260_000,
+      counterparty: 'Mama Ngozi Foods',
+      account: 'Moniepoint · Business',
+      date: '2026-12-11T07:30:00Z',
+      status: 'likely',
+      guess: {
+        kind: 'other',
+        label: 'A supplier payment',
+        confidence: 81,
+        reasons: ['You pay this name every week', 'Amounts follow your sales'],
+      },
+    }),
+  ];
+}
+
+function demoRecords(): ManualRecord[] {
+  return [
+    {
+      id: 'rec_1',
+      kind: 'money_in',
+      amount: 38_000,
+      note: 'Cash sales at the stall',
+      date: '2026-12-14',
+      profile: 'business',
+      hasProof: true,
+    },
+    {
+      id: 'rec_2',
+      kind: 'money_out',
+      amount: 12_500,
+      note: 'Gas refill',
+      date: '2026-12-13',
+      profile: 'business',
+      hasProof: false,
+    },
+    {
+      id: 'rec_3',
+      kind: 'owed_to_me',
+      amount: 20_000,
+      note: 'Mama Ngozi owes me',
+      date: '2026-12-10',
+      profile: 'business',
+      hasProof: false,
+    },
+    {
+      id: 'rec_4',
+      kind: 'money_out',
+      amount: 45_000,
+      note: 'School fees',
+      date: '2026-12-06',
+      profile: 'personal',
+      hasProof: true,
+    },
+  ];
+}
+
+const effectFor = (kind: AnswerKind, direction: 'in' | 'out'): string =>
+  ({
+    sale: 'Business sale. Added to business income.',
+    salary: 'Pay for work. Counted as income.',
+    gift: 'Family support. Not counted as income.',
+    loan: 'A loan. Counted as money you owe, not income.',
+    own_account:
+      direction === 'in'
+        ? 'Your own money. Not counted as income.'
+        : 'Your own account. Not counted as spending.',
+    other: 'Kept out of income until we know more.',
+  })[kind];
+
+/** T2: the user says what a payment was for. */
+export function answerTransaction(
+  s: CreditState,
+  txId: string,
+  kind: AnswerKind,
+  applyToSender: boolean,
+): ReviewTransaction | null {
+  const t = s.toReview.find((x) => x.id === txId);
+  if (!t) return null;
+  const targets = applyToSender
+    ? s.toReview.filter((x) => x.counterparty === t.counterparty && x.status !== 'verified')
+    : [t];
+  for (const x of targets.includes(t) ? targets : [...targets, t])
+    Object.assign(x, { status: 'verified', answer: kind, effect: effectFor(kind, x.direction) });
+  return t;
+}
+
+/** T3: the user confirms or rejects our guess. Rejected guesses become unknown. */
+export function confirmTransaction(
+  s: CreditState,
+  txId: string,
+  correct: boolean,
+): ReviewTransaction | null {
+  const t = s.toReview.find((x) => x.id === txId);
+  if (!t || !t.guess) return null;
+  if (correct)
+    Object.assign(t, {
+      status: 'verified',
+      answer: t.guess.kind,
+      effect: effectFor(t.guess.kind, t.direction),
+    });
+  else Object.assign(t, { status: 'unknown' });
+  return t;
+}
+
+/** Highlights for Home, per profile. */
+function highlights(profile: FinancialProfile): Summary['highlights'] {
+  return profile === 'business'
+    ? [
+        { label: 'Sales', value: '+18%', note: 'in 3 months', tone: 'good', topic: 'income' },
+        {
+          label: 'Cash share',
+          value: '46%',
+          note: 'harder to verify',
+          tone: 'watch',
+          topic: 'consistency',
+        },
+        {
+          label: 'Suppliers',
+          value: 'On time',
+          note: 'last 6 months',
+          tone: 'good',
+          topic: 'obligations',
+        },
+      ]
+    : [
+        { label: 'Income', value: 'Steady', note: 'Every month', tone: 'good', topic: 'income' },
+        { label: 'Spending', value: '−8%', note: 'vs October', tone: 'good', topic: 'spending' },
+        {
+          label: 'Commitments',
+          value: '43%',
+          note: 'of income',
+          tone: 'watch',
+          topic: 'obligations',
+        },
+      ];
+}
+
+export function canLinkBank(s: CreditState) {
+  return (
+    s.sources.filter((x) => x.kind === 'bank' && x.status !== 'not_connected').length <
+    MAX_LINKED_BANKS
+  );
+}
+
+export function buildSummary(
+  s: CreditState,
+  period: Period,
+  profile: FinancialProfile = 'personal',
+): Summary {
+  const pending = (s.toReview ?? []).filter(
+    (x) => x.profile === profile && x.status !== 'verified',
+  );
+  const extra = {
+    profile,
+    profileLabel:
+      profile === 'business' ? (s.profiles?.businessName ?? 'Your business') : 'Personal',
+    highlights: highlights(profile),
+    toReview: { count: pending.length, amount: pending.reduce((t, x) => t + x.amount, 0) },
+  };
   const hasData =
     s.sources.some((x) => x.status !== 'not_connected') ||
     s.documents.some((d) => d.status === 'added');
@@ -429,6 +869,8 @@ export function buildSummary(s: CreditState, period: Period): Summary {
   if (!hasData)
     return {
       period,
+      ...extra,
+      highlights: [],
       monthLabel: 'November 2026',
       net: 0,
       moneyIn: 0,
@@ -439,12 +881,13 @@ export function buildSummary(s: CreditState, period: Period): Summary {
       activity: [],
       updatedAt: new Date().toISOString(),
     };
-  const a = buildAnalysis(s, new Date().toISOString(), true);
+  const a = buildAnalysis(s, new Date().toISOString(), true, profile);
   const m = a.cashflow.months.slice(-Math.max(k, 6));
   const inSum = a.cashflow.months.slice(-k).reduce((t, x) => t + x.moneyIn, 0);
   const outSum = a.cashflow.months.slice(-k).reduce((t, x) => t + x.moneyOut, 0);
   return {
     period,
+    ...extra,
     monthLabel: k === 1 ? 'November 2026' : `Last ${k} months`,
     net: inSum - outSum,
     moneyIn: inSum,
@@ -535,8 +978,14 @@ export function readDocuments(
 export function connectProvider(s: CreditState, p: Provider): DataSource | null {
   if (p.name === 'Sample Bank C') return null;
   const kind = p.kind === 'bank' ? 'bank' : 'mobile_money';
-  const src = s.sources.find((x) => x.kind === kind)!;
+  // Each bank is its own source (up to MAX_LINKED_BANKS); reuse an empty slot first.
+  let src = s.sources.find((x) => x.kind === kind && x.status === 'not_connected');
+  if (!src) {
+    src = { ...s.sources.find((x) => x.kind === kind)!, id: id('src') };
+    s.sources.push(src);
+  }
   Object.assign(src, {
+    title: kind === 'bank' ? p.name : src.title,
     provider: p.name,
     status: 'fresh',
     detail: 'Refreshed just now',

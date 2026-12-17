@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Contact, TokenPair } from '@trustlayer/types';
 import { secureStorage } from './storage';
+import { useProfilePhoto } from './photo';
 
 const KEY = 'trustlayer.session.v1';
 
@@ -111,5 +112,6 @@ export const useSession = create<SessionState>((set, get) => ({
       biometrics: false,
     });
     await secureStorage.remove(KEY);
+    await useProfilePhoto.getState().setUri(null);
   },
 }));

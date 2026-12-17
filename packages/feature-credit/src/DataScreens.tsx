@@ -6,6 +6,7 @@ import {
   FileText,
   Link2,
   Lock,
+  PencilLine,
   Plus,
   RefreshCw,
   Search,
@@ -13,7 +14,7 @@ import {
   ShieldCheck,
   Upload,
 } from 'lucide-react-native';
-import type { DataSource, Provider } from '@trustlayer/types';
+import { MAX_LINKED_BANKS, type DataSource, type Provider } from '@trustlayer/types';
 import {
   api,
   ApiRequestError,
@@ -49,7 +50,7 @@ import {
   useTheme,
   Working,
 } from '@trustlayer/ui-native';
-import { useAlerts, useDocuments, useSources, keys } from './hooks';
+import { useAlerts, useDocuments, useRecords, useSources, keys } from './hooks';
 import { providerIcon, sourceIcon, statusPill } from './shared';
 
 const back = () => router.back();
@@ -59,6 +60,7 @@ export function DataScreen() {
   const t = useTheme();
   const sources = useSources();
   const docs = useDocuments();
+  const records = useRecords();
   const alerts = useAlerts();
   const connected = sources.data?.filter((s) => s.status !== 'not_connected') ?? [];
   const none = sources.data && connected.length === 0 && (docs.data?.length ?? 0) === 0;
@@ -67,7 +69,7 @@ export function DataScreen() {
     <Screen>
       <TabHeader
         title="Data"
-        subtitle="Accounts and documents"
+        subtitle="Banks, statements and your own records"
         actions={
           <>
             <IconButton
@@ -108,6 +110,18 @@ export function DataScreen() {
                 >{`${docs.data?.length ?? 0} documents added`}</Text>
               </View>
               <Pill label="Read by AI" tone="info" />
+            </Card>
+          </Pressable>
+          <Pressable onPress={() => router.push('/credit/records')} accessibilityRole="button">
+            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <IconCircle Icon={PencilLine} />
+              <View style={{ flex: 1 }}>
+                <Text weight="600">Your own records</Text>
+                <Text variant="small" color="textMuted">
+                  {`${records.data?.length ?? 0} records added by you`}
+                </Text>
+              </View>
+              <Pill label="Self-reported" tone="neutral" />
             </Card>
           </Pressable>
           <Banner tone="info">
@@ -178,10 +192,17 @@ export function AddDataScreen() {
     },
     {
       Icon: Upload,
-      title: 'Upload bank statements',
-      body: 'PDF statements from your bank, if you cannot connect.',
+      title: 'Upload statements and spreadsheets',
+      body: 'PDF statements, CSV files or Excel workbooks, if you cannot connect.',
       tag: null,
       to: '/credit/upload?type=bank_statement',
+    },
+    {
+      Icon: PencilLine,
+      title: 'Add records yourself',
+      body: 'Mostly cash? Log sales, expenses and money people owe you.',
+      tag: 'Added by you',
+      to: '/credit/records',
     },
   ];
   return (
@@ -536,13 +557,52 @@ export function SourceDetailScreen() {
 
 /** CS1 Connected accounts (from Profile) */
 export function ConnectedAccountsScreen() {
+  const t = useTheme();
   const sources = useSources();
+  const banks = (sources.data ?? []).filter(
+    (s) => s.kind === 'bank' && s.status !== 'not_connected',
+  );
+  const full = banks.length >= MAX_LINKED_BANKS;
   return (
     <DetailScreen
       title="Connected accounts"
       onBack={back}
-      footer={<Button label="Connect an account" onPress={() => router.push('/credit/connect')} />}
+      footer={
+        full ? (
+          <Button
+            label="Upload a statement instead"
+            onPress={() => router.push('/credit/upload?type=bank_statement')}
+          />
+        ) : (
+          <Button label="Link a bank account" onPress={() => router.push('/credit/connect')} />
+        )
+      }
     >
+      <Card style={{ gap: 10 }}>
+        <View
+          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+        >
+          <Text variant="bodyLarge" weight="600">
+            Bank accounts
+          </Text>
+          <Text variant="identifier" color="brandAccent">
+            {banks.length} of {MAX_LINKED_BANKS} linked
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 4 }}>
+          {Array.from({ length: MAX_LINKED_BANKS }, (_, i) => (
+            <View
+              key={i}
+              style={{
+                flex: 1,
+                height: 6,
+                borderRadius: 3,
+                backgroundColor: i < banks.length ? t.color.chart1 : t.color.borderSubtle,
+              }}
+            />
+          ))}
+        </View>
+      </Card>
       {sources.isPending ? (
         <SkeletonList rows={3} />
       ) : (
@@ -553,7 +613,12 @@ export function ConnectedAccountsScreen() {
               left={<IconCircle Icon={sourceIcon[s.kind]} size={36} />}
               title={s.provider ?? s.title}
               detail={s.status === 'not_connected' ? 'Not connected' : `${s.title} · ${s.detail}`}
-              right={<Pill label={statusPill[s.status].label} tone={statusPill[s.status].tone} />}
+              right={
+                <Pill
+                  label={s.status === 'reconnect' ? 'Reconnect' : statusPill[s.status].label}
+                  tone={statusPill[s.status].tone}
+                />
+              }
               onPress={() =>
                 s.status === 'not_connected'
                   ? router.push('/credit/connect')
@@ -563,11 +628,16 @@ export function ConnectedAccountsScreen() {
           ))}
         </ListGroup>
       )}
+      {full && (
+        <Banner tone="warning">
+          You can link up to 5 banks. Remove one to add another. Statements, spreadsheets and your
+          own records have no limit.
+        </Banner>
+      )}
       <Text variant="small" color="textMuted">
-        Connections are read-only. TrustLayer can never move money from them.
+        Connections are read-only. TrustLayer can never move money from them. Your BVN never opens
+        an account for us: each bank asks for your permission.
       </Text>
     </DetailScreen>
   );
 }
-
-export const isNotFound = (e: unknown) => e instanceof ApiRequestError && e.status === 404;

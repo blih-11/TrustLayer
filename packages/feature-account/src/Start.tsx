@@ -1,7 +1,7 @@
-import { View } from 'react-native';
+import { Image, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Building2, Eye, PencilLine, ToggleRight } from 'lucide-react-native';
-import { Illustration, useAuthFlow } from '@trustlayer/mobile-core';
+import { art, artBackground, Illustration, useAuthFlow } from '@trustlayer/mobile-core';
 import { AuthScaffold, Button, Card, IconCircle, Logo, Text } from '@trustlayer/ui-native';
 
 const points = [
@@ -24,6 +24,8 @@ const points = [
 
 /** I1 Welcome (Credit) */
 export function CreditWelcomeScreen() {
+  const { width } = useWindowDimensions();
+  const artWidth = Math.min(width, 560) - 48;
   return (
     <AuthScaffold
       footer={
@@ -48,8 +50,18 @@ export function CreditWelcomeScreen() {
       }
     >
       <Logo />
-      <Illustration name="welcome" />
-      <Text variant="heading2">Build a financial identity you control</Text>
+      <Image
+        source={art.welcome}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
+        style={{
+          width: artWidth,
+          height: (artWidth * 274) / 342,
+          borderRadius: 24,
+          backgroundColor: artBackground,
+        }}
+      />
+      <Text variant="heading2">Your financial identity, built from real activity</Text>
       <View style={{ gap: 14 }}>
         {points.map(({ Icon, title, body }) => (
           <View key={title} style={{ flexDirection: 'row', gap: 12 }}>

@@ -115,7 +115,7 @@ export function IdentityWhyScreen() {
       <Checkbox
         checked={agreed}
         onChange={setAgreed}
-        label="I agree to Trustlayer checking my NIN and BVN with the official verification services, only to confirm who I am."
+        label="I agree to Trustlayer checking my NIN and BVN with the official verification services, only to confirm who I am. This does not give Trustlayer access to any bank account."
       />
     </AuthScaffold>
   );
@@ -264,7 +264,7 @@ export function BvnScreen() {
       headerTitle={header}
       step={{ step: 3, of: 4, label: 'BVN' }}
       title="Enter your BVN"
-      subtitle="Your Bank Verification Number has 11 digits. We will send a code to the phone linked to it."
+      subtitle="Your Bank Verification Number has 11 digits. We use it only to confirm who you are, never to open or read your bank accounts. We will send a code to the phone linked to it."
       footer={
         <Button
           label="Verify BVN"
@@ -350,7 +350,8 @@ export function IdentityVerifiedScreen() {
           Full access unlocked
         </Text>
         <Text color="textSecondary" style={{ textAlign: 'center' }}>
-          Your NIN and BVN are verified.
+          Your NIN and BVN are verified. Bank accounts are only connected when you link each one
+          yourself.
         </Text>
       </View>
       <ListGroup>

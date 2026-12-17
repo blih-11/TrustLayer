@@ -6,6 +6,7 @@ import {
   relativeTime,
   shortDate,
   SpaceSwitchCard,
+  useProfilePhoto,
   useSession,
 } from '@trustlayer/mobile-core';
 import { IdentityBanner } from '@trustlayer/feature-account';
@@ -37,6 +38,7 @@ const white = (o: number) => `rgba(255,255,255,${o})`;
 export function HealthHomeScreen({ onOpenCredit }: { onOpenCredit: () => void }) {
   const t = useTheme();
   const firstName = useSession((s) => s.firstName);
+  const photo = useProfilePhoto((s) => s.uri);
   const { apps, actionable, inFlight, active, overdue } = useHomeState();
   const notices = useNotices();
   const payments = usePayments();
@@ -62,7 +64,7 @@ export function HealthHomeScreen({ onOpenCredit }: { onOpenCredit: () => void })
     <View style={{ flex: 1 }}>
       <Screen>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Avatar name={firstName ?? 'T L'} />
+          <Avatar name={firstName ?? 'T L'} source={photo ? { uri: photo } : null} />
           <View style={{ flex: 1 }}>
             <Text variant="small" color="textMuted">
               {greeting()}

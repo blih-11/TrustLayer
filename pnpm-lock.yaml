@@ -504,9 +504,15 @@ importers:
       '@trustlayer/ui-native':
         specifier: workspace:*
         version: link:../ui-native
+      expo-document-picker:
+        specifier: '*'
+        version: 58.0.5(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.18)(@typescript/typescript6@6.0.2)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-router@58.0.34)(expo@58.1.1)
       expo-haptics:
         specifier: '*'
         version: 58.0.8(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.18)(@typescript/typescript6@6.0.2)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-router@58.0.34)(expo@58.1.1)
+      expo-image-picker:
+        specifier: '*'
+        version: 58.0.10(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.18)(@typescript/typescript6@6.0.2)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-router@58.0.34)(expo@58.1.1)
       expo-notifications:
         specifier: '*'
         version: 58.1.11(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.18)(@typescript/typescript6@6.0.2)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-router@58.0.34)(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)

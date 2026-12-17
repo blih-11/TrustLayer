@@ -1,39 +1,40 @@
-import { useState } from 'react';
+import type { ComponentType } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowDown, ArrowUp, BarChart3, Bell, Sparkles } from 'lucide-react-native';
-import type { Period } from '@trustlayer/types';
 import {
-  naira,
-  relativeTime,
-  signedNaira,
-  SpaceSwitchCard,
-  useSession,
-} from '@trustlayer/mobile-core';
+  ArrowUp,
+  Bell,
+  ChevronRight,
+  Gauge,
+  HeartPulse,
+  Plus,
+  Sparkles,
+} from 'lucide-react-native';
+import type { FinancialProfile } from '@trustlayer/types';
+import { naira, signedNaira, useProfilePhoto, useSession } from '@trustlayer/mobile-core';
 import { IdentityBanner, useIdentity } from '@trustlayer/feature-account';
 import {
   Avatar,
   Banner,
-  BarChart,
   Button,
   Card,
   HeroCard,
   IconButton,
-  IconCircle,
-  ListGroup,
-  Pill,
-  ProgressBar,
-  Row,
+  ProfileSwitch,
   Screen,
-  SectionTitle,
-  Segmented,
   Skeleton,
-  StackedBar,
   Text,
   useTheme,
 } from '@trustlayer/ui-native';
-import { chartColors, Dot } from './shared';
-import { useAlerts, useLatestAnalysis, useSources, useSummary } from './hooks';
+import {
+  useAlerts,
+  useFinancialProfiles,
+  useLatestAnalysis,
+  useProfileView,
+  useSources,
+  useSummary,
+} from './hooks';
+import { NeedsAnswerRow } from './Understand';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -86,27 +87,47 @@ export function AskField({
   );
 }
 
-/** C1 Home · C1-a new user · C1-b data issue · C1-c loading · C1-d basic access */
+/**
+ * C1 Home · C1-e business profile · C1-a new user · C1-b data issue · C1-c loading · C1-d basic access.
+ * Minimal by design: money first, one row that needs attention, three tiles, then the assessment.
+ */
 export function CreditHomeScreen({ onOpenHealth }: { onOpenHealth: () => void }) {
   const t = useTheme();
   const firstName = useSession((s) => s.firstName);
-  const [period, setPeriod] = useState<Period>('1M');
-  const summary = useSummary(period);
+  const photo = useProfilePhoto((s) => s.uri);
+  const { profile, setProfile } = useProfileView();
+  const profiles = useFinancialProfiles();
+  const hasBusiness = profiles.data?.kinds.includes('business') ?? false;
+  const view: FinancialProfile = hasBusiness ? profile : 'personal';
+  const summary = useSummary('1M', view);
   const sources = useSources();
-  const analysis = useLatestAnalysis();
+  const analysis = useLatestAnalysis(view);
   const alerts = useAlerts();
   const identity = useIdentity();
   const s = summary.data;
-  const colors = chartColors(t);
   const issue = sources.data?.find((x) => x.status === 'reconnect');
   const unread = alerts.data?.some((a) => a.unread);
   const isNew = s && s.months.length === 0;
   const locked = identity.data && identity.data.access !== 'full';
+  const business = view === 'business';
+
+  const openAssessment = () =>
+    locked
+      ? router.push('/identity')
+      : analysis.data
+        ? router.push({ pathname: '/credit/result/[id]', params: { id: analysis.data.id } })
+        : router.push('/credit/analyse');
 
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Avatar name={firstName ?? 'T L'} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open profile"
+          onPress={() => router.push('/credit/profile')}
+        >
+          <Avatar name={firstName ?? 'T L'} source={photo ? { uri: photo } : null} size={48} />
+        </Pressable>
         <View style={{ flex: 1 }}>
           <Text variant="small" color="textMuted">
             {greeting()}
@@ -120,6 +141,17 @@ export function CreditHomeScreen({ onOpenHealth }: { onOpenHealth: () => void })
           onPress={() => router.push('/credit/alerts')}
         />
       </View>
+
+      {hasBusiness && (
+        <ProfileSwitch
+          options={[
+            { value: 'personal', label: 'Personal' },
+            { value: 'business', label: 'Business' },
+          ]}
+          value={view}
+          onChange={setProfile}
+        />
+      )}
 
       <IdentityBanner />
       {summary.isError && (
@@ -146,252 +178,242 @@ export function CreditHomeScreen({ onOpenHealth }: { onOpenHealth: () => void })
         </Banner>
       )}
 
-      {!isNew && (
-        <Segmented
-          options={[
-            { value: '1M', label: '1M' },
-            { value: '3M', label: '3M' },
-            { value: '6M', label: '6M' },
-          ]}
-          value={period}
-          onChange={setPeriod}
-        />
-      )}
-      <AskField space="credit" placeholder="Ask about your income or results" />
-
       {summary.isPending ? (
         <Card style={{ gap: 12 }}>
           <Skeleton width="40%" />
           <Skeleton height={40} width="70%" />
-          <Skeleton height={80} />
+          <Skeleton height={40} />
         </Card>
       ) : isNew ? (
         <HeroCard>
           <Text variant="caption" uppercase style={{ color: 'rgba(255,255,255,0.8)' }}>
-            Your summary
+            Your money
           </Text>
           <Text variant="heading2" style={{ color: '#fff', marginTop: 6 }}>
-            Add your first data
+            Add your first records
           </Text>
           <Text
             variant="small"
             style={{ color: 'rgba(255,255,255,0.85)', marginTop: 6, marginBottom: 14 }}
           >
-            Connect an account or upload invoices and receipts. We turn them into a summary of where
-            your money comes from and where it goes.
+            Link a bank, upload statements or add your own records. We turn them into a clear
+            picture of how money comes in and goes out.
           </Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button
-              variant="secondary"
-              fullWidth={false}
-              label="Connect an account"
-              onPress={() => router.push('/credit/connect')}
-            />
-            <Button
-              variant="outline"
-              fullWidth={false}
-              label="Upload invoices"
-              onPress={() => router.push('/credit/upload')}
-            />
-          </View>
+          <Button
+            variant="secondary"
+            fullWidth={false}
+            label="Add data"
+            onPress={() => router.push('/credit/add-data')}
+          />
         </HeroCard>
       ) : s ? (
-        <HeroCard>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text variant="caption" uppercase style={{ color: 'rgba(255,255,255,0.75)' }}>
-              {s.monthLabel}
-            </Text>
-            <Text variant="caption" style={{ color: 'rgba(255,255,255,0.75)', letterSpacing: 0 }}>
-              {`Updated ${relativeTime(s.updatedAt).toLowerCase()}`}
-            </Text>
-          </View>
-          <Text variant="small" style={{ color: 'rgba(255,255,255,0.8)', marginTop: 10 }}>
-            Net this {period === '1M' ? 'month' : 'period'}
+        <HeroCard style={{ gap: 6 }}>
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              width: 220,
+              height: 220,
+              borderRadius: 110,
+              right: -60,
+              top: -90,
+              backgroundColor: 'rgba(255,255,255,0.08)',
+            }}
+          />
+          <Text variant="small" style={{ color: 'rgba(255,255,255,0.8)' }}>
+            {`${s.profileLabel} · ${s.monthLabel.split(' ')[0]}`}
           </Text>
           <Text variant="display" style={{ color: '#fff' }}>
             {signedNaira(s.net)}
           </Text>
+          <Text variant="small" style={{ color: 'rgba(255,255,255,0.85)' }}>
+            {business
+              ? 'Sales minus running costs'
+              : s.net >= 0
+                ? 'More came in than went out'
+                : 'More went out than came in'}
+          </Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
             {[
-              { Icon: ArrowDown, label: 'Money in', v: s.moneyIn },
-              { Icon: ArrowUp, label: 'Money out', v: s.moneyOut },
-            ].map(({ Icon, label, v }) => (
+              { label: business ? 'Sales' : 'In', v: s.moneyIn },
+              { label: business ? 'Costs' : 'Out', v: s.moneyOut },
+            ].map(({ label, v }) => (
               <View
                 key={label}
                 style={{
-                  flex: 1,
-                  padding: 10,
-                  borderRadius: 14,
-                  backgroundColor: 'rgba(255,255,255,0.12)',
+                  flexDirection: 'row',
+                  gap: 6,
+                  alignItems: 'center',
+                  paddingVertical: 6,
+                  paddingHorizontal: 10,
+                  borderRadius: 20,
+                  backgroundColor: 'rgba(255,255,255,0.16)',
                 }}
               >
-                <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
-                  <Icon color="rgba(255,255,255,0.8)" size={12} />
-                  <Text
-                    variant="caption"
-                    style={{ color: 'rgba(255,255,255,0.8)', letterSpacing: 0 }}
-                  >
-                    {label}
-                  </Text>
-                </View>
-                <Text variant="figure" style={{ color: '#fff' }}>
+                <Text
+                  variant="caption"
+                  style={{ color: 'rgba(255,255,255,0.85)', letterSpacing: 0 }}
+                >
+                  {label}
+                </Text>
+                <Text variant="identifier" style={{ color: '#fff' }}>
                   {naira(v)}
                 </Text>
               </View>
             ))}
           </View>
-          <View style={{ marginTop: 14 }}>
-            <BarChart
-              height={56}
-              colors={['rgba(255,255,255,0.85)', 'rgba(255,255,255,0.35)']}
-              data={s.months.map((m) => ({ label: m.label, values: [m.moneyIn, m.moneyOut] }))}
-            />
-          </View>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() =>
+              router.push({ pathname: '/credit/breakdown/[topic]', params: { topic: 'cashflow' } })
+            }
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}
+          >
+            <Text variant="small" weight="600" style={{ color: '#fff' }}>
+              See where it went
+            </Text>
+            <ChevronRight color="#fff" size={14} />
+          </Pressable>
         </HeroCard>
       ) : null}
 
-      {s && !isNew && (
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <QuickAction Icon={Plus} label="Add data" onPress={() => router.push('/credit/add-data')} />
+        <QuickAction
+          Icon={Sparkles}
+          label="Ask"
+          onPress={() => router.push({ pathname: '/ask', params: { space: 'credit' } })}
+        />
+        <QuickAction Icon={Gauge} label="Assessment" onPress={openAssessment} />
+        <QuickAction Icon={HeartPulse} label="Healthcare" onPress={onOpenHealth} />
+      </View>
+
+      {s && !isNew && <NeedsAnswerRow profile={view} />}
+
+      {s && !isNew && s.highlights.length > 0 && (
         <>
-          <SectionTitle
-            action="See all"
-            onAction={() =>
-              router.push({ pathname: '/credit/breakdown/[topic]', params: { topic: 'income' } })
-            }
-          >
-            Where your money came in
-          </SectionTitle>
-          <Card style={{ gap: 12 }}>
-            <StackedBar
-              parts={s.incomeSources.map((l, i) => ({
-                value: l.amount,
-                color: colors[i % colors.length]!,
-              }))}
-            />
-            {s.incomeSources.slice(0, 3).map((l, i) => (
-              <View key={l.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Dot color={colors[i % colors.length]!} />
-                <View style={{ flex: 1 }}>
-                  <Text weight="600">{l.label}</Text>
-                  <Text variant="small" color="textMuted">
-                    {l.detail}
+          <Text variant="heading4">This month</Text>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {s.highlights.map((h) => (
+              <Pressable
+                key={h.label}
+                accessibilityRole="button"
+                style={{ flex: 1 }}
+                onPress={() =>
+                  h.topic &&
+                  router.push({ pathname: '/credit/breakdown/[topic]', params: { topic: h.topic } })
+                }
+              >
+                <Card style={{ padding: 14, gap: 6 }}>
+                  <Text variant="caption" color="textMuted" style={{ letterSpacing: 0 }}>
+                    {h.label}
                   </Text>
-                </View>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text variant="figure">{naira(l.amount)}</Text>
-                  <Text variant="small" color="textMuted">{`${Math.round(l.share * 100)}%`}</Text>
-                </View>
-              </View>
-            ))}
-          </Card>
-
-          <SectionTitle
-            action="See all"
-            onAction={() =>
-              router.push({ pathname: '/credit/breakdown/[topic]', params: { topic: 'spending' } })
-            }
-          >
-            Where it went
-          </SectionTitle>
-          <Card style={{ gap: 12 }}>
-            {s.spending.map((l, i) => (
-              <View key={l.label} style={{ gap: 6 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text variant="small" weight="600">
-                    {l.label}
+                  <Text variant="bodyLarge" weight="600">
+                    {h.value}
                   </Text>
-                  <Text variant="figure">{naira(l.amount)}</Text>
-                </View>
-                <ProgressBar
-                  value={l.share / (s.spending[0]?.share || 1)}
-                  color={colors[i % colors.length]}
-                />
-              </View>
+                  <Text
+                    variant="caption"
+                    weight="500"
+                    color={h.tone === 'good' ? 'brandAccent' : 'statusWarning'}
+                    style={{ letterSpacing: 0 }}
+                  >
+                    {h.note}
+                  </Text>
+                </Card>
+              </Pressable>
             ))}
-          </Card>
-        </>
-      )}
-
-      <SectionTitle>Latest analysis</SectionTitle>
-      {locked ? (
-        <Card style={{ gap: 8 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <IconCircle Icon={BarChart3} size={32} />
-            <Pill label="Locked" tone="neutral" />
           </View>
-          <Text weight="600">Analysis</Text>
-          <Text variant="small" color="textSecondary">
-            Run an AI analysis of your income, spending and cash flow.
-          </Text>
-          <Pressable onPress={() => router.push('/identity')}>
-            <Text variant="small" weight="600" color="brandAccent">
-              Verify your identity to unlock ›
-            </Text>
-          </Pressable>
-        </Card>
-      ) : analysis.data ? (
-        <ListGroup>
-          <Row
-            left={<IconCircle Icon={BarChart3} size={36} />}
-            title={
-              analysis.data.status === 'in_progress'
-                ? 'Analysing your finances'
-                : analysis.data.headline
-            }
-            detail={`${analysis.data.sourcesLabel} · ${new Date(analysis.data.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
-            right={
-              <Pill
-                label={
-                  analysis.data.status === 'in_progress'
-                    ? 'In progress'
-                    : analysis.data.confidence.charAt(0).toUpperCase() +
-                      analysis.data.confidence.slice(1)
-                }
-                tone={analysis.data.status === 'in_progress' ? 'info' : 'success'}
-              />
-            }
-            onPress={() =>
-              router.push({ pathname: '/credit/result/[id]', params: { id: analysis.data!.id } })
-            }
-          />
-        </ListGroup>
-      ) : (
-        <Card style={{ gap: 6 }}>
-          <Text weight="600">No analysis yet</Text>
-          <Text variant="small" color="textSecondary">
-            When you have added data, run an analysis to see the full breakdown.
-          </Text>
-          <Pressable onPress={() => router.push('/credit/analyse')}>
-            <Text variant="small" weight="600" color="brandAccent">
-              Analyse my finances ›
-            </Text>
-          </Pressable>
-        </Card>
-      )}
-
-      {s && s.activity.length > 0 && (
-        <>
-          <SectionTitle>Recent activity</SectionTitle>
-          <ListGroup>
-            {s.activity.map((a) => (
-              <Row
-                key={a.title}
-                title={a.title}
-                detail={a.detail}
-                chevron={false}
-                right={
-                  a.amount !== null ? (
-                    <Text variant="figure" color={a.amount >= 0 ? 'statusSuccess' : 'textPrimary'}>
-                      {signedNaira(a.amount)}
-                    </Text>
-                  ) : undefined
-                }
-              />
-            ))}
-          </ListGroup>
         </>
       )}
 
-      <SpaceSwitchCard to="health" onPress={onOpenHealth} />
+      <Pressable accessibilityRole="button" onPress={openAssessment}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 16,
+              backgroundColor: t.color.brandAccentSubtle,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Gauge color={t.color.brandAccent} size={22} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="caption" color="textMuted" style={{ letterSpacing: 0 }}>
+              Credit assessment
+            </Text>
+            {locked ? (
+              <>
+                <Text weight="600">Locked</Text>
+                <Text variant="small" color="textMuted">
+                  Verify your NIN and BVN to unlock
+                </Text>
+              </>
+            ) : analysis.data ? (
+              <>
+                <Text weight="600">
+                  {analysis.data.status === 'in_progress'
+                    ? 'Analysing your finances'
+                    : analysis.data.headline}
+                </Text>
+                <Text variant="small" color="textMuted">
+                  {`${analysis.data.confidenceLabel} confidence · ${new Date(
+                    analysis.data.createdAt,
+                  ).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text weight="600">No assessment yet</Text>
+                <Text variant="small" color="textMuted">
+                  Analyse my finances
+                </Text>
+              </>
+            )}
+          </View>
+          <ChevronRight color={t.color.textMuted} size={18} />
+        </Card>
+      </Pressable>
     </Screen>
+  );
+}
+
+function QuickAction({
+  Icon,
+  label,
+  onPress,
+}: {
+  Icon: ComponentType<{ color: string; size: number }>;
+  label: string;
+  onPress: () => void;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={{ width: 72, alignItems: 'center', gap: 8 }}
+    >
+      <View
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 20,
+          backgroundColor: t.color.surfacePrimary,
+          borderWidth: 1,
+          borderColor: t.color.borderSubtle,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon color={t.color.brandAccent} size={22} />
+      </View>
+      <Text variant="small" weight="500">
+        {label}
+      </Text>
+    </Pressable>
   );
 }

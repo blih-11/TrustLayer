@@ -2,20 +2,34 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2 } from 'lucide-react-native';
-import { consentLabels, type ConsentPurpose } from '@trustlayer/types';
+import * as DocumentPicker from 'expo-document-picker';
+import {
+  CheckCircle2,
+  ChevronRight,
+  FileText,
+  Landmark,
+  Link2,
+  PencilLine,
+  Plus,
+  Sheet,
+  Store,
+  User,
+} from 'lucide-react-native';
+import { consentLabels, MAX_LINKED_BANKS, type ConsentPurpose } from '@trustlayer/types';
 import { api, errorMessage } from '@trustlayer/mobile-core';
 import {
   AuthScaffold,
   Banner,
   Button,
   Card,
-  Checkbox,
+  ChoiceCard,
   IconBadge,
+  IconCircle,
   ListGroup,
   Logo,
   Pill,
   Text,
+  TextField,
   ToggleRow,
   useTheme,
 } from '@trustlayer/ui-native';
@@ -45,7 +59,7 @@ export function PermissionsScreen() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['consents'] });
-      router.push('/onboarding/credit/connect');
+      router.push('/onboarding/credit/profile');
     },
   });
 
@@ -91,22 +105,96 @@ export function PermissionsScreen() {
   );
 }
 
-type Source = { key: string; title: string; purpose: ConsentPurpose };
-const sources: Source[] = [
-  { key: 'bank', title: 'Bank statements', purpose: 'bank_transactions' },
-  { key: 'momo', title: 'Mobile money', purpose: 'mobile_money' },
-  { key: 'bureau', title: 'Credit bureau', purpose: 'credit_bureau' },
+type Kind = 'personal' | 'business' | 'both';
+const kinds: Array<{ value: Kind; Icon: typeof User; title: string; detail: string }> = [
+  {
+    value: 'personal',
+    Icon: User,
+    title: 'Personal',
+    detail: 'Salary, freelance pay, side income and your own spending.',
+  },
+  {
+    value: 'business',
+    Icon: Store,
+    title: 'Business',
+    detail: 'Sales, supplier payments and running costs for your business, registered or not.',
+  },
+  {
+    value: 'both',
+    Icon: Link2,
+    title: 'Both, kept apart',
+    detail: 'Two linked profiles. We never mix their money or their assessments.',
+  },
 ];
 
-/** Data completeness card used on I4 and I5. */
+/** I3b Who is this profile for? (personal, business or both) */
+export function ProfileTypeScreen() {
+  const qc = useQueryClient();
+  const [kind, setKind] = useState<Kind>('personal');
+  const [business, setBusiness] = useState('');
+  const save = useMutation({
+    mutationFn: () =>
+      api.financialProfiles.set({
+        kinds: kind === 'both' ? ['personal', 'business'] : [kind],
+        businessName: kind === 'personal' ? null : business.trim() || null,
+      }),
+    onSuccess: (data) => {
+      qc.setQueryData(['financialProfiles'], data);
+      router.push('/onboarding/credit/connect');
+    },
+  });
+  return (
+    <AuthScaffold
+      onBack={() => router.back()}
+      step={stepFor('credit', 'profile')}
+      title="Who is this profile for?"
+      subtitle="Pick how you earn. Personal and business money stay separate, and you can add the other one later."
+      footer={<Button label="Continue" loading={save.isPending} onPress={() => save.mutate()} />}
+    >
+      {save.isError && <Banner tone="danger">{errorMessage(save.error)}</Banner>}
+      <View style={{ gap: 12 }}>
+        {kinds.map((k) => (
+          <ChoiceCard
+            key={k.value}
+            Icon={k.Icon}
+            title={k.title}
+            detail={k.detail}
+            selected={kind === k.value}
+            onPress={() => setKind(k.value)}
+          />
+        ))}
+      </View>
+      {kind !== 'personal' && (
+        <TextField
+          label="Business name (optional)"
+          placeholder="For example, Ada’s Kitchen"
+          value={business}
+          onChangeText={setBusiness}
+          autoCapitalize="words"
+        />
+      )}
+      <Card style={{ gap: 6 }}>
+        <Text variant="caption" color="textMuted" uppercase weight="600">
+          Why we keep them apart
+        </Text>
+        <Text variant="small" color="textSecondary">
+          Business sales are not counted as personal income, and a transfer between your own
+          accounts is never counted as earnings.
+        </Text>
+      </Card>
+    </AuthScaffold>
+  );
+}
+
+/** Data completeness card used on I5 (identity, banks, uploads, own records, business). */
 function Completeness({ connected }: { connected: Record<string, boolean> }) {
   const t = useTheme();
   const rows = [
     { label: 'Identity', on: true },
-    { label: 'Bank statements', on: connected.bank },
-    { label: 'Mobile money', on: connected.momo },
-    { label: 'Credit bureau', on: connected.bureau },
-    { label: 'Business records', on: false },
+    { label: 'Bank accounts', on: connected.bank },
+    { label: 'Uploaded statements', on: connected.uploads },
+    { label: 'Your own records', on: connected.records },
+    { label: 'Business profile', on: connected.business },
   ];
   const n = rows.filter((r) => r.on).length;
   return (
@@ -148,7 +236,7 @@ function Completeness({ connected }: { connected: Record<string, boolean> }) {
             weight={r.on ? '600' : '400'}
             color={r.on ? 'statusSuccess' : 'textMuted'}
           >
-            {r.on ? 'Connected' : 'Not connected'}
+            {r.on ? 'Added' : 'Not yet'}
           </Text>
         </View>
       ))}
@@ -156,48 +244,89 @@ function Completeness({ connected }: { connected: Record<string, boolean> }) {
   );
 }
 
-/** I4 Connect your accounts */
-export function ConnectAccountsScreen() {
-  const consents = useQuery({ queryKey: ['consents'], queryFn: api.consents.list });
-  const allowed = (p: ConsentPurpose) =>
-    consents.data?.find((c) => c.purpose === p)?.granted ?? false;
-  const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [connected, setConnected] = useState<Record<string, boolean>>({});
-  const [busy, setBusy] = useState<string | null>(null);
+const fileTypes = [
+  { key: 'pdf', label: 'PDF', detail: 'Statement', Icon: FileText, mime: 'application/pdf' },
+  { key: 'csv', label: 'CSV', detail: 'Spreadsheet', Icon: Sheet, mime: 'text/csv' },
+  {
+    key: 'xlsx',
+    label: 'Excel',
+    detail: 'Workbook',
+    Icon: Sheet,
+    mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  },
+] as const;
 
-  // Real connections (Mono and others) arrive with the Data screens; this step simulates them.
-  const connect = async (s: Source) => {
-    setBusy(s.key);
-    await new Promise((r) => setTimeout(r, 900));
-    setConnected((c) => ({ ...c, [s.key]: true }));
-    setBusy(null);
-  };
+/** I4 Add your financial records: banks (up to 5), uploads, and records you add yourself. */
+export function ConnectAccountsScreen() {
+  const t = useTheme();
+  const qc = useQueryClient();
+  const sources = useQuery({ queryKey: ['sources'], queryFn: api.data.sources });
+  const profiles = useQuery({
+    queryKey: ['financialProfiles'],
+    queryFn: api.financialProfiles.get,
+  });
+  const records = useQuery({ queryKey: ['records'], queryFn: api.records.list });
+  const [uploaded, setUploaded] = useState(0);
+  const banks = (sources.data ?? []).filter(
+    (s) => s.kind === 'bank' && s.status !== 'not_connected',
+  );
+  const full = banks.length >= MAX_LINKED_BANKS;
+
+  // Mono's own widget opens here in production; the mock links a sample bank.
+  const link = useMutation({
+    mutationFn: async () => {
+      const list = await api.data.providers();
+      const used = new Set(banks.map((b) => b.provider));
+      const next = list.find(
+        (p) => p.kind === 'bank' && !used.has(p.name) && p.name !== 'Sample Bank C',
+      );
+      if (!next) throw new Error('No more sample banks to link');
+      return api.data.connect(next.id);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['sources'] }),
+  });
+
+  const upload = useMutation({
+    mutationFn: async (mime: string) => {
+      const res = await DocumentPicker.getDocumentAsync({ type: mime, multiple: true });
+      if (res.canceled) return 0;
+      const docs = await api.documents.upload(
+        res.assets.map((a) => ({
+          name: a.name,
+          type: 'bank_statement' as const,
+          sizeKb: Math.max(1, Math.round((a.size ?? 0) / 1024)),
+        })),
+      );
+      return docs.length;
+    },
+    onSuccess: (n) => setUploaded((x) => x + n),
+  });
+
+  const hasBusiness = profiles.data?.kinds.includes('business') ?? false;
+  const done = () =>
+    router.push({
+      pathname: '/onboarding/credit/ready',
+      params: {
+        connected: [
+          banks.length && 'bank',
+          uploaded && 'uploads',
+          (records.data?.length ?? 0) > 0 && 'records',
+          hasBusiness && 'business',
+        ]
+          .filter(Boolean)
+          .join(','),
+      },
+    });
 
   return (
     <AuthScaffold
       onBack={() => router.back()}
       step={stepFor('credit', 'connect')}
-      title="Connect your accounts"
-      subtitle="More connected sources give a fuller, more accurate profile."
+      title="Add your financial records"
+      subtitle="Bring in the ways you earn and spend. More evidence gives a clearer, fairer profile."
       footer={
         <>
-          <Button
-            variant="primary"
-            label="Finish"
-            onPress={async () => {
-              const done = { ...connected };
-              for (const s of sources)
-                if (selected[s.key] && !done[s.key]) {
-                  await connect(s);
-                  done[s.key] = true;
-                }
-              const keys = Object.keys(done).filter((k) => done[k]);
-              router.push({
-                pathname: '/onboarding/credit/ready',
-                params: { connected: keys.join(',') },
-              });
-            }}
-          />
+          <Button variant="primary" label="Finish" onPress={done} />
           <Button
             variant="ghost"
             label="Skip for now"
@@ -206,38 +335,132 @@ export function ConnectAccountsScreen() {
         </>
       }
     >
-      <ListGroup>
-        {sources.map((s) => {
-          const ok = allowed(s.purpose);
-          return (
+      {sources.isError && <Banner tone="danger">{errorMessage(sources.error)}</Banner>}
+      {(link.isError || upload.isError) && (
+        <Banner tone="danger">{errorMessage(link.error ?? upload.error)}</Banner>
+      )}
+      <Card style={{ gap: 12 }}>
+        <View
+          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+        >
+          <Text variant="bodyLarge" weight="600">
+            Bank accounts
+          </Text>
+          {sources.data && (
+            <Text variant="small" weight="500" color="brandAccent">
+              {banks.length} of {MAX_LINKED_BANKS} linked
+            </Text>
+          )}
+        </View>
+        {banks.map((b) => (
+          <View key={b.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <IconCircle Icon={Landmark} size={40} />
+            <View style={{ flex: 1 }}>
+              <Text weight="600">{b.provider ?? b.title}</Text>
+              <Text variant="small" color="textMuted">
+                via Mono
+              </Text>
+            </View>
+            <Pill label="Connected" tone="success" />
+          </View>
+        ))}
+        <Pressable
+          accessibilityRole="button"
+          disabled={full || link.isPending}
+          onPress={() => link.mutate()}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            padding: 12,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderStyle: 'dashed',
+            borderColor: full ? t.color.borderSubtle : t.color.brandAccent,
+            backgroundColor: full ? t.color.surfaceDisabled : t.color.brandAccentSubtle,
+          }}
+        >
+          {link.isPending ? (
+            <ActivityIndicator color={t.color.brandAccent} />
+          ) : (
+            <Plus color={full ? t.color.textDisabled : t.color.brandAccent} size={18} />
+          )}
+          <Text weight="600" color={full ? 'textDisabled' : 'brandAccent'}>
+            {full ? 'You have linked 5 banks' : 'Link another bank account'}
+          </Text>
+        </Pressable>
+        <Text variant="small" color="textMuted">
+          Each bank asks for your permission. Your BVN never opens an account for us.
+        </Text>
+      </Card>
+
+      <Card style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text variant="bodyLarge" weight="600">
+            Upload records
+          </Text>
+          {uploaded > 0 && (
+            <Text variant="small" weight="500" color="brandAccent">
+              {uploaded} added
+            </Text>
+          )}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {fileTypes.map((f) => (
             <Pressable
-              key={s.key}
-              disabled={!ok || connected[s.key]}
-              onPress={() => setSelected((x) => ({ ...x, [s.key]: !x[s.key] }))}
-              style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, gap: 10 }}
+              key={f.key}
+              accessibilityRole="button"
+              accessibilityLabel={`Upload ${f.label} ${f.detail.toLowerCase()}`}
+              onPress={() => upload.mutate(f.mime)}
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                gap: 6,
+                paddingVertical: 12,
+                borderRadius: 14,
+                backgroundColor: t.color.surfaceSecondary,
+              }}
             >
-              <View style={{ flex: 1, opacity: ok ? 1 : 0.5 }}>
-                <Checkbox
-                  checked={Boolean(selected[s.key] || connected[s.key])}
-                  onChange={(v) => setSelected((x) => ({ ...x, [s.key]: v }))}
-                  label={s.title}
-                />
-              </View>
-              {busy === s.key ? (
-                <ActivityIndicator />
-              ) : (
-                <Pill
-                  label={
-                    connected[s.key] ? 'Connected' : ok ? 'Not connected' : 'Off in permissions'
-                  }
-                  tone={connected[s.key] ? 'success' : 'neutral'}
-                />
-              )}
+              <IconCircle Icon={f.Icon} size={36} />
+              <Text variant="small" weight="600">
+                {f.label}
+              </Text>
+              <Text variant="caption" color="textMuted" style={{ letterSpacing: 0 }}>
+                {f.detail}
+              </Text>
             </Pressable>
-          );
-        })}
-      </ListGroup>
-      <Completeness connected={connected} />
+          ))}
+        </View>
+      </Card>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/onboarding/credit/record')}
+      >
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              backgroundColor: t.color.statusWarningBg,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <PencilLine color={t.color.statusWarning} size={18} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text weight="600">Add records yourself</Text>
+            <Text variant="small" color="textSecondary">
+              {(records.data?.length ?? 0) > 0
+                ? `${records.data!.length} added. Mostly cash? Log sales, expenses and debts.`
+                : 'Mostly cash? Log sales, expenses and debts by hand.'}
+            </Text>
+          </View>
+          <ChevronRight color={t.color.textMuted} size={18} />
+        </Card>
+      </Pressable>
     </AuthScaffold>
   );
 }
@@ -292,7 +515,7 @@ export function IdentityReadyScreen() {
           ○ Verify your NIN and BVN to unlock analysis
         </Text>
         <Text variant="small" color="textSecondary">
-          ○ Connect more sources to improve completeness
+          ○ Add more records to improve completeness
         </Text>
       </Card>
     </AuthScaffold>
