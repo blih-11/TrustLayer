@@ -68,6 +68,28 @@ All amounts are whole naira. Schemas live in `packages/types/src/credit.ts`.
 
 Every finding in an analysis carries `basis: verified_fact | ai_inference`, and the result is an outcome band with confidence, not a score.
 
+### December update: financial identity, neutrality and own records
+
+From the December product definition (`TRUSTLAYER AFRICA PRD`, Credit section 2). Schemas are in the same file.
+
+| Endpoint                                                                           | Purpose                                                                                           |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `GET /me/financial-profiles`, `PUT /me/financial-profiles { kinds, businessName }` | Personal, business or both (I3b). The two are linked but their money and assessments never mix.   |
+| `GET /summary?period=&profile=personal\|business`                                  | Adds `profile`, `profileLabel`, `highlights` (three Home tiles) and `toReview { count, amount }`. |
+| `GET /analyses/latest?profile=`                                                    | One latest assessment per profile.                                                                |
+| `GET /transactions/review?profile=`                                                | T1: payments that are `unknown` or `likely`, plus reviewed ones.                                  |
+| `POST /transactions/:id/answer { kind, applyToSender }`                            | T2: the user says what a payment was for. `kind` = sale, salary, gift, loan, own_account, other.  |
+| `POST /transactions/:id/confirm { correct }`                                       | T3: confirm a likely guess, or reject it (it becomes unknown).                                    |
+| `GET /records`, `POST /records { kind, amount, note, date, profile, hasProof }`    | D1, D2: records the user adds by hand. Lenders see them as self-reported.                         |
+| `POST /data/connections`                                                           | Now 409 when 5 banks are already linked (`MAX_LINKED_BANKS`). Each bank is its own source.        |
+| `PUT /me/photo` (multipart)                                                        | Profile photo. The app keeps it on the device until this exists.                                  |
+
+Rules the backend must keep:
+
+- **Financial neutrality.** Never assume what money is for. Each transaction is `verified`, `likely` (with a `confidence` and `reasons`) or `unknown`. Unknown money is left out of income and spending. A transfer between the user's own accounts is never income.
+- **Analysis additions:** `profile`, `quality { verified, likely, unknown }` (whole percent of assessed money), `strengths`, `risksSummary`, `toVerify` (C6-e items with an action) and `confidenceLabel`.
+- **BVN is identity only.** It never grants access to bank accounts or statements; every bank connection has its own consent through Mono.
+
 ## Healthcare (PROPOSED)
 
 All amounts are whole naira. Hospitals only ever see an application's status and approved amount; patient finances stay with TrustLayer and the lender. Types live in `packages/types/src/health.ts`.

@@ -6,10 +6,20 @@
  * Test values: verification codes are always 123456. NIN or BVN ending in 1 is "not found".
  * NIN ending in 9: verification service unavailable. BVN ending in 2: name mismatch, a person reviews.
  */
-import type { Consent, ConsentPurpose, IdentityStatus, Period, Profile } from '@trustlayer/types';
+import type {
+  Consent,
+  ConsentPurpose,
+  FinancialProfile,
+  IdentityStatus,
+  Period,
+  Profile,
+} from '@trustlayer/types';
 import {
   ask,
   buildSummary,
+  answerTransaction,
+  canLinkBank,
+  confirmTransaction,
   connectProvider,
   demoCreditState,
   newCreditState,
@@ -399,6 +409,11 @@ export function createMockFetch(
   route('POST', '/data/connections', true, (b, u) => {
     const p = providers.find((x) => x.id === b.providerId);
     if (!p) return [404, { error: 'Not found' }];
+    if (p.kind === 'bank' && !canLinkBank(u!.credit))
+      return [
+        409,
+        { error: 'You can link up to 5 banks. Remove one to add another, or upload a statement.' },
+      ];
     const src = connectProvider(u!.credit, p);
     return src ? [201, src] : [502, { error: `${p.name} did not respond. Nothing was changed.` }];
   });
@@ -432,16 +447,55 @@ export function createMockFetch(
   });
   route('GET', '/summary', true, (_b, u, _p, q) => [
     200,
-    buildSummary(u!.credit, (q.get('period') ?? '1M') as Period),
+    buildSummary(
+      u!.credit,
+      (q.get('period') ?? '1M') as Period,
+      (q.get('profile') ?? 'personal') as FinancialProfile,
+    ),
   ]);
+  route('GET', '/me/financial-profiles', true, (_b, u) => [200, u!.credit.profiles]);
+  route('PUT', '/me/financial-profiles', true, (b, u) => {
+    const kinds = (b.kinds ?? []).filter((k: string) => k === 'personal' || k === 'business');
+    if (!kinds.length) return [400, { error: 'Choose at least one profile' }];
+    u!.credit.profiles = {
+      kinds,
+      businessName: kinds.includes('business') ? b.businessName || 'Your business' : null,
+    };
+    return [200, u!.credit.profiles];
+  });
+  route('GET', '/transactions/review', true, (_b, u, _p, q) => {
+    const profile = q.get('profile') ?? 'personal';
+    const items = u!.credit.toReview.filter((x) => x.profile === profile);
+    return [
+      200,
+      { reviewed: items.filter((x) => x.status === 'verified').length, total: items.length, items },
+    ];
+  });
+  route('POST', '/transactions/:id/answer', true, (b, u, p) => {
+    const t = answerTransaction(u!.credit, p.id!, b.kind, Boolean(b.applyToSender));
+    return t ? [200, t] : [404, { error: 'Not found' }];
+  });
+  route('POST', '/transactions/:id/confirm', true, (b, u, p) => {
+    const t = confirmTransaction(u!.credit, p.id!, Boolean(b.correct));
+    return t ? [200, t] : [404, { error: 'Not found' }];
+  });
+  route('GET', '/records', true, (_b, u) => [200, u!.credit.records]);
+  route('POST', '/records', true, (b, u) => {
+    if (!(b.amount > 0)) return [400, { error: 'Enter an amount' }];
+    if (!b.note?.trim()) return [400, { error: 'Say what it was for' }];
+    const r = { ...b, id: `rec_${Date.now()}` };
+    u!.credit.records.unshift(r);
+    return [201, r];
+  });
   route('GET', '/analyses', true, (_b, u) => [
     200,
     u!.credit.analyses
       .map((a) => settle(a))
       .map((a) => ({ id: a.id, createdAt: a.createdAt, status: a.status, headline: a.headline })),
   ]);
-  route('GET', '/analyses/latest', true, (_b, u) => {
-    const a = u!.credit.analyses[0];
+  route('GET', '/analyses/latest', true, (_b, u, _p, q) => {
+    const profile = q.get('profile') ?? 'personal';
+    const a = u!.credit.analyses.find((x) => (x.profile ?? 'personal') === profile);
     return a ? [200, settle(a)] : [404, { error: 'No analysis yet' }];
   });
   route('GET', '/analyses/:id', true, (_b, u, p) => {

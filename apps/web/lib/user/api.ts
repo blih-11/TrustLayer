@@ -4,7 +4,7 @@ export const useMocks = process.env.NEXT_PUBLIC_USE_MOCKS !== 'false';
 const isBrowser = typeof window !== 'undefined';
 
 const KEY = 'trustlayer.web.session.v1';
-const MOCK = 'trustlayer.web.mock.v1';
+const MOCK = 'trustlayer.web.mock.v2';
 
 /** Signed-in session for the Credit and Healthcare web apps (one TrustLayer account). */
 export const session = {

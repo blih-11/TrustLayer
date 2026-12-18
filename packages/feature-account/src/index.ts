@@ -5,7 +5,12 @@ export { CodeScreen } from './Code';
 export { CreatePinScreen, ConfirmPinScreen, DevicePinScreen } from './Pin';
 export { BiometricsSetupScreen, NotificationsSetupScreen, PinUpdatedScreen } from './Setup';
 export { UnlockScreen, LockedScreen, SessionExpiredScreen } from './Unlock';
-export { PermissionsScreen, ConnectAccountsScreen, IdentityReadyScreen } from './CreditOnboarding';
+export {
+  PermissionsScreen,
+  ConnectAccountsScreen,
+  ProfileTypeScreen,
+  IdentityReadyScreen,
+} from './CreditOnboarding';
 export {
   BasicDetailsScreen,
   HealthConsentScreen,

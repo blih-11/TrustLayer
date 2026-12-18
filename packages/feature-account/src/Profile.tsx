@@ -1,10 +1,12 @@
 import { useStepUp } from './Password';
 import { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import {
   Bell,
   Building2,
+  Camera,
   Download,
   HeartPulse,
   HelpCircle,
@@ -34,6 +36,7 @@ import {
   shortDate,
   useMutation,
   useQuery,
+  useProfilePhoto,
   useQueryClient,
   useSession,
 } from '@trustlayer/mobile-core';
@@ -71,19 +74,68 @@ export function ProfileScreen({ space }: { space: Space }) {
   const identity = useIdentity();
   const { contact, signOut } = useSession();
   const [out, setOut] = useState(false);
+  const [photoSheet, setPhotoSheet] = useState(false);
+  const { uri: photo, setUri } = useProfilePhoto();
   const name = profile.data ? `${profile.data.firstName} ${profile.data.lastName}` : 'Your profile';
   const full = identity.data?.access === 'full';
   const go = (p: string) => () => router.push(p as never);
+  // C12-b Move and scale: the system cropper (allowsEditing, square) does the framing.
+  const pick = async (from: 'camera' | 'library') => {
+    setPhotoSheet(false);
+    if (from === 'camera') {
+      const p = await ImagePicker.requestCameraPermissionsAsync();
+      if (!p.granted) return;
+    }
+    const options: ImagePicker.ImagePickerOptions = {
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    };
+    const res =
+      from === 'camera'
+        ? await ImagePicker.launchCameraAsync(options)
+        : await ImagePicker.launchImageLibraryAsync(options);
+    if (!res.canceled && res.assets[0]) await setUri(res.assets[0].uri);
+  };
   return (
     <Screen>
       <TabHeader title="Profile" subtitle="Identity, consent and security" />
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Avatar name={name} size={52} />
-        <View style={{ flex: 1 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Change profile photo"
+          onPress={() => setPhotoSheet(true)}
+        >
+          <Avatar name={name} size={64} source={photo ? { uri: photo } : null} />
+          <View
+            style={{
+              position: 'absolute',
+              right: -2,
+              bottom: -2,
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: '#0B7A6D',
+              borderWidth: 2,
+              borderColor: '#ffffff',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Camera color="#ffffff" size={12} />
+          </View>
+        </Pressable>
+        <View style={{ flex: 1, gap: 2 }}>
           <Text variant="heading4">{name}</Text>
           <Text variant="small" color="textMuted">
             {maskContact(contact)}
           </Text>
+          <Pressable onPress={() => setPhotoSheet(true)} accessibilityRole="button" hitSlop={6}>
+            <Text variant="small" weight="600" color="brandAccent">
+              Change photo
+            </Text>
+          </Pressable>
         </View>
         <Pill
           label={
@@ -175,6 +227,29 @@ export function ProfileScreen({ space }: { space: Space }) {
         />
       </ListGroup>
       <Button variant="outline" label="Sign out" onPress={() => setOut(true)} />
+      {/* C12-a Profile photo options */}
+      <ConfirmSheet
+        visible={photoSheet}
+        Icon={Camera}
+        tone="info"
+        title="Profile photo"
+        body="Shown to you and to lenders you choose to share with."
+        onClose={() => setPhotoSheet(false)}
+      >
+        <Button variant="outline" label="Take a photo" onPress={() => pick('camera')} />
+        <Button variant="outline" label="Choose from your photos" onPress={() => pick('library')} />
+        {photo && (
+          <Button
+            variant="danger"
+            label="Remove photo"
+            onPress={async () => {
+              setPhotoSheet(false);
+              await setUri(null);
+            }}
+          />
+        )}
+        <Button variant="ghost" label="Cancel" onPress={() => setPhotoSheet(false)} />
+      </ConfirmSheet>
       <ConfirmSheet
         visible={out}
         Icon={LogOut}

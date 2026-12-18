@@ -69,7 +69,15 @@ export function UploadChooseScreen() {
 
   const chooseFiles = async () => {
     const r = await DocumentPicker.getDocumentAsync({
-      type: ['application/pdf', 'image/jpeg', 'image/png'],
+      // Statements can also come as spreadsheets (CSV or Excel) exported from a bank or a ledger.
+      type: [
+        'application/pdf',
+        'image/jpeg',
+        'image/png',
+        'text/csv',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      ],
       multiple: true,
       copyToCacheDirectory: true,
     });
@@ -160,7 +168,7 @@ export function UploadChooseScreen() {
             <IconCircle Icon={Upload} size={52} />
             <Text weight="600">Take a photo or choose files</Text>
             <Text variant="small" color="textMuted">
-              PDF, JPG or PNG · up to 10 files
+              PDF, CSV, Excel, JPG or PNG · up to 10 files
             </Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button variant="primary" fullWidth={false} label="Take photo" onPress={takePhoto} />
