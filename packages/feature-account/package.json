@@ -19,7 +19,9 @@
     "react": "*",
     "react-native": "*",
     "react-native-safe-area-context": "*",
-    "expo-haptics": "*"
+    "expo-haptics": "*",
+    "expo-document-picker": "*",
+    "expo-image-picker": "*"
   },
   "devDependencies": {
     "@types/react": "~19.3.0"

@@ -9,6 +9,7 @@ import {
   errorMessage,
   initialSpace,
   useAuthFlow,
+  useProfilePhoto,
   useSession,
 } from '@trustlayer/mobile-core';
 import {
@@ -32,6 +33,7 @@ export function UnlockScreen() {
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
   const tried = useRef(false);
   const name = session.firstName ?? '';
+  const photo = useProfilePhoto((s) => s.uri);
 
   const unlockWith = async (pin: string): Promise<string | void> => {
     try {
@@ -92,7 +94,7 @@ export function UnlockScreen() {
       subtitle={name ? `Welcome back, ${name}.` : 'Welcome back.'}
       above={
         <View style={{ alignItems: 'center', paddingTop: 12 }}>
-          <Avatar name={name || 'T L'} size={56} />
+          <Avatar name={name || 'T L'} size={56} source={photo ? { uri: photo } : null} />
         </View>
       }
       onComplete={unlockWith}

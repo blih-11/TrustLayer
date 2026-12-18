@@ -71,9 +71,39 @@ export const lineSchema = z.object({
 });
 export type Line = z.infer<typeof lineSchema>;
 
-/** GET /summary?period= → the Credit home */
+/**
+ * Personal and business money are kept apart: each has its own summary and assessment, and
+ * business sales are never counted as personal income. PROPOSED.
+ */
+export const financialProfileSchema = z.enum(['personal', 'business']);
+export type FinancialProfile = z.infer<typeof financialProfileSchema>;
+
+/** GET /me/financial-profiles · PUT /me/financial-profiles { kinds, businessName } (I3b) */
+export const financialProfilesSchema = z.object({
+  kinds: z.array(financialProfileSchema),
+  businessName: z.string().nullable(),
+});
+export type FinancialProfiles = z.infer<typeof financialProfilesSchema>;
+
+/** One small tile on Home ("Income · Steady · Every month"). */
+export const highlightSchema = z.object({
+  label: z.string(),
+  value: z.string(),
+  note: z.string(),
+  tone: z.enum(['good', 'watch']),
+  topic: z.string().nullable(),
+});
+export type Highlight = z.infer<typeof highlightSchema>;
+
+/** GET /summary?period=&profile= → the Credit home */
 export const summarySchema = z.object({
   period: periodSchema,
+  profile: financialProfileSchema,
+  /** "Personal" or the business name, shown on the hero card. */
+  profileLabel: z.string(),
+  highlights: z.array(highlightSchema),
+  /** Payments we cannot explain or only guessed, waiting for the user's answer. */
+  toReview: z.object({ count: z.number().int(), amount: z.number() }),
   monthLabel: z.string(),
   net: z.number(),
   moneyIn: z.number(),
@@ -113,9 +143,40 @@ export const unusualItemSchema = z.object({
 });
 export type UnusualItem = z.infer<typeof unusualItemSchema>;
 
-/** GET /analyses/latest (404 when none) · GET /analyses/:id */
+/**
+ * Financial neutrality: we never assume what money is for. Each transaction is verified
+ * (confirmed by the user or a document), likely (a pattern, with how sure we are) or unknown
+ * (left out of income and spending until the user explains it).
+ */
+export const evidenceStatusSchema = z.enum(['verified', 'likely', 'unknown']);
+export type EvidenceStatus = z.infer<typeof evidenceStatusSchema>;
+
+/** Something that lowers confidence in an assessment, with what the user can do about it (C6-e). */
+export const verifyItemSchema = z.object({
+  id: z.string(),
+  group: z.enum(['verify', 'missing']),
+  title: z.string(),
+  body: z.string(),
+  status: z.enum(['unknown', 'likely', 'missing']),
+  confidence: z.number().nullable(),
+  action: z.enum(['answer', 'confirm', 'upload', 'record']),
+  actionLabel: z.string(),
+  /** Transaction to open for "confirm". */
+  transactionId: z.string().nullable(),
+});
+export type VerifyItem = z.infer<typeof verifyItemSchema>;
+
+/** GET /analyses/latest?profile= (404 when none) · GET /analyses/:id */
 export const analysisSchema = z.object({
   id: z.string(),
+  profile: financialProfileSchema,
+  /** Share of the money in the assessment by evidence status, in whole percent. */
+  quality: z.object({ verified: z.number(), likely: z.number(), unknown: z.number() }),
+  strengths: z.array(z.string()),
+  risksSummary: z.array(z.string()),
+  toVerify: z.array(verifyItemSchema),
+  /** Plain label for the confidence band ("Low to medium"). */
+  confidenceLabel: z.string(),
   createdAt: z.string(),
   status: z.enum(['in_progress', 'completed', 'data_issue']),
   outcome: z.enum(['steady', 'mixed', 'strained', 'insufficient']),
@@ -242,3 +303,81 @@ export const askAnswerSchema = z.object({
   followUps: z.array(z.string()),
 });
 export type AskAnswer = z.infer<typeof askAnswerSchema>;
+
+/** What a payment was for, as the user tells us (T2). */
+export const answerKindSchema = z.enum(['sale', 'salary', 'gift', 'loan', 'own_account', 'other']);
+export type AnswerKind = z.infer<typeof answerKindSchema>;
+
+export const answerLabels: Record<AnswerKind, string> = {
+  sale: 'Sale or client payment',
+  salary: 'Salary or pay for work',
+  gift: 'Gift or family support',
+  loan: 'A loan I must repay',
+  own_account: 'From my own account',
+  other: 'Something else',
+};
+
+/** A payment we need the user to explain (unknown) or confirm (likely). PROPOSED. */
+export const reviewTransactionSchema = z.object({
+  id: z.string(),
+  profile: financialProfileSchema,
+  direction: z.enum(['in', 'out']),
+  amount: z.number(),
+  counterparty: z.string(),
+  account: z.string(),
+  date: z.string(),
+  status: evidenceStatusSchema,
+  /** For likely items: our guess, how sure we are and why. */
+  guess: z
+    .object({
+      kind: answerKindSchema,
+      label: z.string(),
+      confidence: z.number(),
+      reasons: z.array(z.string()),
+    })
+    .nullable(),
+  canSee: z.string(),
+  cannotTell: z.string(),
+  answer: answerKindSchema.nullable(),
+  /** What the answer changed, once answered ("Not counted as income"). */
+  effect: z.string().nullable(),
+});
+export type ReviewTransaction = z.infer<typeof reviewTransactionSchema>;
+
+/**
+ * GET /transactions/review?profile= → T1 list
+ * POST /transactions/:id/answer { kind, applyToSender } → ReviewTransaction (T2)
+ * POST /transactions/:id/confirm { correct } → ReviewTransaction (T3; correct=false keeps it unknown)
+ */
+export const reviewListSchema = z.object({
+  reviewed: z.number().int(),
+  total: z.number().int(),
+  items: z.array(reviewTransactionSchema),
+});
+export type ReviewList = z.infer<typeof reviewListSchema>;
+
+/** A record the user adds by hand (cash-based earners). Lenders see it as self-reported. */
+export const recordKindSchema = z.enum(['money_in', 'money_out', 'owed_to_me', 'i_owe']);
+export type RecordKind = z.infer<typeof recordKindSchema>;
+
+export const recordLabels: Record<RecordKind, string> = {
+  money_in: 'Money in',
+  money_out: 'Money out',
+  owed_to_me: 'Someone owes me',
+  i_owe: 'I owe someone',
+};
+
+/** GET /records · POST /records { kind, amount, note, date, profile, hasProof } (D1, D2) */
+export const manualRecordSchema = z.object({
+  id: z.string(),
+  kind: recordKindSchema,
+  amount: z.number(),
+  note: z.string(),
+  date: z.string(),
+  profile: financialProfileSchema,
+  hasProof: z.boolean(),
+});
+export type ManualRecord = z.infer<typeof manualRecordSchema>;
+
+/** Most bank accounts a user can link (via Mono). Uploads and own records have no limit. */
+export const MAX_LINKED_BANKS = 5;

@@ -8,6 +8,8 @@ export { biometricsAvailable, confirmWithBiometrics } from './biometrics';
 export { SpaceSwitchCard } from './SpaceSwitchCard';
 export { PlaceholderScreen } from './Placeholder';
 export { Illustration } from './Illustration';
+export { art, artBackground } from './art';
+export { useProfilePhoto } from './photo';
 export type { IllustrationName } from './illustrations';
 export { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 export { naira, signedNaira, relativeTime, shortDate } from './format';

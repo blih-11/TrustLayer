@@ -55,7 +55,16 @@ import {
   useTheme,
   Working,
 } from '@trustlayer/ui-native';
-import { keys, useAlerts, useAnalyses, useDocuments, useLatestAnalysis, useSources } from './hooks';
+import {
+  keys,
+  useAlerts,
+  useAnalyses,
+  useDocuments,
+  useLatestAnalysis,
+  useProfileView,
+  useSources,
+} from './hooks';
+import { NeedsAnswerRow } from './Understand';
 import { AiNote, chartColors, Dot, sourceIcon, StatCard, statusPill } from './shared';
 
 const back = () => router.back();
@@ -69,7 +78,7 @@ const bandTone = {
 /** C4 Analysis · C4-a none · C4-b in progress · C4-c locked */
 export function AnalysisScreen() {
   const t = useTheme();
-  const latest = useLatestAnalysis();
+  const latest = useLatestAnalysis(useProfileView((x) => x.profile));
   const history = useAnalyses();
   const identity = useIdentity();
   const alerts = useAlerts();
@@ -368,7 +377,7 @@ export function AnalyseAuthoriseScreen() {
   const start = useMutation({
     mutationFn: () => api.analyses.start(ids.filter((i) => i !== 'documents')),
     onSuccess: (a) => {
-      qc.setQueryData(keys.latest, a);
+      qc.setQueryData(keys.latest(a.profile), a);
       qc.invalidateQueries({ queryKey: keys.analyses });
       router.replace(
         a.status === 'data_issue'
@@ -430,7 +439,7 @@ export function AnalyseAuthoriseScreen() {
 /** C5-a Request: analysing → C5-b complete */
 export function AnalyseProgressScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const latest = useLatestAnalysis();
+  const latest = useLatestAnalysis(useProfileView((x) => x.profile));
   const [stage, setStage] = useState(0);
   useEffect(() => {
     const timers = [setTimeout(() => setStage(1), 1300), setTimeout(() => setStage(2), 2600)];
@@ -540,7 +549,7 @@ export function AnalyseIssueScreen() {
 /** C4-1 … C4-7 breakdown screens */
 export function BreakdownScreen() {
   const { topic } = useLocalSearchParams<{ topic: string }>();
-  const latest = useLatestAnalysis();
+  const latest = useLatestAnalysis(useProfileView((x) => x.profile));
   const a = latest.data;
   const titles: Record<string, string> = {
     income: 'Income',
@@ -567,13 +576,14 @@ function Breakdown({ topic, a }: { topic: string; a: Analysis }) {
   const mark = useMutation({
     mutationFn: (p: { item: string; status: 'expected' | 'reported' }) =>
       api.analyses.markUnusual(a.id, p.item, p.status),
-    onSuccess: (next) => qc.setQueryData(keys.latest, next),
+    onSuccess: (next) => qc.setQueryData(keys.latest(next.profile), next),
   });
 
   switch (topic) {
     case 'income':
       return (
         <>
+          <NeedsAnswerRow profile={a.profile} />
           <StatCard
             label="This month"
             pill={a.income.label}

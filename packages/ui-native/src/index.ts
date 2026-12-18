@@ -31,3 +31,4 @@ export {
 } from './States';
 export { BarChart, Donut, ProgressBar, StackedBar } from './Charts';
 export { TabBarSpaceProvider, useTabBarSpace } from './TabBarSpace';
+export { ChoiceCard, ChoiceChip, ChipGrid, ProfileSwitch } from './Choice';

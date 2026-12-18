@@ -6,6 +6,9 @@ export * from './DataScreens';
 export * from './Documents';
 export * from './Analysis';
 export * from './Result';
+export * from './Understand';
+export * from './Records';
+export { useProfileView } from './hooks';
 
 /** Credit space tabs, as in the designs: Home, Analysis, Data, Profile. */
 export const creditTabs: TabItem[] = [

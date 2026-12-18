@@ -20,6 +20,14 @@ import {
   providerSchema,
   reviewSchema,
   summarySchema,
+  financialProfilesSchema,
+  manualRecordSchema,
+  reviewListSchema,
+  reviewTransactionSchema,
+  type AnswerKind,
+  type FinancialProfile,
+  type FinancialProfiles,
+  type ManualRecord,
   type DocumentType,
   type ExtractedField,
   type Period,
@@ -141,11 +149,51 @@ export function createApiClient(opts: ClientOptions) {
         request('PATCH', `/documents/${id}`, documentSchema, body, true),
       remove: (id: string) => request<void>('DELETE', `/documents/${id}`, null, undefined, true),
     },
-    summary: (period: Period) =>
-      request('GET', `/summary?period=${period}`, summarySchema, undefined, true),
+    summary: (period: Period, profile: FinancialProfile = 'personal') =>
+      request(
+        'GET',
+        `/summary?period=${period}&profile=${profile}`,
+        summarySchema,
+        undefined,
+        true,
+      ),
+    /** PROPOSED: personal and business profiles (I3b). */
+    financialProfiles: {
+      get: () => request('GET', '/me/financial-profiles', financialProfilesSchema, undefined, true),
+      set: (body: FinancialProfiles) =>
+        request('PUT', '/me/financial-profiles', financialProfilesSchema, body, true),
+    },
+    /** PROPOSED: payments the user explains or confirms (T1–T4). */
+    transactions: {
+      review: (profile: FinancialProfile) =>
+        request(
+          'GET',
+          `/transactions/review?profile=${profile}`,
+          reviewListSchema,
+          undefined,
+          true,
+        ),
+      answer: (id: string, kind: AnswerKind, applyToSender: boolean) =>
+        request(
+          'POST',
+          `/transactions/${id}/answer`,
+          reviewTransactionSchema,
+          { kind, applyToSender },
+          true,
+        ),
+      confirm: (id: string, correct: boolean) =>
+        request('POST', `/transactions/${id}/confirm`, reviewTransactionSchema, { correct }, true),
+    },
+    /** PROPOSED: records the user adds by hand (D1, D2). */
+    records: {
+      list: () => request('GET', '/records', z.array(manualRecordSchema), undefined, true),
+      create: (body: Omit<ManualRecord, 'id'>) =>
+        request('POST', '/records', manualRecordSchema, body, true),
+    },
     analyses: {
       list: () => request('GET', '/analyses', z.array(analysisRowSchema), undefined, true),
-      latest: () => request('GET', '/analyses/latest', analysisSchema, undefined, true),
+      latest: (profile: FinancialProfile = 'personal') =>
+        request('GET', `/analyses/latest?profile=${profile}`, analysisSchema, undefined, true),
       get: (id: string) => request('GET', `/analyses/${id}`, analysisSchema, undefined, true),
       start: (sourceIds: string[]) =>
         request('POST', '/analyses', analysisSchema, { sourceIds, consent: true }, true),

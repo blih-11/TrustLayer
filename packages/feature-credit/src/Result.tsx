@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   TrendingUp,
 } from 'lucide-react-native';
-import type { Finding } from '@trustlayer/types';
+import type { Analysis, Finding, VerifyItem } from '@trustlayer/types';
 import {
   api,
   errorMessage,
@@ -34,6 +34,7 @@ import {
   ListGroup,
   Outcome,
   Pill,
+  ProfileSwitch,
   RadioOption,
   Row,
   SectionTitle,
@@ -44,8 +45,17 @@ import {
   TextField,
   useTheme,
 } from '@trustlayer/ui-native';
-import { keys, useAlerts, useAnalysis, useLatestAnalysis, useReviews } from './hooks';
-import { BasisPill, sourceIcon, statusPill } from './shared';
+import {
+  keys,
+  useAlerts,
+  useAnalysis,
+  useFinancialProfiles,
+  useLatestAnalysis,
+  useProfileView,
+  useReviews,
+} from './hooks';
+import { BasisPill, EvidenceBadge, sourceIcon, statusPill } from './shared';
+import { NeedsAnswerRow } from './Understand';
 
 const back = () => router.back();
 
@@ -55,8 +65,13 @@ export function ResultScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useAnalysis(id);
   const a = q.data;
-  const low = a?.confidence === 'low';
+  const low = a?.confidence === 'low' && a.outcome === 'insufficient';
   const bars = { low: 1, medium: 2, high: 3 };
+  const setProfile = useProfileView((x) => x.setProfile);
+  const profiles = useFinancialProfiles();
+  const hasBusiness = profiles.data?.kinds.includes('business') ?? false;
+  const personal = useLatestAnalysis('personal');
+  const business = useLatestAnalysis('business');
   return (
     <DetailScreen
       title="Result"
@@ -87,6 +102,21 @@ export function ResultScreen() {
         </>
       }
     >
+      {hasBusiness && a && (
+        <ProfileSwitch
+          options={[
+            { value: 'personal', label: 'Personal profile' },
+            { value: 'business', label: 'Business profile' },
+          ]}
+          value={a.profile}
+          onChange={(p) => {
+            setProfile(p);
+            const target = p === 'business' ? business.data : personal.data;
+            if (target)
+              router.replace({ pathname: '/credit/result/[id]', params: { id: target.id } });
+          }}
+        />
+      )}
       {!a ? (
         <>
           <Card style={{ gap: 12 }}>
@@ -102,7 +132,7 @@ export function ResultScreen() {
           <HeroCard>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text variant="caption" uppercase style={{ color: 'rgba(255,255,255,0.75)' }}>
-                Outcome
+                {`${a.profile === 'business' ? 'Business' : 'Personal'} · Credit assessment`}
               </Text>
               <View
                 style={{
@@ -134,10 +164,10 @@ export function ResultScreen() {
             >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text variant="small" style={{ color: 'rgba(255,255,255,0.8)' }}>
-                  Confidence
+                  Evidence confidence
                 </Text>
                 <Text variant="small" weight="600" style={{ color: low ? t.color.chart4 : '#fff' }}>
-                  {a.confidence.charAt(0).toUpperCase() + a.confidence.slice(1)}
+                  {a.confidenceLabel}
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -164,6 +194,8 @@ export function ResultScreen() {
             This shows an outcome band and how confident we are, not a credit score. It is not a
             lending decision.
           </Text>
+          <EvidenceQuality a={a} />
+          <StrengthsRisks strengths={a.strengths} risks={a.risksSummary} />
           {low ? (
             <>
               <SectionTitle>What would help</SectionTitle>
@@ -195,7 +227,7 @@ export function ResultScreen() {
               <ListGroup>
                 <Row
                   left={<IconCircle Icon={TrendingUp} size={36} />}
-                  title="Positive indicators"
+                  title="What helps"
                   detail={`${a.factors.positive.length} items`}
                   onPress={() =>
                     router.push({
@@ -206,7 +238,7 @@ export function ResultScreen() {
                 />
                 <Row
                   left={<IconCircle Icon={ShieldAlert} size={36} />}
-                  title="Risk indicators"
+                  title="What holds it back"
                   detail={`${a.factors.risks.length} items`}
                   onPress={() =>
                     router.push({
@@ -224,6 +256,14 @@ export function ResultScreen() {
                       pathname: '/credit/result/[id]/factors',
                       params: { id, tab: 'missing' },
                     })
+                  }
+                />
+                <Row
+                  left={<IconCircle Icon={ClipboardCheck} size={36} />}
+                  title="Needs verification"
+                  detail={`${a.toVerify.filter((v) => v.group === 'verify').length} items`}
+                  onPress={() =>
+                    router.push({ pathname: '/credit/result/[id]/improve', params: { id } })
                   }
                 />
               </ListGroup>
@@ -251,6 +291,139 @@ export function ResultScreen() {
             </>
           )}
         </>
+      )}
+    </DetailScreen>
+  );
+}
+
+/** Verified · Likely · Unknown split of the money behind the assessment. */
+function EvidenceQuality({ a }: { a: Analysis }) {
+  const t = useTheme();
+  const open = a.toVerify.filter((v) => v.status === 'unknown' || v.status === 'likely').length;
+  const parts = [
+    { v: a.quality.verified, c: t.color.chart1 },
+    { v: a.quality.likely, c: t.color.chart4 },
+    { v: a.quality.unknown, c: t.color.borderDefault },
+  ];
+  return (
+    <Card style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text variant="bodyLarge" weight="600">
+          Evidence quality
+        </Text>
+        <Text variant="identifier" color="brandAccent">
+          {a.quality.verified}% verified
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 3 }}>
+        {parts.map((p, i) =>
+          p.v > 0 ? (
+            <View key={i} style={{ flex: p.v, height: 8, borderRadius: 4, backgroundColor: p.c }} />
+          ) : null,
+        )}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <EvidenceBadge status="verified" label={`Verified ${a.quality.verified}%`} />
+        <EvidenceBadge status="likely" label={`Likely ${a.quality.likely}%`} />
+        <EvidenceBadge status="unknown" label={`Unknown ${a.quality.unknown}%`} />
+      </View>
+      {open > 0 && <NeedsAnswerRow profile={a.profile} />}
+    </Card>
+  );
+}
+
+function StrengthsRisks({ strengths, risks }: { strengths: string[]; risks: string[] }) {
+  const t = useTheme();
+  const col = (title: string, items: string[], color: string, dot: string) => (
+    <View style={{ flex: 1, gap: 8 }}>
+      <Text variant="caption" weight="600" uppercase style={{ color }}>
+        {title}
+      </Text>
+      {items.map((x) => (
+        <View key={x} style={{ flexDirection: 'row', gap: 8 }}>
+          <View
+            style={{ width: 6, height: 6, borderRadius: 3, marginTop: 6, backgroundColor: dot }}
+          />
+          <Text variant="small" style={{ flex: 1 }}>
+            {x}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+  return (
+    <Card style={{ flexDirection: 'row', gap: 14 }}>
+      {col('Strengths', strengths, t.color.brandAccent, t.color.chart1)}
+      {col('Risks', risks, t.color.statusWarning, t.color.chart4)}
+    </Card>
+  );
+}
+
+/** C6-e Improve your result: what needs verification and what is missing. */
+export function ImproveScreen() {
+  const t = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const q = useAnalysis(id);
+  const setProfile = useProfileView((x) => x.setProfile);
+  const act = (v: VerifyItem) => {
+    if (q.data) setProfile(q.data.profile);
+    if (v.action === 'answer') router.push('/credit/understand');
+    else if (v.action === 'confirm' && v.transactionId)
+      router.push({ pathname: '/credit/understand/confirm/[id]', params: { id: v.transactionId } });
+    else if (v.action === 'upload') router.push('/credit/upload?type=bank_statement');
+    else router.push({ pathname: '/credit/records/new', params: { profile: q.data?.profile } });
+  };
+  const group = (g: VerifyItem['group']) => q.data?.toVerify.filter((v) => v.group === g) ?? [];
+  return (
+    <DetailScreen title="Improve your result" onBack={back}>
+      <Text color="textSecondary">
+        These items lower our confidence. Sorting them out can change your result.
+      </Text>
+      {!q.data ? (
+        <SkeletonList rows={4} />
+      ) : (
+        (['verify', 'missing'] as const).map((g) =>
+          group(g).length ? (
+            <View key={g} style={{ gap: 12 }}>
+              <Text variant="caption" weight="600" color="textMuted" uppercase>
+                {g === 'verify' ? 'Needs verification' : 'Missing information'}
+              </Text>
+              {group(g).map((v) => (
+                <Card key={v.id} style={{ gap: 8 }}>
+                  <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                    <Text weight="600" style={{ flex: 1 }}>
+                      {v.title}
+                    </Text>
+                    <EvidenceBadge
+                      status={v.status}
+                      label={v.confidence != null ? `Likely · ${v.confidence}%` : undefined}
+                    />
+                  </View>
+                  <Text variant="small" color="textSecondary">
+                    {v.body}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => act(v)}
+                    style={{
+                      alignSelf: 'flex-start',
+                      paddingVertical: 8,
+                      paddingHorizontal: 14,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: t.color.brandAccent,
+                      backgroundColor: t.color.brandAccentSubtle,
+                    }}
+                  >
+                    <Text variant="small" weight="600" color="brandAccent">
+                      {v.actionLabel}
+                    </Text>
+                  </Pressable>
+                </Card>
+              ))}
+            </View>
+          ) : null,
+        )
       )}
     </DetailScreen>
   );

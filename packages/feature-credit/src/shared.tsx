@@ -1,6 +1,13 @@
 import type { ComponentType } from 'react';
 import { Pressable, View } from 'react-native';
-import { Building2, FileText, Landmark, Link2, Smartphone } from 'lucide-react-native';
+import {
+  Building2,
+  ChevronRight,
+  FileText,
+  Landmark,
+  Link2,
+  Smartphone,
+} from 'lucide-react-native';
 import type { ConnectionStatus, Finding, SourceKind } from '@trustlayer/types';
 import { Card, Pill, Text, useTheme, type Tone } from '@trustlayer/ui-native';
 
@@ -110,3 +117,45 @@ export const chartColors = (t: ReturnType<typeof useTheme>) => [
   '#9b8afb',
   t.color.chart5,
 ];
+
+/** Verified · Likely · Unknown (financial neutrality labels), plus Missing for gaps. */
+export function EvidenceBadge({
+  status,
+  label,
+}: {
+  status: 'verified' | 'likely' | 'unknown' | 'missing';
+  label?: string;
+}) {
+  const tone: Tone =
+    status === 'verified' ? 'success' : status === 'likely' ? 'warning' : 'neutral';
+  const text =
+    label ??
+    { verified: 'Verified', likely: 'Likely', unknown: 'Unknown', missing: 'Missing' }[status];
+  return <Pill label={text} tone={tone} />;
+}
+
+/** Amber row that leads to the payments waiting for an answer. */
+export function AttentionRow({ title, onPress }: { title: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
+        borderRadius: 20,
+        backgroundColor: t.color.statusWarningBg,
+      }}
+    >
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.color.chart4 }} />
+      <Text weight="600" style={{ flex: 1, color: t.color.statusWarning }}>
+        {title}
+      </Text>
+      <ChevronRight color={t.color.statusWarning} size={16} />
+    </Pressable>
+  );
+}

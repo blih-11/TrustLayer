@@ -1,9 +1,9 @@
 import type { Space } from '@trustlayer/types';
 
-type StepKey = 'contact' | 'code' | 'pin' | 'share' | 'connect' | 'details';
+type StepKey = 'contact' | 'code' | 'pin' | 'share' | 'profile' | 'connect' | 'details';
 
 const plan: Record<Space, StepKey[]> = {
-  credit: ['contact', 'code', 'pin', 'share', 'connect'],
+  credit: ['contact', 'code', 'pin', 'share', 'profile', 'connect'],
   health: ['contact', 'code', 'details'],
 };
 

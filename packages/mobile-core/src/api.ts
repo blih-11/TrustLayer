@@ -7,10 +7,10 @@ import { useSession } from './session';
 const webStorage =
   Platform.OS === 'web' && typeof globalThis.localStorage !== 'undefined'
     ? {
-        load: () => globalThis.localStorage.getItem('trustlayer.mock.v1'),
+        load: () => globalThis.localStorage.getItem('trustlayer.mock.v2'),
         save: (d: string) => {
           try {
-            globalThis.localStorage.setItem('trustlayer.mock.v1', d);
+            globalThis.localStorage.setItem('trustlayer.mock.v2', d);
           } catch {
             /* full or blocked */
           }
