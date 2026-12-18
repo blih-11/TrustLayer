@@ -55,20 +55,7 @@ export function PinEntry({
     <AuthScaffold
       onBack={onBack}
       step={step}
-      bottom={
-        <View style={{ paddingBottom: 24, gap: 12 }}>
-          <Keypad
-            disabled={busy}
-            leftKey={leftKey}
-            onDigit={(d) => {
-              setError(null);
-              setPin((p) => (p.length < 6 ? p + d : p));
-            }}
-            onDelete={() => setPin((p) => p.slice(0, -1))}
-          />
-          {below}
-        </View>
-      }
+      bottom={below ? <View style={{ paddingBottom: 24, gap: 12 }}>{below}</View> : undefined}
     >
       {above}
       <View style={{ gap: 8 }}>
@@ -87,6 +74,18 @@ export function PinEntry({
             {error}
           </Text>
         )}
+      </View>
+      {/* Figma U7: the keypad sits right under the dots, with the hint below it. */}
+      <View style={{ marginHorizontal: -24 }}>
+        <Keypad
+          disabled={busy}
+          leftKey={leftKey}
+          onDigit={(d) => {
+            setError(null);
+            setPin((p) => (p.length < 6 ? p + d : p));
+          }}
+          onDelete={() => setPin((p) => p.slice(0, -1))}
+        />
       </View>
       {note && (
         <Text variant="small" color="textMuted">

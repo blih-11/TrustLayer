@@ -100,6 +100,7 @@ export function ToggleRow({
             disabled={disabled}
             trackColor={{ true: t.color.brandAccent, false: t.color.borderDefault }}
             thumbColor="#ffffff"
+            {...({ activeThumbColor: '#ffffff' } as object)}
           />
           <Text variant="small" color="textMuted" style={{ width: 24 }}>
             {value ? 'On' : 'Off'}
