@@ -84,6 +84,7 @@ export function ContactScreen() {
 
   return (
     <AuthScaffold
+      look={intent === 'signUp' && space === 'credit' ? 'form' : 'auth'}
       onBack={() => router.back()}
       step={intent === 'signUp' ? stepFor(space, 'contact') : undefined}
       footer={

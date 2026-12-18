@@ -1,4 +1,5 @@
 export { useTheme, shadowStyle, type Theme } from './theme';
+export { LookContext, useLook, type Look } from './Look';
 export { fontFor } from './fonts';
 export { Text, type TextProps } from './Text';
 export { Card } from './Card';

@@ -18,6 +18,18 @@ export const art = {
     require('./health-intro-4.jpg'),
   ] as ImageSourcePropType[],
   welcome: require('./welcome-people.jpg') as ImageSourcePropType,
+  /** Figma AI hospital photos (App design › R04). Illustrative, not real hospitals. */
+  hospitals: [
+    require('./hospital-exterior.jpg'),
+    require('./hospital-reception.jpg'),
+    require('./hospital-imaging.jpg'),
+    require('./hospital-maternity.jpg'),
+  ] as ImageSourcePropType[],
+  /** Figma AI street map behind Find a hospital › map view (HS12 / HS12d). */
+  map: {
+    light: require('./map-light.jpg') as ImageSourcePropType,
+    dark: require('./map-dark.jpg') as ImageSourcePropType,
+  },
 };
 
 /** Mint behind the illustrations, so letterboxing never shows. */

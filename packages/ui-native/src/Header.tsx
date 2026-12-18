@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { Text } from './Text';
 import { useTheme } from './theme';
+import { useLook } from './Look';
 
 /** Top bar: round back button, optional centred title, optional right element. */
 export function Header({
@@ -15,6 +16,7 @@ export function Header({
   right?: ReactNode;
 }) {
   const t = useTheme();
+  const plain = useLook() !== 'app';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44 }}>
       <View style={{ width: 44 }}>
@@ -24,18 +26,22 @@ export function Header({
             accessibilityLabel="Back"
             onPress={onBack}
             hitSlop={8}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: t.color.surfacePrimary,
-              borderWidth: 1,
-              borderColor: t.color.borderSubtle,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            style={
+              plain
+                ? { width: 36, height: 36, justifyContent: 'center', marginLeft: -6 }
+                : {
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
+                    backgroundColor: t.color.surfacePrimary,
+                    borderWidth: 1,
+                    borderColor: t.color.borderSubtle,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }
+            }
           >
-            <ChevronLeft color={t.color.textPrimary} size={20} />
+            <ChevronLeft color={t.color.textPrimary} size={plain ? 24 : 20} />
           </Pressable>
         )}
       </View>
@@ -46,7 +52,7 @@ export function Header({
           </Text>
         )}
       </View>
-      <View style={{ width: 44, alignItems: 'flex-end' }}>{right}</View>
+      <View style={{ minWidth: 44, alignItems: 'flex-end' }}>{right}</View>
     </View>
   );
 }
