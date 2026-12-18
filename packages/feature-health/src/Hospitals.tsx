@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   Building2,
   Clock,
   LocateFixed,
   MapPin,
+  ShieldCheck,
   Search,
   SlidersHorizontal,
   Stethoscope,
 } from 'lucide-react-native';
 import type { Hospital } from '@trustlayer/types';
-import { api, errorMessage, useMutation, useQuery, useQueryClient } from '@trustlayer/mobile-core';
+import {
+  api,
+  art,
+  errorMessage,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@trustlayer/mobile-core';
+import { palette } from '@trustlayer/tokens';
 import {
   Banner,
   Button,
@@ -42,26 +51,71 @@ const categories = [
   'Dental clinic',
 ];
 
-/** Placeholder hospital image block (photos in Figma R04 are not shipped yet). */
-function HospitalPhoto({ h, height = 96 }: { h: Hospital; height?: number }) {
+/** Figma AI photo for a hospital (R04). Illustrative only: chosen from the id, not the real site. */
+export function hospitalPhoto(id: string, offset = 0) {
+  let n = 0;
+  for (const ch of id) n = (n * 31 + ch.charCodeAt(0)) % 997;
+  return art.hospitals[(n + offset) % art.hospitals.length];
+}
+
+function HospitalPhoto({
+  h,
+  height = 112,
+  radius = 14,
+  badge,
+}: {
+  h: Hospital;
+  height?: number;
+  radius?: number;
+  badge?: string;
+}) {
+  return (
+    <View style={{ height, borderRadius: radius, overflow: 'hidden' }}>
+      <Image
+        source={hospitalPhoto(h.id)}
+        style={{ width: '100%', height: '100%' }}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
+      />
+      {badge && (
+        <View
+          style={{
+            position: 'absolute',
+            left: 8,
+            bottom: 8,
+            paddingHorizontal: 8,
+            paddingVertical: 3,
+            borderRadius: 999,
+            backgroundColor: palette.teal[700],
+          }}
+        >
+          <Text variant="small" weight="600" style={{ color: '#ffffff', fontSize: 11 }}>
+            {badge}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Participating() {
   const t = useTheme();
-  const tint = [
-    t.color.brandAccentSubtle,
-    t.color.statusInformationBg,
-    t.color.statusSuccessBg,
-    t.color.statusWarningBg,
-  ][h.name.length % 4];
   return (
     <View
       style={{
-        height,
-        borderRadius: 14,
-        backgroundColor: tint,
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
+        gap: 4,
+        paddingHorizontal: 7,
+        paddingVertical: 3,
+        borderRadius: 999,
+        backgroundColor: t.color.statusSuccessBg,
       }}
     >
-      <Building2 color={t.color.brandAccent} size={height * 0.32} />
+      <ShieldCheck size={11} color={t.color.statusSuccess} />
+      <Text variant="small" weight="600" style={{ color: t.color.statusSuccess, fontSize: 10 }}>
+        Participating
+      </Text>
     </View>
   );
 }
@@ -87,7 +141,18 @@ export function FindHospitalScreen() {
   const searching = Boolean(debounced) || near || category;
 
   return (
-    <DetailScreen title="Find a hospital" onBack={back}>
+    <DetailScreen
+      title="Find a hospital"
+      onBack={back}
+      footer={
+        list.some((h) => h.city === 'Lagos') ? (
+          <Button
+            label={`Show on map · ${list.filter((h) => h.city === 'Lagos').length}`}
+            onPress={() => router.push('/health/hospitals/map')}
+          />
+        ) : undefined
+      }
+    >
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
         <View style={{ flex: 1 }}>
           <TextField
@@ -159,7 +224,11 @@ export function FindHospitalScreen() {
             {list.map((h) => (
               <Row
                 key={h.id}
-                left={<IconCircle Icon={Building2} size={40} />}
+                left={
+                  <View style={{ width: 52 }}>
+                    <HospitalPhoto h={h} height={44} radius={10} />
+                  </View>
+                }
                 title={h.name}
                 detail={`${h.category} · ${h.area}, ${h.city}${h.distanceKm !== null && near ? ` · ${h.distanceKm} km` : ''}`}
                 onPress={() =>
@@ -182,16 +251,29 @@ export function FindHospitalScreen() {
                 }
                 style={{ width: '47%' }}
               >
-                <Card style={{ padding: 10, gap: 8 }}>
-                  <HospitalPhoto h={h} />
-                  <Text variant="small" weight="600" numberOfLines={1}>
-                    {h.name}
-                  </Text>
-                  <Text
-                    variant="small"
-                    color="textMuted"
-                    numberOfLines={1}
-                  >{`${h.area}, ${h.city}`}</Text>
+                <Card style={{ padding: 8, gap: 6 }}>
+                  <HospitalPhoto
+                    h={h}
+                    badge={h.distanceKm !== null ? `${h.distanceKm} km` : undefined}
+                  />
+                  <View style={{ paddingHorizontal: 4, gap: 2 }}>
+                    <Text
+                      variant="small"
+                      weight="600"
+                      style={{ color: t.color.brandAccent, fontSize: 11 }}
+                    >
+                      {h.hours}
+                    </Text>
+                    <Text variant="small" weight="600" numberOfLines={1}>
+                      {h.name}
+                    </Text>
+                    <Text variant="small" color="textMuted" numberOfLines={1}>
+                      {`${h.category} · ${h.area}`}
+                    </Text>
+                    <View style={{ flexDirection: 'row', marginTop: 4 }}>
+                      <Participating />
+                    </View>
+                  </View>
                 </Card>
               </Pressable>
             ))}
@@ -326,7 +408,7 @@ export function HospitalDetailScreen() {
         />
       }
     >
-      <HospitalPhoto h={x} height={150} />
+      <PhotoGallery h={x} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pill label="Works with TrustLayer" tone="success" />
         <Pill label={x.category} tone="neutral" />
@@ -356,6 +438,58 @@ export function HospitalDetailScreen() {
         The hospital sees your application status and amount, never your finances.
       </Banner>
     </DetailScreen>
+  );
+}
+
+/** H14 hero photo with a counter and thumbnails. */
+function PhotoGallery({ h }: { h: Hospital }) {
+  const t = useTheme();
+  const [i, setI] = useState(0);
+  const photos = art.hospitals.map((_, k) => hospitalPhoto(h.id, k));
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ height: 190, borderRadius: 18, overflow: 'hidden' }}>
+        <Image source={photos[i]} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+        <View
+          style={{
+            position: 'absolute',
+            right: 10,
+            bottom: 10,
+            paddingHorizontal: 8,
+            paddingVertical: 3,
+            borderRadius: 999,
+            backgroundColor: 'rgba(15,28,54,0.6)',
+          }}
+        >
+          <Text variant="small" weight="600" style={{ color: '#ffffff', fontSize: 11 }}>
+            {`${i + 1} / ${photos.length}`}
+          </Text>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {photos.map((src, k) => (
+          <Pressable
+            key={k}
+            accessibilityRole="button"
+            accessibilityLabel={`Photo ${k + 1}`}
+            onPress={() => setI(k)}
+            style={{
+              flex: 1,
+              height: 52,
+              borderRadius: 10,
+              overflow: 'hidden',
+              borderWidth: 2,
+              borderColor: k === i ? t.color.brandAccent : 'transparent',
+            }}
+          >
+            <Image source={src} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+          </Pressable>
+        ))}
+      </View>
+      <Text variant="small" color="textMuted">
+        Illustrative photos.
+      </Text>
+    </View>
   );
 }
 

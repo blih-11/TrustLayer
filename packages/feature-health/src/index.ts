@@ -3,6 +3,7 @@ import type { TabItem } from '@trustlayer/ui-native';
 
 export { HealthHomeScreen } from './Home';
 export * from './Hospitals';
+export { HospitalMapScreen } from './HospitalMap';
 export * from './Apply';
 export * from './Payments';
 export * from './Support';

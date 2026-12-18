@@ -35,18 +35,41 @@ export const passwordOk = (pw: string) => passwordChecks(pw).every((c) => c.ok);
 /** "PASSWORD CHECKS" list under a new password field. */
 export function PasswordChecks({ value }: { value: string }) {
   const t = useTheme();
+  // Figma I2: a soft panel; met rules get a green dot, open ones a dash.
   return (
-    <View style={{ gap: 8 }}>
-      <Text variant="caption" color="textMuted" weight="600">
+    <View
+      style={{
+        gap: 8,
+        padding: 12,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: t.color.borderSubtle,
+        backgroundColor: t.color.backgroundSecondary,
+      }}
+    >
+      <Text variant="caption" color="textMuted" weight="600" style={{ letterSpacing: 1 }}>
         PASSWORD CHECKS
       </Text>
       {passwordChecks(value).map((c) => (
-        <View key={c.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          {c.ok ? (
-            <CheckCircle2 size={16} color={t.color.statusSuccess} />
-          ) : (
-            <Circle size={16} color={t.color.textMuted} />
-          )}
+        <View
+          key={c.label}
+          accessibilityLabel={`${c.label}: ${c.ok ? 'met' : 'not yet'}`}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+        >
+          <View style={{ width: 10, alignItems: 'center' }}>
+            {c.ok ? (
+              <View
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: 5,
+                  backgroundColor: t.color.statusSuccess,
+                }}
+              />
+            ) : (
+              <View style={{ width: 8, height: 1.5, backgroundColor: t.color.textMuted }} />
+            )}
+          </View>
           <Text variant="small" color={c.ok ? 'textPrimary' : 'textSecondary'}>
             {c.label}
           </Text>

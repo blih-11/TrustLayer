@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import {
+  Check,
   CheckCircle2,
   ChevronRight,
   FileText,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react-native';
 import { consentLabels, MAX_LINKED_BANKS, type ConsentPurpose } from '@trustlayer/types';
 import { api, errorMessage } from '@trustlayer/mobile-core';
+import { palette } from '@trustlayer/tokens';
 import {
   AuthScaffold,
   Banner,
@@ -65,6 +67,7 @@ export function PermissionsScreen() {
 
   return (
     <AuthScaffold
+      look="form"
       onBack={() => router.back()}
       step={stepFor('credit', 'share')}
       title="Choose what you share"
@@ -145,6 +148,7 @@ export function ProfileTypeScreen() {
   });
   return (
     <AuthScaffold
+      look="form"
       onBack={() => router.back()}
       step={stepFor('credit', 'profile')}
       title="Who is this profile for?"
@@ -320,6 +324,7 @@ export function ConnectAccountsScreen() {
 
   return (
     <AuthScaffold
+      look="form"
       onBack={() => router.back()}
       step={stepFor('credit', 'connect')}
       title="Add your financial records"
@@ -485,6 +490,7 @@ export function IdentityReadyScreen() {
   };
   return (
     <AuthScaffold
+      look="form"
       footer={
         <>
           <Button
@@ -502,7 +508,21 @@ export function IdentityReadyScreen() {
       }
     >
       <Logo />
-      <IconBadge Icon={CheckCircle2} tone="success" />
+      {/* Figma I5: a solid green 64 px disc with a white tick. */}
+      <View
+        accessibilityLabel="Done"
+        style={{
+          width: 64,
+          height: 64,
+          borderRadius: 32,
+          alignSelf: 'center',
+          backgroundColor: palette.success[700],
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Check size={34} color="#ffffff" strokeWidth={2.5} />
+      </View>
       <Text variant="heading2">Your financial identity is ready</Text>
       <Text color="textSecondary">You can request an assessment whenever you are ready.</Text>
       {enroll.isError && <Banner tone="danger">{errorMessage(enroll.error)}</Banner>}

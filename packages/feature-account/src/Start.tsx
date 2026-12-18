@@ -2,6 +2,7 @@ import { Image, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Building2, Eye, PencilLine, ToggleRight } from 'lucide-react-native';
 import { art, artBackground, Illustration, useAuthFlow } from '@trustlayer/mobile-core';
+import { palette } from '@trustlayer/tokens';
 import { AuthScaffold, Button, Card, IconCircle, Logo, Text } from '@trustlayer/ui-native';
 
 const points = [
@@ -28,6 +29,7 @@ export function CreditWelcomeScreen() {
   const artWidth = Math.min(width, 560) - 48;
   return (
     <AuthScaffold
+      look="form"
       footer={
         <>
           <Button
@@ -63,9 +65,18 @@ export function CreditWelcomeScreen() {
       />
       <Text variant="heading2">Your financial identity, built from real activity</Text>
       <View style={{ gap: 14 }}>
-        {points.map(({ Icon, title, body }) => (
+        {points.map(({ title, body }) => (
           <View key={title} style={{ flexDirection: 'row', gap: 12 }}>
-            <IconCircle Icon={Icon} size={32} />
+            {/* Figma I1: small brand-green dots, not icon circles. */}
+            <View
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: 5,
+                marginTop: 5,
+                backgroundColor: palette.teal[700],
+              }}
+            />
             <View style={{ flex: 1, gap: 2 }}>
               <Text weight="600">{title}</Text>
               <Text variant="small" color="textSecondary">
