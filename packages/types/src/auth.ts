@@ -26,8 +26,8 @@ export const verifyResponseSchema = z.object({
   verified: z.literal(true),
   setupToken: z.string(),
   /**
-   * PROPOSED (not yet in the API): true when the account already has a PIN, so the app
-   * asks for that PIN to trust this device instead of creating a new one.
+   * True when the account already has a PIN, so the app asks for that PIN to trust this
+   * device (POST /auth/device) instead of creating a new one. The API always sends it.
    */
   hasPin: z.boolean().optional(),
 });
@@ -86,13 +86,16 @@ export const meResponseSchema = z.object({
 export type MeResponse = z.infer<typeof meResponseSchema>;
 
 /**
- * PROPOSED: POST /auth/device → 201. Trust a new device for an existing account:
- * a verified setup token plus the account's current PIN.
+ * POST /auth/device → 201. Trust a new device for an existing account: a verified setup token
+ * plus the account's current PIN. 401 invalid token or PIN, 423 locked, 409 no PIN yet.
  */
 export const deviceTrustRequestSchema = pinSetupRequestSchema;
 export type DeviceTrustRequest = z.infer<typeof deviceTrustRequestSchema>;
 
-/** PROPOSED: POST /auth/pin/reset → 201. Forgot PIN: a verified setup token and a new PIN. */
+/**
+ * POST /auth/pin/reset → 201. Forgot PIN: a verified setup token and a new PIN. Signs out every
+ * other session and clears any lockout. 400 weak PIN, 401 invalid token, 409 no PIN yet.
+ */
 export const pinResetRequestSchema = pinSetupRequestSchema;
 export type PinResetRequest = z.infer<typeof pinResetRequestSchema>;
 

@@ -52,7 +52,8 @@ export function createApp(options: AppOptions = {}) {
   app.use('/auth', limits.auth);
   app.use('/auth/register', limits.register);
   app.use('/auth/verify', limits.verify);
-  app.use('/auth/pin', limits.pin);
+  app.use('/auth/pin', limits.pin); // also covers /auth/pin/reset
+  app.use('/auth/device', limits.device);
   app.use('/auth/login', limits.login);
   app.use('/auth/refresh', limits.refresh);
   app.use('/auth', identityRouter);

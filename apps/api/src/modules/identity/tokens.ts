@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
 import { config } from '../../config.js';
 
@@ -8,16 +8,19 @@ export async function signSetupToken(userId: string): Promise<string> {
   return new SignJWT({ purpose: 'pin_setup' })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
+    .setJti(randomUUID())
     .setIssuedAt()
     .setExpirationTime(`${config.setupTokenTtlMinutes}m`)
     .sign(key);
 }
 
-export async function verifySetupToken(token: string): Promise<string | null> {
+export type SetupClaims = { userId: string; jti: string };
+
+export async function verifySetupToken(token: string): Promise<SetupClaims | null> {
   try {
     const { payload } = await jwtVerify(token, key, { algorithms: ['HS256'] });
-    if (payload.purpose !== 'pin_setup' || !payload.sub) return null;
-    return payload.sub;
+    if (payload.purpose !== 'pin_setup' || !payload.sub || !payload.jti) return null;
+    return { userId: payload.sub, jti: payload.jti };
   } catch {
     return null;
   }

@@ -20,6 +20,7 @@ export const relaxedLimits: NonNullable<AppOptions['rateLimits']> = {
   register: relaxed,
   verify: relaxed,
   pin: relaxed,
+  device: relaxed,
   login: relaxed,
   refresh: relaxed,
 };
@@ -117,3 +118,19 @@ export async function createAccount(
     refreshToken: created.body.refreshToken as string,
   };
 }
+
+// Signs in again to an existing account by code. Returns the setup token and whether the
+// account already has a PIN. (Backdates earlier codes so the 60 second resend limit is not hit.)
+export async function verifyAgain(base: string, email: string) {
+  await pool.query("update verification_codes set created_at = now() - interval '5 minutes'");
+  await post(base, '/auth/register', { email });
+  const res = await post(base, '/auth/verify', { email, code: lastCode(email) });
+  return {
+    status: res.status,
+    setupToken: res.body.setupToken as string,
+    hasPin: res.body.hasPin as boolean | undefined,
+    body: res.body,
+  };
+}
+
+export const phone2 = { platform: 'android' as const, label: 'Second phone' };
