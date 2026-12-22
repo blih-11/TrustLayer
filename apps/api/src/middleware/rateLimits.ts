@@ -20,6 +20,7 @@ export function createRateLimiters(overrides: RateLimitOverrides = {}) {
     register: make('register'),
     verify: make('verify'),
     pin: make('pin'),
+    device: make('device'),
     login: make('login'),
     refresh: make('refresh'),
   };

@@ -76,6 +76,7 @@ export const config = {
     register: { windowMs: minutes(60), limit: 20 },
     verify: { windowMs: minutes(15), limit: 40 },
     pin: { windowMs: minutes(15), limit: 30 },
+    device: { windowMs: minutes(15), limit: 30 },
     login: { windowMs: minutes(15), limit: 40 },
     refresh: { windowMs: minutes(15), limit: 120 },
   } satisfies Record<string, RateLimitRule>,

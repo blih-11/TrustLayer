@@ -1,7 +1,8 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import { z } from 'zod';
 import { startRegistration, verifyRegistration } from './identity.service.js';
 import { createPinAndSession } from './pin.service.js';
+import { resetPin, trustNewDevice, userHasPin, type DeviceResult } from './device.service.js';
 import { loginWithPin } from './login.service.js';
 import { refreshSession, logoutSession, logoutAllSessions } from './refresh.service.js';
 import { authenticate } from './auth.middleware.js';
@@ -97,7 +98,11 @@ identityRouter.post('/verify', async (req, res) => {
       res.status(400).json({ error: 'Invalid or expired code' });
       return;
     }
-    res.json({ verified: true, setupToken: await signSetupToken(userId) });
+    res.json({
+      verified: true,
+      setupToken: await signSetupToken(userId),
+      hasPin: await userHasPin(userId),
+    });
   } catch (err) {
     console.error('Verification failed:', err);
     res.status(500).json({ error: 'Something went wrong' });
@@ -113,13 +118,13 @@ identityRouter.post('/pin', async (req, res) => {
 
   const { setupToken, pin, device } = parsed.data;
   try {
-    const userId = await verifySetupToken(setupToken);
-    if (!userId) {
+    const claims = await verifySetupToken(setupToken);
+    if (!claims) {
       res.status(401).json({ error: 'Invalid or expired setup token' });
       return;
     }
 
-    const result = await createPinAndSession(userId, pin, device);
+    const result = await createPinAndSession(claims.userId, claims.jti, pin, device);
     if (!result.ok) {
       if (result.reason === 'weak_pin') {
         res.status(400).json({ error: 'PIN is too easy to guess' });
@@ -229,6 +234,81 @@ identityRouter.post('/logout-all', authenticate, async (req, res) => {
     res.status(204).send();
   } catch (err) {
     console.error('Logout-all failed:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+function sendDeviceResult(res: Response, result: DeviceResult) {
+  if (result.ok) {
+    res.status(201).json({
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      deviceId: result.deviceId,
+      expiresIn: result.expiresIn,
+    });
+    return;
+  }
+  switch (result.reason) {
+    case 'invalid_token':
+      res.status(401).json({ error: 'Invalid or expired setup token' });
+      return;
+    case 'weak_pin':
+      res.status(400).json({ error: 'PIN is too easy to guess' });
+      return;
+    case 'invalid':
+      res.status(401).json({ error: 'Invalid credentials' });
+      return;
+    case 'locked':
+      res.status(423).json({
+        error: 'Too many attempts. Try again later.',
+        retryAfterSeconds: result.retryAfterSeconds,
+      });
+      return;
+    default:
+      res.status(409).json({ error: 'Unable to complete this request' });
+  }
+}
+
+// Existing account, new phone: setup token from a verified code, plus the current PIN.
+identityRouter.post('/device', async (req, res) => {
+  const parsed = pinBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid request' });
+    return;
+  }
+
+  const { setupToken, pin, device } = parsed.data;
+  try {
+    const claims = await verifySetupToken(setupToken);
+    if (!claims) {
+      res.status(401).json({ error: 'Invalid or expired setup token' });
+      return;
+    }
+    sendDeviceResult(res, await trustNewDevice(claims.userId, claims.jti, pin, device));
+  } catch (err) {
+    console.error('Device trust failed:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+// Forgot PIN: setup token from a verified code, plus a new PIN. Signs out every other session.
+identityRouter.post('/pin/reset', async (req, res) => {
+  const parsed = pinBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid request' });
+    return;
+  }
+
+  const { setupToken, pin, device } = parsed.data;
+  try {
+    const claims = await verifySetupToken(setupToken);
+    if (!claims) {
+      res.status(401).json({ error: 'Invalid or expired setup token' });
+      return;
+    }
+    sendDeviceResult(res, await resetPin(claims.userId, claims.jti, pin, device));
+  } catch (err) {
+    console.error('PIN reset failed:', err);
     res.status(500).json({ error: 'Something went wrong' });
   }
 });

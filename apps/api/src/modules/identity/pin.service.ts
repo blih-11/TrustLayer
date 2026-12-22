@@ -1,6 +1,7 @@
 import { pool } from '../../db.js';
 import { config } from '../../config.js';
 import { hashPin, isWeakPin } from './pin.js';
+import { consumeSetupToken } from './setup-token.store.js';
 import { hashRefreshToken, newRefreshToken, signAccessToken } from './tokens.js';
 
 export type DeviceInfo = { platform: 'ios' | 'android'; label?: string | undefined };
@@ -17,6 +18,7 @@ export type PinSetupResult =
 
 export async function createPinAndSession(
   userId: string,
+  jti: string,
   pin: string,
   device: DeviceInfo,
 ): Promise<PinSetupResult> {
@@ -38,6 +40,11 @@ export async function createPinAndSession(
       [userId],
     );
     if (user.rowCount === 0) {
+      await client.query('rollback');
+      return { ok: false, reason: 'unavailable' };
+    }
+
+    if (!(await consumeSetupToken(client, jti, userId))) {
       await client.query('rollback');
       return { ok: false, reason: 'unavailable' };
     }

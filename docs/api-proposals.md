@@ -10,11 +10,11 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 
 ## Auth (extends the existing identity module)
 
-| Endpoint                     | Body                          | Response              | Why                                                                            |
-| ---------------------------- | ----------------------------- | --------------------- | ------------------------------------------------------------------------------ |
-| `POST /auth/verify` (change) | as today                      | add `hasPin: boolean` | Tells the app whether to create a PIN or ask for the existing one              |
-| `POST /auth/device`          | `{ setupToken, pin, device }` | 201 like `/auth/pin`  | Existing account signs in on a new phone: code + current PIN trusts the device |
-| `POST /auth/pin/reset`       | `{ setupToken, pin, device }` | 201 like `/auth/pin`  | Forgot PIN: code + new PIN; should revoke other sessions                       |
+| Endpoint                     | Body                          | Response                          | Why                                                                            |
+| ---------------------------- | ----------------------------- | --------------------------------- | ------------------------------------------------------------------------------ |
+| `POST /auth/verify` (change) | as today                      | add `hasPin: boolean` (**built**) | Tells the app whether to create a PIN or ask for the existing one              |
+| `POST /auth/device`          | `{ setupToken, pin, device }` | 201 like `/auth/pin` (**built**)  | Existing account signs in on a new phone: code + current PIN trusts the device |
+| `POST /auth/pin/reset`       | `{ setupToken, pin, device }` | 201 like `/auth/pin` (**built**)  | Forgot PIN: code + new PIN; should revoke other sessions                       |
 
 ## Profile and spaces
 
