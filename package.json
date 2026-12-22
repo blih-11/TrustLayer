@@ -18,7 +18,9 @@
     "dev:api": "pnpm -F @trustlayer/api dev",
     "dev:web": "pnpm -F @trustlayer/web dev",
     "dev:admin": "pnpm -F @trustlayer/admin dev",
-    "dev:mobile": "pnpm -F @trustlayer/mobile start"
+    "dev:mobile": "pnpm -F @trustlayer/mobile start",
+    "db:test:create": "docker exec trustlayer-postgres psql -U trustlayer -d postgres -c \"create database trustlayer_test\"",
+    "test:api": "pnpm -F @trustlayer/api test"
   },
   "devDependencies": {
     "prettier": "^3.10.1",

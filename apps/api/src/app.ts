@@ -1,0 +1,65 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { pool } from './db.js';
+import { config } from './config.js';
+import { errorHandler, notFound } from './middleware/errors.js';
+import { createRateLimiters, type RateLimitOverrides } from './middleware/rateLimits.js';
+import { identityRouter } from './modules/identity/identity.routes.js';
+import { meRouter } from './modules/identity/me.routes.js';
+
+export type AppOptions = { rateLimits?: RateLimitOverrides };
+
+export function createApp(options: AppOptions = {}) {
+  const app = express();
+  const limits = createRateLimiters(options.rateLimits);
+
+  if (config.trustProxy !== false) app.set('trust proxy', config.trustProxy);
+
+  app.use(helmet()); // security headers, and removes X-Powered-By
+  app.use(
+    cors({
+      // Requests with no Origin header (the mobile app, curl, server to server) pass through.
+      // Browsers must come from an origin on the allow list.
+      origin: (origin, callback) => {
+        callback(null, !origin || config.corsOrigins.includes(origin));
+      },
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+      maxAge: 600,
+    }),
+  );
+  app.use(express.json({ limit: config.bodyLimit }));
+
+  app.get('/health', (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'trustlayer-api',
+      time: new Date().toISOString(),
+    });
+  });
+
+  app.get('/health/db', async (_req, res) => {
+    try {
+      const result = await pool.query('select now() as now');
+      res.json({ status: 'ok', database: 'connected', time: result.rows[0]?.now });
+    } catch (err) {
+      console.error('Database health check failed:', err);
+      res.status(503).json({ status: 'error', database: 'unreachable' });
+    }
+  });
+
+  app.use('/auth', limits.auth);
+  app.use('/auth/register', limits.register);
+  app.use('/auth/verify', limits.verify);
+  app.use('/auth/pin', limits.pin);
+  app.use('/auth/login', limits.login);
+  app.use('/auth/refresh', limits.refresh);
+  app.use('/auth', identityRouter);
+  app.use('/me', meRouter);
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+}

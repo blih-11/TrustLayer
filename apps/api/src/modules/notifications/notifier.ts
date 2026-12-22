@@ -10,4 +10,9 @@ export class ConsoleNotifier implements Notifier {
   }
 }
 
-export const notifier: Notifier = new ConsoleNotifier();
+export let notifier: Notifier = new ConsoleNotifier();
+
+// Lets tests capture codes, and lets real providers be plugged in later.
+export function setNotifier(next: Notifier) {
+  notifier = next;
+}
