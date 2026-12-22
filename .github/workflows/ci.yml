@@ -14,6 +14,22 @@ jobs:
   checks:
     name: Format, typecheck, lint, build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: trustlayer_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d trustlayer_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/trustlayer_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +49,7 @@ jobs:
         run: pnpm lint
       - name: Build web and admin
         run: pnpm build
-      - name: Tests
+      - name: Tests (API integration tests run against the Postgres service)
         run: pnpm -r --if-present test
 
   mobile:
