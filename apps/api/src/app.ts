@@ -7,6 +7,11 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { createRateLimiters, type RateLimitOverrides } from './middleware/rateLimits.js';
 import { identityRouter } from './modules/identity/identity.routes.js';
 import { meRouter } from './modules/identity/me.routes.js';
+import {
+  consentsRouter,
+  enrollmentsRouter,
+  profileRouter,
+} from './modules/account/account.routes.js';
 
 export type AppOptions = { rateLimits?: RateLimitOverrides };
 
@@ -58,6 +63,9 @@ export function createApp(options: AppOptions = {}) {
   app.use('/auth/refresh', limits.refresh);
   app.use('/auth', identityRouter);
   app.use('/me', meRouter);
+  app.use('/me/profile', profileRouter);
+  app.use('/me/enrollments', enrollmentsRouter);
+  app.use('/consents', consentsRouter);
 
   app.use(notFound);
   app.use(errorHandler);

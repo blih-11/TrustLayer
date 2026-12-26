@@ -16,7 +16,7 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `POST /auth/device`          | `{ setupToken, pin, device }` | 201 like `/auth/pin` (**built**)  | Existing account signs in on a new phone: code + current PIN trusts the device |
 | `POST /auth/pin/reset`       | `{ setupToken, pin, device }` | 201 like `/auth/pin` (**built**)  | Forgot PIN: code + new PIN; should revoke other sessions                       |
 
-## Profile and spaces
+## Profile and spaces (built)
 
 | Endpoint                      | Body                                    | Response                                               |
 | ----------------------------- | --------------------------------------- | ------------------------------------------------------ |
@@ -25,7 +25,7 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /me/enrollments`         |                                         | `{ credit: isoDate \| null, health: isoDate \| null }` |
 | `POST /me/enrollments/:space` | `{}`                                    | enrollments (space is `credit` or `health`)            |
 
-## Consent
+## Consent (built)
 
 | Endpoint                 | Body          | Response                                                                                    |
 | ------------------------ | ------------- | ------------------------------------------------------------------------------------------- |

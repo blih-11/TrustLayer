@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import type { Space } from './spaces';
 
-// PROPOSED contracts (not yet in the API). The mobile app runs on mocks of these until they land.
+// Profile and enrollments are built in the API (GET and PATCH /me/profile, GET /me/enrollments
+// and POST /me/enrollments/:space). Devices are still proposed.
 
 /** PATCH /me/profile → 200 (Healthcare H4 Basic details, Credit C15 Personal details) */
 export const profileSchema = z.object({
@@ -11,7 +12,7 @@ export const profileSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
-  /** PROPOSED: contact email kept on the profile when sign-up used a phone number. */
+  /** Contact email kept on the profile when sign-up used a phone number. */
   email: z.string().email().optional(),
 });
 export type Profile = z.infer<typeof profileSchema>;
