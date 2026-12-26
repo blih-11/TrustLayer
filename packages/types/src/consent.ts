@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-// PROPOSED contracts (not yet in the API).
+// Built in the API: GET /consents and PUT /consents/:purpose. Every change is kept in a permanent
+// history. Identity cannot be switched off (409).
 
 /** Each data source a user can switch on or off (Credit I3 / C8). */
 export const consentPurposeSchema = z.enum([
