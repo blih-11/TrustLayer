@@ -4,7 +4,7 @@ import type { IdentityStatus } from '@trustlayer/types';
 import { pool } from '../../db.js';
 import { config } from '../../config.js';
 import { generateCode } from '../identity/otp.js';
-import { notifier } from '../notifications/notifier.js';
+import { notifier, SendFailed } from '../notifications/notifier.js';
 import { identityProvider, ProviderUnavailable, type IdentityRecord } from './provider.js';
 
 type Kind = 'nin' | 'bvn';
@@ -211,7 +211,16 @@ export async function startBvn(userId: string, bvn: string) {
     });
   });
   // The code goes to the phone on the BVN record, not the one used to sign up.
-  await notifier.sendCode('phone', record.phone, code);
+  try {
+    await notifier.sendCode('phone', record.phone, code);
+  } catch (err) {
+    if (!(err instanceof SendFailed)) throw err;
+    await pool.query(
+      'update identity_checks set code_hash = null, code_sent_at = null where user_id = $1',
+      [userId],
+    );
+    throw new KycError(503, 'We could not send your code. Please try again.');
+  }
   return { phoneMasked: maskPhone(record.phone) };
 }
 
