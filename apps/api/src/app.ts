@@ -12,6 +12,7 @@ import {
   enrollmentsRouter,
   profileRouter,
 } from './modules/account/account.routes.js';
+import { kycRouter } from './modules/kyc/kyc.routes.js';
 
 export type AppOptions = { rateLimits?: RateLimitOverrides };
 
@@ -66,6 +67,7 @@ export function createApp(options: AppOptions = {}) {
   app.use('/me/profile', profileRouter);
   app.use('/me/enrollments', enrollmentsRouter);
   app.use('/consents', consentsRouter);
+  app.use('/identity', limits.identity, kycRouter);
 
   app.use(notFound);
   app.use(errorHandler);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// PROPOSED contracts (not yet in the API): NIN and BVN verification (C-K / H-N).
+// NIN and BVN verification (C-K / H-N). Built in the API. The BVN step needs a verified NIN.
 
 export const ninSchema = z.string().regex(/^\d{11}$/, 'NIN has 11 digits');
 export const bvnSchema = z.string().regex(/^\d{11}$/, 'BVN has 11 digits');

@@ -32,7 +32,10 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
-## Identity (NIN and BVN)
+## Identity (NIN and BVN) (built)
+
+The BVN step needs a verified NIN (409 otherwise). Lookups are limited to 5 per hour per account.
+The provider is a mock in development; production returns 503 until a real one is plugged in.
 
 | Endpoint                     | Body            | Response                                                            |
 | ---------------------------- | --------------- | ------------------------------------------------------------------- |
