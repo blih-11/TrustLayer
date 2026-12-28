@@ -49,7 +49,17 @@ export async function startRegistration(channel: Channel, destination: string): 
     [userId, channel, hashCode(userId, code), config.otpTtlMinutes],
   );
 
-  await notifier.sendCode(channel, destination, code);
+  try {
+    await notifier.sendCode(channel, destination, code);
+  } catch (err) {
+    // Remove the unsent code, so the person can try again without waiting.
+    await pool.query(
+      `delete from verification_codes
+       where user_id = $1 and purpose = 'register' and consumed_at is null`,
+      [userId],
+    );
+    throw err;
+  }
 }
 
 export async function verifyRegistration(

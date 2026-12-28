@@ -61,6 +61,9 @@ export const config = {
   otpResendSeconds: 60,
   otpMaxAttempts: 5,
   jwtSecret: secret('JWT_SECRET'),
+  // Keys the hashes of NIN and BVN. Changing it breaks duplicate detection.
+  identitySecret: secret('IDENTITY_SECRET'),
+  identityLookupsPerHour: 5,
   setupTokenTtlMinutes: 10,
   accessTokenTtlMinutes: 15,
   refreshTokenTtlDays: 30,
@@ -79,6 +82,7 @@ export const config = {
     device: { windowMs: minutes(15), limit: 30 },
     login: { windowMs: minutes(15), limit: 40 },
     refresh: { windowMs: minutes(15), limit: 120 },
+    identity: { windowMs: minutes(15), limit: 60 },
   } satisfies Record<string, RateLimitRule>,
 };
 

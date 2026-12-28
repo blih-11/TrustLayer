@@ -19,5 +19,6 @@ process.env.DATABASE_URL = url;
 process.env.NODE_ENV = 'test';
 process.env.OTP_SECRET = randomBytes(32).toString('hex');
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
+process.env.IDENTITY_SECRET = randomBytes(32).toString('hex');
 process.env.CORS_ORIGINS = 'http://localhost:3001,http://localhost:3002';
 delete process.env.TRUST_PROXY;

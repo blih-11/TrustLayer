@@ -109,6 +109,7 @@ describe('startup safety checks', () => {
           DATABASE_URL: process.env.DATABASE_URL ?? '',
           OTP_SECRET: strong,
           JWT_SECRET: strong,
+          IDENTITY_SECRET: strong,
           ...extra,
         },
       },

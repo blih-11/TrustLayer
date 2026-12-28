@@ -23,6 +23,7 @@ export const relaxedLimits: NonNullable<AppOptions['rateLimits']> = {
   device: relaxed,
   login: relaxed,
   refresh: relaxed,
+  identity: relaxed,
 };
 
 export async function startTestServer(options: AppOptions = { rateLimits: relaxedLimits }) {
