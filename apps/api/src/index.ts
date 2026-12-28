@@ -1,10 +1,12 @@
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { pool } from './db.js';
+import { createMailer, setMailer } from './modules/notifications/mailer.js';
 import { setNotifier } from './modules/notifications/notifier.js';
 import { createNotifier } from './modules/notifications/providers.js';
 
 setNotifier(createNotifier(process.env));
+setMailer(createMailer(process.env));
 
 const app = createApp();
 

@@ -1,5 +1,6 @@
 // Sample hospitals for local development. Safe to run again.
 import { pool } from '../src/db.js';
+import { hashPin } from '../src/modules/identity/pin.js';
 
 if (process.env.NODE_ENV === 'production') throw new Error('Sample data is not for production.');
 
@@ -24,5 +25,23 @@ for (const [name, category, city, area, services] of samples) {
     );
   }
 }
-console.log('Sample hospitals are ready.');
+// Sample portal sign-ins, matching the app mock. Password for all: TrustLayer1
+const staff = [
+  ['admin', 'Sample Admin', 'administrator'],
+  ['finance', 'Sample Finance', 'finance_officer'],
+  ['frontdesk', 'Sample Front Desk', 'front_desk'],
+  ['medical', 'Sample Medical', 'medical_staff'],
+] as const;
+const passwordHash = await hashPin('TrustLayer1');
+for (const [user, name, role] of staff) {
+  await pool.query(
+    `insert into hospital_staff (hospital_id, name, email, role, branch_id, status, password_hash)
+     select h.id, $1, $2, $3, b.id, 'active', $4
+     from hospitals h join hospital_branches b on b.hospital_id = h.id
+     where h.name = 'Sample General Hospital' limit 1
+     on conflict (email) do nothing`,
+    [name, `${user}@samplehospital.example`, role, passwordHash],
+  );
+}
+console.log('Sample hospitals and staff are ready.');
 await pool.end();

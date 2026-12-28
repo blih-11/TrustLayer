@@ -66,6 +66,13 @@ export const config = {
   identityLookupsPerHour: 5,
   setupTokenTtlMinutes: 10,
   accessTokenTtlMinutes: 15,
+  // Hospital staff often share desks, so their sessions are much shorter than patients'.
+  hospitalSessionDays: 1,
+  inviteTtlHours: 72,
+  hospitalPortalUrl: (process.env.HOSPITAL_PORTAL_URL ?? 'http://localhost:3001').replace(
+    /\/+$/,
+    '',
+  ),
   refreshTokenTtlDays: 30,
   pinMaxAttempts: 5,
   stepUpTtlMinutes: 5,
