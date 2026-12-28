@@ -32,6 +32,12 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
+## Security controls (built)
+
+`POST /auth/step-up`, `POST /auth/pin/change`, `GET /me/devices` and `DELETE /me/devices/:id`.
+Turning a consent off returns 403 unless the session confirmed the PIN in the last 5 minutes.
+A wrong PIN is 401, a lockout is 423. A number or address can receive 8 codes a day (429).
+
 ## Identity (NIN and BVN) (built)
 
 The BVN step needs a verified NIN (409 otherwise). Lookups are limited to 5 per hour per account.

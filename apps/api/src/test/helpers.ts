@@ -40,7 +40,7 @@ export async function stopTestServer(server: Server) {
 }
 
 export async function resetDb() {
-  await pool.query('truncate users cascade');
+  await pool.query('truncate users, code_sends cascade');
   sentCodes.length = 0;
 }
 

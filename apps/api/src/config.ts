@@ -68,6 +68,9 @@ export const config = {
   accessTokenTtlMinutes: 15,
   refreshTokenTtlDays: 30,
   pinMaxAttempts: 5,
+  stepUpTtlMinutes: 5,
+  // SMS and email cost money: this caps what one number or address can receive.
+  codesPerDestinationPerDay: 8,
   pinLockMinutes: 15,
   corsOrigins: parseOrigins(),
   trustProxy: parseTrustProxy(),

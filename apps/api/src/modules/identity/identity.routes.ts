@@ -6,6 +6,7 @@ import { resetPin, trustNewDevice, userHasPin, type DeviceResult } from './devic
 import { loginWithPin } from './login.service.js';
 import { refreshSession, logoutSession, logoutAllSessions } from './refresh.service.js';
 import { SendFailed } from '../notifications/notifier.js';
+import { CodeLimitReached } from '../notifications/sendLimit.js';
 import { authenticate } from './auth.middleware.js';
 import { signSetupToken, verifySetupToken } from './tokens.js';
 
@@ -78,6 +79,11 @@ identityRouter.post('/register', async (req, res) => {
       .json({ message: 'If the details are valid, a verification code has been sent.' });
   } catch (err) {
     console.error('Registration failed:', err);
+    if (err instanceof CodeLimitReached) {
+      const { message, retryAfterSeconds } = err;
+      res.status(429).json({ error: message, retryAfterSeconds });
+      return;
+    }
     if (err instanceof SendFailed) {
       res.status(503).json({ error: 'We could not send your code. Please try again.' });
       return;
