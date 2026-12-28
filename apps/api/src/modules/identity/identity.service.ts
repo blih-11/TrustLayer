@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { pool } from '../../db.js';
 import { config } from '../../config.js';
+import { reserveSend } from '../notifications/sendLimit.js';
 import { notifier } from '../notifications/notifier.js';
 import { generateCode, hashCode } from './otp.js';
 
@@ -35,6 +36,7 @@ export async function startRegistration(channel: Channel, destination: string): 
   );
   if (recent.rowCount && recent.rowCount > 0) return;
 
+  const allowance = await reserveSend(destination);
   const code = generateCode();
 
   // Only one live code at a time.
@@ -52,6 +54,7 @@ export async function startRegistration(channel: Channel, destination: string): 
   try {
     await notifier.sendCode(channel, destination, code);
   } catch (err) {
+    await allowance.release();
     // Remove the unsent code, so the person can try again without waiting.
     await pool.query(
       `delete from verification_codes

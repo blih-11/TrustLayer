@@ -224,6 +224,9 @@ describe('consents', () => {
 
     // Saying the same thing again changes nothing and adds no history.
     await send('PUT', '/consents/bank_transactions', a, { granted: true });
+    const refused = await send('PUT', '/consents/bank_transactions', a, { granted: false });
+    assert.equal(refused.status, 403);
+    assert.equal((await send('POST', '/auth/step-up', a, { pin: a.pin })).status, 204);
     const off = await send('PUT', '/consents/bank_transactions', a, { granted: false });
     assert.equal(asRecord(off).granted, false);
 

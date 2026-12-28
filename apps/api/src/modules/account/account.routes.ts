@@ -127,6 +127,10 @@ consentsRouter.put('/:purpose', authenticate, async (req, res) => {
     return;
   }
   const result = await setConsent(id, purpose, parsed.data.granted, req.auth?.sessionId);
+  if (!result.ok && result.reason === 'step_up') {
+    res.status(403).json({ error: 'Confirm your PIN to continue.' });
+    return;
+  }
   if (!result.ok) {
     res.status(409).json({ error: 'Identity details are required while the account is open' });
     return;

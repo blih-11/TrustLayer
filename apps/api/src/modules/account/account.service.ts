@@ -1,4 +1,5 @@
 import { pool } from '../../db.js';
+import { config } from '../../config.js';
 
 export const SPACES = ['credit', 'health'] as const;
 export type Space = (typeof SPACES)[number];
@@ -184,7 +185,8 @@ export async function listConsents(userId: string): Promise<Consent[]> {
   return CONSENT_PURPOSES.map((p) => toConsent(p, byPurpose.get(p), created));
 }
 
-export type SetConsentResult = { ok: true; consent: Consent } | { ok: false; reason: 'required' };
+export type SetConsentResult =
+  { ok: true; consent: Consent } | { ok: false; reason: 'required' | 'step_up' };
 
 /** Turns a data source on or off. Every real change is recorded permanently. */
 export async function setConsent(
@@ -211,6 +213,19 @@ export async function setConsent(
     if (was === granted) {
       await client.query('commit');
       return { ok: true, consent: toConsent(purpose, current, created) };
+    }
+
+    // Turning a data source off needs a recent PIN confirmation on this session.
+    if (!granted) {
+      const confirmed = await client.query(
+        `select 1 from sessions
+         where id = $1 and stepped_up_at > now() - make_interval(mins => $2)`,
+        [sessionId ?? null, config.stepUpTtlMinutes],
+      );
+      if (confirmed.rowCount === 0) {
+        await client.query('rollback');
+        return { ok: false, reason: 'step_up' };
+      }
     }
 
     const saved = (
