@@ -102,12 +102,18 @@ export async function listDevices(userId: string, sessionId: string) {
             exists (select 1 from sessions s where s.id = $2 and s.device_id = d.id) as current
      from devices d
      where d.user_id = $1 and d.revoked_at is null and d.trusted_at is not null
+       -- A browser is listed only while it is still signed in.
+       and (d.platform <> 'web' or exists (
+         select 1 from sessions s
+         where s.device_id = d.id and s.revoked_at is null and s.expires_at > now()))
      order by last_seen desc`,
     [userId, sessionId],
   );
   return rows.map((d) => ({
     id: d.id,
-    label: d.label ?? (d.platform === 'ios' ? 'iPhone' : 'Android phone'),
+    label:
+      d.label ??
+      (d.platform === 'ios' ? 'iPhone' : d.platform === 'web' ? 'Web browser' : 'Android phone'),
     platform: d.platform,
     lastSeen: d.last_seen.toISOString(),
     current: d.current,

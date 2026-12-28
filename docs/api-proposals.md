@@ -32,6 +32,13 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
+## Password and web sign-in (built)
+
+`POST /auth/login/password`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/web-session`,
+and the optional `password` on `/auth/register`. A password chosen at sign-up is saved only once the
+code is verified. Replacing a password or PIN needs a code, not just the current password. A new web
+session counts as a PIN step-up for 5 minutes, so people without a PIN can still withdraw consent.
+
 ## Security controls (built)
 
 `POST /auth/step-up`, `POST /auth/pin/change`, `GET /me/devices` and `DELETE /me/devices/:id`.

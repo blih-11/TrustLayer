@@ -13,6 +13,7 @@ import {
   profileRouter,
 } from './modules/account/account.routes.js';
 import { devicesRouter, securityRouter } from './modules/identity/security.routes.js';
+import { passwordRouter } from './modules/identity/password.routes.js';
 import { kycRouter } from './modules/kyc/kyc.routes.js';
 
 export type AppOptions = { rateLimits?: RateLimitOverrides };
@@ -61,11 +62,14 @@ export function createApp(options: AppOptions = {}) {
   app.use('/auth/verify', limits.verify);
   app.use('/auth/pin', limits.pin); // also covers /auth/pin/reset
   app.use('/auth/device', limits.device);
+  app.use('/auth/password/forgot', limits.register);
+  app.use('/auth/password/reset', limits.verify);
   app.use('/auth/step-up', limits.pin);
   app.use('/auth/login', limits.login);
   app.use('/auth/refresh', limits.refresh);
   app.use('/auth', identityRouter);
   app.use('/auth', securityRouter);
+  app.use('/auth', passwordRouter);
   app.use('/me/devices', devicesRouter);
   app.use('/me', meRouter);
   app.use('/me/profile', profileRouter);

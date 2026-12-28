@@ -38,6 +38,7 @@ export async function loginWithPin(
        where d.id = $1
          and d.trusted_at is not null
          and d.revoked_at is null
+         and d.platform <> 'web'
          and u.status = 'active'
          and (($3 = 'phone' and u.phone = $2) or ($3 = 'email' and u.email = $2))
        for update of p`,

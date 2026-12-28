@@ -7,6 +7,7 @@ import { loginWithPin } from './login.service.js';
 import { refreshSession, logoutSession, logoutAllSessions } from './refresh.service.js';
 import { SendFailed } from '../notifications/notifier.js';
 import { CodeLimitReached } from '../notifications/sendLimit.js';
+import { newPassword } from './password.routes.js';
 import { authenticate } from './auth.middleware.js';
 import { signSetupToken, verifySetupToken } from './tokens.js';
 
@@ -20,6 +21,7 @@ const registerBody = z
   .object({
     phone: phoneSchema.optional(),
     email: emailSchema.optional(),
+    password: newPassword.optional(),
   })
   .refine((v) => Boolean(v.phone) !== Boolean(v.email), {
     message: 'Provide either phone or email, not both',
@@ -68,10 +70,10 @@ identityRouter.post('/register', async (req, res) => {
     return;
   }
 
-  const { phone, email } = parsed.data;
+  const { phone, email, password } = parsed.data;
   try {
-    if (phone) await startRegistration('phone', phone);
-    else if (email) await startRegistration('email', email);
+    if (phone) await startRegistration('phone', phone, password);
+    else if (email) await startRegistration('email', email, password);
 
     // Same answer whether or not the account already existed.
     res
@@ -111,7 +113,7 @@ identityRouter.post('/verify', async (req, res) => {
     }
     res.json({
       verified: true,
-      setupToken: await signSetupToken(userId),
+      setupToken: await signSetupToken(userId, 'code'),
       hasPin: await userHasPin(userId),
     });
   } catch (err) {
@@ -313,7 +315,8 @@ identityRouter.post('/pin/reset', async (req, res) => {
   const { setupToken, pin, device } = parsed.data;
   try {
     const claims = await verifySetupToken(setupToken);
-    if (!claims) {
+    // A new PIN needs a code: a password alone must not replace it.
+    if (claims?.via !== 'code') {
       res.status(401).json({ error: 'Invalid or expired setup token' });
       return;
     }

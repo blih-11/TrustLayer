@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { Banner, Button, Field, Input } from '@trustlayer/ui-web';
 import { api, errorMessage, flow, isEmail, toE164 } from '../../../../lib/user/api';
+import { signUp } from '../../../../lib/user/auth';
 import {
   AuthShell,
   Heading,
@@ -39,6 +40,7 @@ export default function CreditSignUp() {
   const create = useMutation({
     mutationFn: () => api.auth.register({ phone: phone!, password: f.password }),
     onSuccess: () => {
+      signUp.password = f.password;
       flow.set({ phone: phone!, email: f.email.trim().toLowerCase(), fullName: f.name.trim() });
       router.push('/credit/sign-up/verify');
     },

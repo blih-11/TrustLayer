@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { api } from '../../../../../lib/user/api';
-import { startSession } from '../../../../../lib/user/auth';
+import { api, flow } from '../../../../../lib/user/api';
+import { signUp, startSession } from '../../../../../lib/user/auth';
 import { CodeStep } from '../../../../../lib/user/CodeStep';
 import { StepBar, TextLink } from '../../../../../lib/user/ui';
 
@@ -15,6 +15,9 @@ export default function CreditSignUpVerify() {
       top={<StepBar step={2} of={5} label="Verify" />}
       title="Verify your phone"
       body={(f) => `Enter the 6-digit code we sent to ${f.phone ?? 'your phone'}.`}
+      resend={() =>
+        api.auth.register({ phone: flow.get().phone!, password: signUp.password || undefined })
+      }
       onVerify={async (code, f) => {
         const r = await api.auth.verify({ phone: f.phone!, code });
         await startSession(r.setupToken);
