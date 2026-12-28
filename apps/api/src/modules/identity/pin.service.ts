@@ -31,10 +31,10 @@ export async function createPinAndSession(
   try {
     await client.query('begin');
 
-    // The account must be pending and have a verified contact.
+    // A verified contact and no PIN yet (web-only accounts are already active).
     const user = await client.query(
       `select id from users
-       where id = $1 and status = 'pending'
+       where id = $1 and status in ('pending', 'active')
          and (phone_verified_at is not null or email_verified_at is not null)
        for update`,
       [userId],

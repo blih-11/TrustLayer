@@ -5,6 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { api, flow, session } from './api';
 import type { Product } from './ui';
 
+/** Sign-up password, in memory only, so that resending the code does not drop it. */
+export const signUp = { password: '' };
+
 /** Turns a verified setup token into a web session, then forgets the flow. */
 export async function startSession(setupToken: string) {
   const t = await api.auth.webSession(setupToken);
