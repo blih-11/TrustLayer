@@ -32,6 +32,14 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
+## Hospital staff sign-in and team (built)
+
+`/hospital/auth/login`, `/logout`, `/me`, `/staff` (+ `PATCH`, `/resend`) and `/activity`.
+Added: `POST /hospital/auth/refresh { refreshToken }` and
+`POST /hospital/auth/accept-invite { token, name, password }` → 204. The web needs a
+`/hospital/accept-invite` page that reads `#token=`. Front desk and medical staff must have a branch.
+Staff sessions last 1 day. Sample sign-ins come from the seed script.
+
 ## Hospital directory and uploads (built)
 
 `GET /health/hospitals`, `/health/hospitals/:id`, `POST /health/hospital-requests`. Distances are

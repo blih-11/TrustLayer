@@ -16,6 +16,7 @@ import { devicesRouter, securityRouter } from './modules/identity/security.route
 import { passwordRouter } from './modules/identity/password.routes.js';
 import { hospitalsRouter } from './modules/health/hospitals.routes.js';
 import { uploadsRouter } from './modules/uploads/uploads.routes.js';
+import { hospitalRouter } from './modules/hospital/hospital.routes.js';
 import { kycRouter } from './modules/kyc/kyc.routes.js';
 
 export type AppOptions = { rateLimits?: RateLimitOverrides };
@@ -72,6 +73,8 @@ export function createApp(options: AppOptions = {}) {
   app.use('/auth', identityRouter);
   app.use('/auth', securityRouter);
   app.use('/health', hospitalsRouter);
+  app.use('/hospital/auth', limits.login);
+  app.use('/hospital', hospitalRouter);
   app.use('/uploads', uploadsRouter);
   app.use('/auth', passwordRouter);
   app.use('/me/devices', devicesRouter);
