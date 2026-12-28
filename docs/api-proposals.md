@@ -32,6 +32,15 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
+## Hospital directory and uploads (built)
+
+`GET /health/hospitals`, `/health/hospitals/:id`, `POST /health/hospital-requests`. Distances are
+null and `near=1` does not sort yet. Sample data: `pnpm --filter @trustlayer/api seed`.
+
+Uploads: `POST /uploads { name, contentType, size }` → `{ fileId, uploadUrl }`, then `PUT` the bytes.
+PDF, JPG and PNG up to 5 MB, 50 a day. Development stores on disk; production returns 503 until
+object storage is connected. Uploads by hospital staff come with the portal.
+
 ## Password and web sign-in (built)
 
 `POST /auth/login/password`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/web-session`,

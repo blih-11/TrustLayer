@@ -10,3 +10,4 @@ export * from './hospital';
 export * from './lender';
 export * from './admin';
 export * from './onboarding';
+export * from './uploads';
