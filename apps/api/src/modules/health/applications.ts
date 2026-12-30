@@ -1,0 +1,175 @@
+import { pool } from '../../db.js';
+import { split, type makeOffer } from './offer.js';
+
+export type Status =
+  | 'awaiting_patient_consent'
+  | 'under_review'
+  | 'more_information'
+  | 'approved'
+  | 'declined'
+  | 'awaiting_agreement'
+  | 'awaiting_deposit'
+  | 'cancelled';
+
+export type Row = {
+  id: string;
+  reference: string;
+  user_id: string;
+  hospital_id: string;
+  hospital_name: string;
+  branch_id: string;
+  branch_name: string;
+  created_by_name: string;
+  treatment_category: string;
+  total_bill: number;
+  bill_reference: string | null;
+  hospital_note: string | null;
+  patient_label: string;
+  masked_phone: string;
+  status: Status;
+  review_stage: 'staff' | 'lender' | null;
+  patient_note: string | null;
+  consent_given: boolean;
+  profile_linked: boolean;
+  offer: ReturnType<typeof makeOffer> | null;
+  agreement_accepted_at: Date | null;
+  created_at: Date;
+  updated_at: Date;
+};
+
+/** Statuses a patient or hospital can still cancel from. No money has moved in any of them. */
+export const CANCELLABLE: Status[] = [
+  'awaiting_patient_consent',
+  'under_review',
+  'more_information',
+  'approved',
+  'awaiting_agreement',
+  'awaiting_deposit',
+];
+
+/** filter is SQL written in this codebase; values from requests go only in params. */
+export async function find(filter: string, params: unknown[]): Promise<Row[]> {
+  const { rows } = await pool.query<Row>(
+    `select a.*, h.name as hospital_name, b.name as branch_name, s.name as created_by_name
+     from health_applications a
+     join hospitals h on h.id = a.hospital_id
+     join hospital_branches b on b.id = a.branch_id
+     join hospital_staff s on s.id = a.created_by
+     where ${filter} order by a.updated_at desc limit 200`,
+    params,
+  );
+  return rows;
+}
+
+/**
+ * Changes an application only if it is still in one of the expected states, in one statement, so two
+ * people acting at once cannot both succeed. Column names come from this codebase only.
+ */
+export async function move(
+  id: string,
+  from: Status[],
+  values: Record<string, unknown>,
+  extra = '',
+): Promise<boolean> {
+  const names = Object.keys(values);
+  const sets = names.map((name, i) => `${name} = $${i + 3}`).join(', ');
+  const result = await pool.query(
+    `update health_applications set ${sets}, updated_at = now()
+     where id = $1 and status = any($2) ${extra}`,
+    [id, from, ...Object.values(values)],
+  );
+  return (result.rowCount ?? 0) > 0;
+}
+
+export const decide = (
+  applicationId: string,
+  stage: 'staff' | 'lender',
+  decision: string,
+  by: string,
+  note: string | null,
+) =>
+  pool.query(
+    `insert into health_decisions (application_id, stage, decision, decided_by, note)
+     values ($1, $2, $3, $4, $5)`,
+    [applicationId, stage, decision, by, note],
+  );
+
+export function patientView(a: Row) {
+  return {
+    id: a.id,
+    reference: a.reference,
+    hospital: { id: a.hospital_id, name: a.hospital_name, branch: a.branch_name },
+    treatmentCategory: a.treatment_category,
+    totalBill: a.total_bill,
+    ...split(a.total_bill),
+    status: a.status,
+    statusNote: a.patient_note,
+    createdAt: a.created_at.toISOString(),
+    updatedAt: a.updated_at.toISOString(),
+    startedBy: 'hospital',
+    consentGiven: a.consent_given,
+    bankConnected: a.profile_linked,
+    profileLinked: a.profile_linked,
+    offer: a.offer,
+    agreementAcceptedAt: a.agreement_accepted_at?.toISOString() ?? null,
+    deposit: null,
+    settledAt: null,
+    plan: null,
+  };
+}
+
+const STEPS = [
+  ['submitted', 'Request sent'],
+  ['consent', 'Patient permission'],
+  ['assessment', 'Assessment'],
+  ['approved', 'Approved'],
+  ['deposit', 'Patient contribution'],
+  ['settlement', 'Payment to hospital'],
+] as const;
+
+const CURRENT: Record<Status, number> = {
+  awaiting_patient_consent: 1,
+  under_review: 2,
+  more_information: 2,
+  declined: 2,
+  cancelled: 1,
+  approved: 3,
+  awaiting_agreement: 3,
+  awaiting_deposit: 4,
+};
+
+const HOSPITAL_NOTE: Partial<Record<Status, string>> = {
+  awaiting_patient_consent: 'Waiting for the patient to give permission.',
+  under_review: 'The request is being reviewed.',
+  more_information: 'Waiting for more information from the patient.',
+  declined: 'This request was not approved.',
+  cancelled: 'This request was cancelled.',
+};
+
+/** What the hospital may see: progress, never finances or reasons. */
+export function hospitalView(a: Row) {
+  const current = CURRENT[a.status];
+  const stopped = a.status === 'declined' || a.status === 'cancelled';
+  return {
+    id: a.id,
+    reference: a.reference,
+    patient: { label: a.patient_label, maskedPhone: a.masked_phone },
+    treatmentCategory: a.treatment_category,
+    totalCost: a.total_bill,
+    branchId: a.branch_id,
+    billReference: a.bill_reference,
+    note: a.hospital_note,
+    documents: [],
+    status: a.status,
+    statusNote: HOSPITAL_NOTE[a.status] ?? null,
+    createdBy: a.created_by_name,
+    createdAt: a.created_at.toISOString(),
+    updatedAt: a.updated_at.toISOString(),
+    steps: STEPS.map(([key, label], i) => ({
+      key,
+      label,
+      state:
+        i < current ? 'done' : i > current ? 'waiting' : stopped ? 'stopped' : ('current' as const),
+    })),
+  };
+}

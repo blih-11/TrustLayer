@@ -69,6 +69,9 @@ export const config = {
   // Hospital staff often share desks, so their sessions are much shorter than patients'.
   hospitalSessionDays: 1,
   inviteTtlHours: 72,
+  // Healthcare financing terms.
+  contributionPercent: 30,
+  offerValidDays: 7,
   hospitalPortalUrl: (process.env.HOSPITAL_PORTAL_URL ?? 'http://localhost:3001').replace(
     /\/+$/,
     '',
