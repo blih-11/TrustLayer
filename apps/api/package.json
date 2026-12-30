@@ -7,6 +7,7 @@
     "dev": "tsx watch --env-file=../../.env src/index.ts",
     "typecheck": "tsc6 --noEmit -p .",
     "migrate": "node --env-file=../../.env node_modules/node-pg-migrate/bin/node-pg-migrate.js",
+    "set-subaccount": "node --env-file=../../.env --import tsx scripts/set-subaccount.ts",
     "seed": "node --env-file=../../.env --import tsx scripts/seed.ts",
     "test": "node --env-file-if-exists=../../.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up -d TEST_DATABASE_URL && node --env-file-if-exists=../../.env --import tsx --test --test-concurrency=1 \"src/**/*.test.ts\""
   },

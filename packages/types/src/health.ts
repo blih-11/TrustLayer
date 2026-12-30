@@ -76,6 +76,8 @@ export const paymentSchema = z.object({
   status: z.enum(['processing', 'pending', 'confirmed', 'failed']),
   createdAt: z.string(),
   confirmedAt: z.string().nullable(),
+  /** Hosted checkout to open while the payment is pending. */
+  authorizationUrl: z.string().nullish(),
 });
 export type Payment = z.infer<typeof paymentSchema>;
 

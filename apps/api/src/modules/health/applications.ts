@@ -9,6 +9,7 @@ export type Status =
   | 'declined'
   | 'awaiting_agreement'
   | 'awaiting_deposit'
+  | 'ready_for_settlement'
   | 'cancelled';
 
 export type Row = {
@@ -33,6 +34,7 @@ export type Row = {
   profile_linked: boolean;
   offer: ReturnType<typeof makeOffer> | null;
   agreement_accepted_at: Date | null;
+  deposit: Record<string, unknown> | null;
   created_at: Date;
   updated_at: Date;
 };
@@ -50,7 +52,13 @@ export const CANCELLABLE: Status[] = [
 /** filter is SQL written in this codebase; values from requests go only in params. */
 export async function find(filter: string, params: unknown[]): Promise<Row[]> {
   const { rows } = await pool.query<Row>(
-    `select a.*, h.name as hospital_name, b.name as branch_name, s.name as created_by_name
+    `select a.*, h.name as hospital_name, b.name as branch_name, s.name as created_by_name,
+       (select json_build_object(
+                 'id', p.id, 'reference', p.reference, 'applicationId', p.application_id,
+                 'kind', p.kind, 'amount', p.amount, 'method', p.method, 'status', p.status,
+                 'createdAt', p.created_at, 'confirmedAt', p.confirmed_at)
+        from payments p where p.application_id = a.id and p.status = 'confirmed'
+        order by p.confirmed_at limit 1) as deposit
      from health_applications a
      join hospitals h on h.id = a.hospital_id
      join hospital_branches b on b.id = a.branch_id
@@ -112,7 +120,7 @@ export function patientView(a: Row) {
     profileLinked: a.profile_linked,
     offer: a.offer,
     agreementAcceptedAt: a.agreement_accepted_at?.toISOString() ?? null,
-    deposit: null,
+    deposit: a.deposit,
     settledAt: null,
     plan: null,
   };
@@ -136,6 +144,7 @@ const CURRENT: Record<Status, number> = {
   approved: 3,
   awaiting_agreement: 3,
   awaiting_deposit: 4,
+  ready_for_settlement: 5,
 };
 
 const HOSPITAL_NOTE: Partial<Record<Status, string>> = {
@@ -143,6 +152,7 @@ const HOSPITAL_NOTE: Partial<Record<Status, string>> = {
   under_review: 'The request is being reviewed.',
   more_information: 'Waiting for more information from the patient.',
   declined: 'This request was not approved.',
+  ready_for_settlement: 'The patient has paid. Waiting for the lending partner\u2019s payment.',
   cancelled: 'This request was cancelled.',
 };
 

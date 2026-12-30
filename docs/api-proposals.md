@@ -32,6 +32,17 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
+## Deposit payments (built)
+
+`POST /health/payments { applicationId, kind: "deposit", amount, method: "card"|"transfer" }` returns
+a payment with `authorizationUrl`. Open it, then poll `GET /health/payments/:id`. Paystack webhook:
+`POST /webhooks/paystack`. A payment is confirmed only after Paystack's verify call says so, then the
+application is `ready_for_settlement` (waiting for the lender's payment).
+
+The deposit settles to the hospital's subaccount (0% to TrustLayer, who bears Paystack's fee):
+`pnpm --filter @trustlayer/api set-subaccount "<hospital>" ACCT_xxx`. Not built: instalments, early
+repayment, saved methods, recording the lender's payment, refunds.
+
 ## Healthcare applications (built)
 
 Flow: hospital `GET /hospital/patients/lookup?q=<phone>` → `POST /hospital/requests` → patient
