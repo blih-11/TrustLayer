@@ -11,13 +11,7 @@ name: Mobile test builds
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/mobile/**'
-      - 'packages/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/mobile-builds.yml'
+
 
 concurrency:
   group: mobile-builds
