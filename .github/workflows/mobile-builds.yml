@@ -12,7 +12,6 @@ name: Mobile test builds
 on:
   workflow_dispatch:
 
-
 concurrency:
   group: mobile-builds
   cancel-in-progress: true
