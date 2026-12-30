@@ -32,6 +32,17 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
+## Lender payment and settlement (built)
+
+1. Lender: `POST /internal/lender/applications/:id/payment { officer, amount, bankReference }`
+   (the full financed amount) → `settlement_processing`.
+2. Operations: `GET /internal/review/settlements`, then
+   `POST /internal/review/applications/:id/settlement { reviewer, received }` → `settled`, or back
+   to `ready_for_settlement` if the money did not arrive.
+
+The repayment plan appears once settled, with the dates from the signed offer. Instalment
+collection, ledger postings and the hospital settlements pages are not built.
+
 ## Deposit payments (built)
 
 `POST /health/payments { applicationId, kind: "deposit", amount, method: "card"|"transfer" }` returns

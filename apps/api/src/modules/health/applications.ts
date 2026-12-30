@@ -10,6 +10,8 @@ export type Status =
   | 'awaiting_agreement'
   | 'awaiting_deposit'
   | 'ready_for_settlement'
+  | 'settlement_processing'
+  | 'settled'
   | 'cancelled';
 
 export type Row = {
@@ -34,6 +36,7 @@ export type Row = {
   profile_linked: boolean;
   offer: ReturnType<typeof makeOffer> | null;
   agreement_accepted_at: Date | null;
+  settled_at: Date | null;
   deposit: Record<string, unknown> | null;
   created_at: Date;
   updated_at: Date;
@@ -102,6 +105,29 @@ export const decide = (
     [applicationId, stage, decision, by, note],
   );
 
+const DUE_SOON_MS = 3 * 86_400_000;
+
+/**
+ * Repayments as agreed in the signed offer, shown once the hospital has been paid. Instalments are
+ * not collected yet, so none is ever marked paid.
+ */
+function repaymentPlan(a: Row) {
+  if (a.status !== 'settled' || !a.offer) return null;
+  const now = Date.now();
+  const instalments = a.offer.schedule.map((i) => {
+    const due = Date.parse(i.dueDate);
+    const status = due < now ? 'overdue' : due - now <= DUE_SOON_MS ? 'due' : 'upcoming';
+    return { ...i, status };
+  });
+  return {
+    outstanding: a.offer.totalRepay,
+    paid: 0,
+    total: a.offer.totalRepay,
+    instalments,
+    earlyRepaymentAllowed: false,
+  };
+}
+
 export function patientView(a: Row) {
   return {
     id: a.id,
@@ -121,8 +147,8 @@ export function patientView(a: Row) {
     offer: a.offer,
     agreementAcceptedAt: a.agreement_accepted_at?.toISOString() ?? null,
     deposit: a.deposit,
-    settledAt: null,
-    plan: null,
+    settledAt: a.settled_at?.toISOString() ?? null,
+    plan: repaymentPlan(a),
   };
 }
 
@@ -145,6 +171,8 @@ const CURRENT: Record<Status, number> = {
   awaiting_agreement: 3,
   awaiting_deposit: 4,
   ready_for_settlement: 5,
+  settlement_processing: 5,
+  settled: 6,
 };
 
 const HOSPITAL_NOTE: Partial<Record<Status, string>> = {
@@ -154,6 +182,8 @@ const HOSPITAL_NOTE: Partial<Record<Status, string>> = {
   declined: 'This request was not approved.',
   ready_for_settlement: 'The patient has paid. Waiting for the lending partner\u2019s payment.',
   cancelled: 'This request was cancelled.',
+  settlement_processing: 'The lending partner reports payment. We are checking it.',
+  settled: 'Both payments have reached your settlement account.',
 };
 
 /** What the hospital may see: progress, never finances or reasons. */
