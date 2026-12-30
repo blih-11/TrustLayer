@@ -32,6 +32,20 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
+## Healthcare applications (built)
+
+Flow: hospital `GET /hospital/patients/lookup?q=<phone>` → `POST /hospital/requests` → patient
+consent → link-profile → assess → staff review → lender authorisation → offer → agreement →
+`awaiting_deposit`. The patient pays 30%; the lender finances 70% over 3 to 6 months and sets the fee.
+
+Temporary decision endpoints (header `x-api-key`):
+`GET /internal/review/applications`, `POST …/:id/decision { decision, reviewer, note }`;
+`GET /internal/lender/applications`, `POST …/:id/decision { decision, officer, fee, months }`.
+
+Placeholders: the system check never approves; link-profile reads no bank data and returns 503 in
+production; late-fee wording and the agreement version are drafts. Not yet built: patient-started
+requests without a hospital record, drafts, documents, resend link, the public request preview.
+
 ## Hospital staff sign-in and team (built)
 
 `/hospital/auth/login`, `/logout`, `/me`, `/staff` (+ `PATCH`, `/resend`) and `/activity`.
