@@ -180,10 +180,20 @@ const HOSPITAL_NOTE: Partial<Record<Status, string>> = {
   under_review: 'The request is being reviewed.',
   more_information: 'Waiting for more information from the patient.',
   declined: 'This request was not approved.',
-  ready_for_settlement: 'The patient has paid. Waiting for the lending partner\u2019s payment.',
+  ready_for_settlement: 'Eligible. Waiting for the lending partner\u2019s payment.',
   cancelled: 'This request was cancelled.',
-  settlement_processing: 'The lending partner reports payment. We are checking it.',
-  settled: 'Both payments have reached your settlement account.',
+  settlement_processing: 'Payment to your settlement account is on its way.',
+  settled: 'The full bill has been paid to your settlement account.',
+};
+
+const ELIGIBILITY: Partial<Record<Status, 'eligible' | 'awaiting_patient' | 'not_eligible'>> = {
+  approved: 'awaiting_patient',
+  awaiting_agreement: 'awaiting_patient',
+  ready_for_settlement: 'eligible',
+  settlement_processing: 'eligible',
+  settled: 'eligible',
+  declined: 'not_eligible',
+  cancelled: 'not_eligible',
 };
 
 /** What the hospital may see: progress, never finances or reasons. */
@@ -196,6 +206,8 @@ export function hospitalView(a: Row) {
     patient: { label: a.patient_label, maskedPhone: a.masked_phone },
     treatmentCategory: a.treatment_category,
     totalCost: a.total_bill,
+    // Whether treatment can go ahead. "eligible" means the lender approved and the patient signed.
+    eligibility: ELIGIBILITY[a.status] ?? 'pending',
     branchId: a.branch_id,
     billReference: a.bill_reference,
     note: a.hospital_note,

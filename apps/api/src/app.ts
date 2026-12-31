@@ -21,6 +21,7 @@ import { hospitalRequestsRouter } from './modules/health/hospital-requests.route
 import { patientRouter } from './modules/health/patient.routes.js';
 import { lenderReviewRouter, staffReviewRouter } from './modules/health/review.routes.js';
 import { paymentsRouter, webhookRouter } from './modules/payments/payments.routes.js';
+import { bankWebhookRouter, walletRouter } from './modules/wallet/wallet.routes.js';
 import { kycRouter } from './modules/kyc/kyc.routes.js';
 
 export type AppOptions = { rateLimits?: RateLimitOverrides };
@@ -44,6 +45,7 @@ export function createApp(options: AppOptions = {}) {
       maxAge: 600,
     }),
   );
+  app.use('/webhooks', bankWebhookRouter);
   app.use('/webhooks', webhookRouter); // before express.json, to keep the raw bytes
   app.use(express.json({ limit: config.bodyLimit }));
 
@@ -79,6 +81,7 @@ export function createApp(options: AppOptions = {}) {
   app.use('/auth', securityRouter);
   app.use('/health', hospitalsRouter);
   app.use('/health', patientRouter);
+  app.use('/health', walletRouter);
   app.use('/health', paymentsRouter);
   app.use('/hospital/auth', limits.login);
   app.use('/hospital/patients', limits.identity);

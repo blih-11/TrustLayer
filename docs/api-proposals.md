@@ -32,7 +32,22 @@ demo account `+2348012345678` / `adaeze@company.com`, PIN `135790`.
 | `GET /consents`          |               | `Consent[]` (`identity`, `bank_transactions`, `mobile_money`, `credit_bureau`, `documents`) |
 | `PUT /consents/:purpose` | `{ granted }` | `Consent`; 409 when turning off `identity`                                                  |
 
-## Lender payment and settlement (built)
+## Patient wallet (built, with a mock bank)
+
+Replaces the Paystack deposit and the manual settlement endpoints below.
+
+1. `POST /health/wallet` (NIN and BVN verified) → account number. `GET /health/wallet` → balances.
+2. The patient transfers 30% to it. `assess` returns 402 until the money is there.
+3. After approval and signing → `ready_for_settlement`. The lender pays 70% into the wallet and the
+   full bill goes to the hospital's settlement account.
+4. Declined or cancelled: the 30% is free again. `POST /health/wallet/withdraw` needs a PIN step-up
+   and an account in the patient's name.
+
+Bank events: `POST /webhooks/bank`, `x-bank-signature` = HMAC-SHA256 of the body. The event format is
+ours until the lending bank's documents arrive; it must tell lender money from patient money.
+Production returns 503 until a real bank is connected.
+
+## Lender payment and settlement (replaced)
 
 1. Lender: `POST /internal/lender/applications/:id/payment { officer, amount, bankReference }`
    (the full financed amount) → `settlement_processing`.

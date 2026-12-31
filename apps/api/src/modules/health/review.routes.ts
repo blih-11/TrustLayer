@@ -3,12 +3,8 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import { z } from 'zod';
 import { decide, find, move, type Row } from './applications.js';
 import { makeOffer, split } from './offer.js';
-import {
-  awaitingCheck,
-  checkSettlement,
-  recordLenderPayment,
-  SettlementError,
-} from './settlement.js';
+import { settleHospital } from '../wallet/settle.js';
+import { WalletError } from '../wallet/wallet.service.js';
 
 // TEMPORARY, until the admin and lender portals have accounts: one secret key per party.
 // Unset or short keys switch the route off.
@@ -52,18 +48,6 @@ const gone = (res: Response) =>
 const invalid = (res: Response) => res.status(400).json({ error: 'Invalid request' });
 const DECLINED = 'We cannot offer financing for this request.';
 
-async function step(res: Response, id: string | undefined, work: (id: string) => Promise<unknown>) {
-  const parsed = uuid.safeParse(id);
-  if (!parsed.success) return void res.status(404).json({ error: 'Not found' });
-  try {
-    await work(parsed.data);
-    res.status(204).send();
-  } catch (err) {
-    if (!(err instanceof SettlementError)) throw err;
-    res.status(err.status).json({ error: err.message });
-  }
-}
-
 export const staffReviewRouter = Router();
 staffReviewRouter.use(requireKey('REVIEW_API_KEY'));
 
@@ -103,16 +87,17 @@ staffReviewRouter.post('/applications/:id/decision', async (req, res) => {
   res.status(204).send();
 });
 
-// Operations checks that the deposit and the lender's payment both reached the hospital.
-staffReviewRouter.get('/settlements', async (_req, res) => {
-  res.json(await awaitingCheck());
-});
-
-staffReviewRouter.post('/applications/:id/settlement', async (req, res) => {
-  const body = z.object({ reviewer: person, received: z.boolean() }).strict().safeParse(req.body);
-  if (!body.success) return void invalid(res);
-  const { reviewer, received } = body.data;
-  await step(res, String(req.params.id), (id) => checkSettlement(id, reviewer, received));
+// Retry for a funded request that could not be paid, e.g. the hospital's account was missing.
+staffReviewRouter.post('/applications/:id/settle', async (req, res) => {
+  const id = uuid.safeParse(req.params.id);
+  if (!id.success) return void invalid(res);
+  try {
+    await settleHospital(id.data);
+    res.status(204).send();
+  } catch (err) {
+    if (!(err instanceof WalletError)) throw err;
+    res.status(err.status).json({ error: err.message });
+  }
 });
 
 export const lenderReviewRouter = Router();
@@ -158,20 +143,4 @@ lenderReviewRouter.post('/applications/:id/decision', async (req, res) => {
   }
   await decide(a.id, 'lender', data.decision, data.officer, data.note ?? null);
   res.status(204).send();
-});
-
-lenderReviewRouter.post('/applications/:id/payment', async (req, res) => {
-  const body = z
-    .object({
-      officer: person,
-      amount: z.number().int().positive(),
-      bankReference: z.string().trim().min(4).max(80),
-    })
-    .strict()
-    .safeParse(req.body);
-  if (!body.success) return void invalid(res);
-  const { officer, amount, bankReference } = body.data;
-  await step(res, String(req.params.id), (id) =>
-    recordLenderPayment(id, amount, bankReference, officer),
-  );
 });

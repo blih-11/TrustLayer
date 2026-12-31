@@ -102,6 +102,18 @@ async function submit(a: Account, id: string) {
      on conflict (user_id) do nothing`,
     [a.email],
   );
+  // Stands in for a bank transfer, which wallet.test covers.
+  await pool.query(
+    `with w as (
+       insert into wallets (user_id, account_number, bank_name)
+       select id, '9900000001', 'Test Bank' from users where email = $1
+       on conflict (user_id) do update set bank_name = excluded.bank_name returning user_id
+     )
+     insert into wallet_entries (user_id, amount, kind, reference)
+     select user_id, 150000, 'customer_credit', 'seed-' || user_id from w
+     on conflict (reference) do nothing`,
+    [a.email],
+  );
   return act(a, id, 'assess');
 }
 
@@ -135,7 +147,7 @@ describe('healthcare financing', () => {
 
     await act(patient, id, 'offer', { accept: true });
     const signed = applicationSchema.parse((await act(patient, id, 'agreement')).body);
-    assert.equal(signed.status, 'awaiting_deposit');
+    assert.equal(signed.status, 'ready_for_settlement');
     assert.equal(signed.offer!.contribution, 150_000);
     assert.equal(signed.offer!.totalRepay, 370_000);
 

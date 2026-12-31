@@ -43,5 +43,10 @@ for (const [user, name, role] of staff) {
     [name, `${user}@samplehospital.example`, role, passwordHash],
   );
 }
+// A made-up settlement account, for the mock bank.
+await pool.query(
+  `update hospitals set settlement_bank_code = '000', settlement_account = '0000000000'
+   where name like 'Sample %' and settlement_account is null`,
+);
 console.log('Sample hospitals and staff are ready.');
 await pool.end();
