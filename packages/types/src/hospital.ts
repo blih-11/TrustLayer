@@ -72,6 +72,8 @@ export const hospitalRequestSchema = z.object({
   patient: z.object({ label: z.string(), maskedPhone: z.string() }),
   treatmentCategory: z.string(),
   totalCost: z.number(),
+  /** Whether treatment can go ahead. */
+  eligibility: z.enum(['pending', 'awaiting_patient', 'eligible', 'not_eligible']).optional(),
   branchId: z.string(),
   billReference: z.string().nullable(),
   note: z.string().nullable(),

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { setConsent } from '../account/account.service.js';
 import { authenticate } from '../identity/auth.middleware.js';
 import { getStatus } from '../kyc/kyc.service.js';
+import { split } from './offer.js';
+import { balances, lockWallet, transaction } from '../wallet/wallet.service.js';
 import { CANCELLABLE, decide, find, move, patientView, type Row } from './applications.js';
 
 const uuid = z.string().uuid();
@@ -102,13 +104,26 @@ patientRouter.post(
     }
     if (!a.consent_given) return [400, 'Permission is required.'];
     if (!a.profile_linked) return [400, 'Link your TrustLayer Credit profile first.'];
-    return moved(
-      await move(a.id, ['awaiting_patient_consent'], {
-        status: 'under_review',
-        review_stage: 'staff',
-        patient_note: 'A TrustLayer officer is checking your request.',
-      }),
-    );
+    // The patient's 30% must be in their wallet. Checked and claimed with the wallet locked, so the
+    // same money cannot back two requests.
+    const userId = req.auth!.userId;
+    return transaction(async (db) => {
+      const { contribution } = split(a.total_bill);
+      const wallet = await lockWallet(db, userId);
+      if (!wallet || (await balances(userId, db)).available < contribution) {
+        return [402, `Add your contribution of \u20a6${contribution} to your wallet first.`] as [
+          number,
+          string,
+        ];
+      }
+      const updated = await db.query(
+        `update health_applications set status = 'under_review', review_stage = 'staff',
+                patient_note = 'A TrustLayer officer is checking your request.', updated_at = now()
+         where id = $1 and status = 'awaiting_patient_consent'`,
+        [a.id],
+      );
+      return moved((updated.rowCount ?? 0) > 0);
+    });
   }),
 );
 
@@ -154,7 +169,9 @@ patientRouter.post(
     if (expired(a)) return [410, 'This offer has expired.'];
     return moved(
       await move(a.id, ['awaiting_agreement'], {
-        status: 'awaiting_deposit',
+        status: 'ready_for_settlement',
+        patient_note:
+          "Your contribution is safe. We are waiting for the lending partner's payment.",
         agreement_accepted_at: new Date(),
       }),
     );
